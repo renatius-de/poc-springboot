@@ -12,6 +12,7 @@ plugins {
     id("com.google.protobuf") version "0.10.1" apply false
     id("info.solidsoft.pitest") version "1.19.0" apply false
     id("net.ltgt.errorprone") version "1.1.1" apply false
+    id("jacoco")
 }
 
 allprojects {
@@ -23,27 +24,15 @@ allprojects {
     }
 }
 
+dependencyLocking {
+    lockAllConfigurations()
+}
+
 subprojects {
     apply(plugin = "java-library")
     apply(plugin = "io.spring.dependency-management")
     apply(plugin = "info.solidsoft.pitest")
-
-    extensions.configure<PitestPluginExtension> {
-        pitestVersion.set("1.30.2")
-        junit5PluginVersion.set("1.2.3")
-        addJUnitPlatformLauncher.set(false)
-        threads.set(4)
-        targetClasses.set(setOf("${project.group}.*"))
-        outputFormats.set(setOf("HTML", "XML"))
-    }
-
-    tasks.named("check") {
-        dependsOn("pitest")
-    }
-
-    extensions.configure<JavaPluginExtension> {
-        toolchain.languageVersion.set(JavaLanguageVersion.of(25))
-    }
+    apply(plugin = "jacoco")
 
     extensions.configure<DependencyManagementExtension> {
         imports {
@@ -92,6 +81,7 @@ subprojects {
 
     tasks.withType<Test>().configureEach {
         useJUnitPlatform()
+        finalizedBy(tasks.named("jacocoTestReport"))
     }
 
     val sourceSets = extensions.getByType<SourceSetContainer>()
@@ -119,6 +109,28 @@ subprojects {
     }
 
     tasks.named("check") {
+        dependsOn("pitest")
         dependsOn(integrationTestTask)
+    }
+
+    tasks.withType<JacocoReport>().configureEach {
+        dependsOn(tasks.withType<Test>())
+        reports {
+            xml.required.set(true)
+            html.required.set(true)
+        }
+    }
+
+    extensions.configure<PitestPluginExtension> {
+        pitestVersion.set("1.30.2")
+        junit5PluginVersion.set("1.2.3")
+        addJUnitPlatformLauncher.set(false)
+        threads.set(4)
+        targetClasses.set(setOf("${project.group}.*"))
+        outputFormats.set(setOf("HTML", "XML"))
+    }
+
+    extensions.configure<JavaPluginExtension> {
+        toolchain.languageVersion.set(JavaLanguageVersion.of(25))
     }
 }
