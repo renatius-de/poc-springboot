@@ -1,5 +1,13 @@
 package de.renatius.poc.springboot.data.entity;
 
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -10,16 +18,10 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.ToString;
 
 @Entity
 @Table(name = "course")
@@ -50,14 +52,14 @@ public class Course {
   @Builder.Default
   @ManyToMany(mappedBy = "courses")
   @Setter(AccessLevel.NONE)
-  private Set<Student> students = new HashSet<>();
+  private final Set<Student> students = new HashSet<>();
 
-  public void setProfessor(Professor professor) {
+  public void setProfessor(final Professor professor) {
     if (this.professor == professor) {
       return;
     }
 
-    Professor oldProfessor = this.professor;
+    final Professor oldProfessor = this.professor;
     this.professor = professor;
 
     if (oldProfessor != null) {
@@ -68,14 +70,14 @@ public class Course {
     }
   }
 
-  public void addStudent(Student student) {
+  public void addStudent(final Student student) {
     if (student == null || !students.add(student)) {
       return;
     }
     student.getCourses().add(this);
   }
 
-  public void removeStudent(Student student) {
+  public void removeStudent(final Student student) {
     if (student == null || !students.remove(student)) {
       return;
     }
@@ -83,11 +85,11 @@ public class Course {
   }
 
   @Override
-  public boolean equals(Object other) {
+  public boolean equals(final Object other) {
     if (this == other) {
       return true;
     }
-    if (!(other instanceof Course course)) {
+    if (!(other instanceof final Course course)) {
       return false;
     }
     return getId() != null && getId().equals(course.getId());

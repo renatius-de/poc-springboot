@@ -11,7 +11,8 @@ import org.springframework.grpc.server.GlobalServerInterceptor;
 import org.springframework.stereotype.Component;
 
 /**
- * Global interceptor that turns exceptions escaping a service method into standard gRPC statuses
+ * Global interceptor that turns exceptions escaping a service method into
+ * standard gRPC statuses
  * (UNAUTHENTICATED, PERMISSION_DENIED, INVALID_ARGUMENT, INTERNAL, ...).
  */
 @Slf4j
@@ -21,17 +22,18 @@ public class GrpcExceptionInterceptor implements ServerInterceptor {
 
   @Override
   public <ReqT, RespT> ServerCall.Listener<ReqT> interceptCall(
-      ServerCall<ReqT, RespT> call, Metadata headers, ServerCallHandler<ReqT, RespT> next) {
+      final ServerCall<ReqT, RespT> call, final Metadata headers, final ServerCallHandler<ReqT, RespT> next) {
     ServerCall.Listener<ReqT> delegate;
     try {
       delegate = next.startCall(call, headers);
-    } catch (RuntimeException exception) {
+    } catch (final RuntimeException exception) {
       close(call, exception);
-      return new ServerCall.Listener<>() {};
+      return new ServerCall.Listener<>() {
+      };
     }
     return new SimpleForwardingServerCallListener<>(delegate) {
       @Override
-      public void onMessage(ReqT message) {
+      public void onMessage(final ReqT message) {
         guard(() -> super.onMessage(message));
       }
 
@@ -40,18 +42,18 @@ public class GrpcExceptionInterceptor implements ServerInterceptor {
         guard(super::onHalfClose);
       }
 
-      private void guard(Runnable action) {
+      private void guard(final Runnable action) {
         try {
           action.run();
-        } catch (RuntimeException exception) {
+        } catch (final RuntimeException exception) {
           close(call, exception);
         }
       }
     };
   }
 
-  private void close(ServerCall<?, ?> call, RuntimeException exception) {
-    Status status = GrpcExceptionMapper.toStatus(exception);
+  private void close(final ServerCall<?, ?> call, final RuntimeException exception) {
+    final Status status = GrpcExceptionMapper.toStatus(exception);
     if (status.getCode() == Status.Code.INTERNAL) {
       log.error("Unexpected error while handling gRPC call", exception);
     } else {
@@ -59,7 +61,7 @@ public class GrpcExceptionInterceptor implements ServerInterceptor {
     }
     try {
       call.close(status.withCause(null), GrpcExceptionMapper.toTrailers(exception));
-    } catch (IllegalStateException alreadyClosed) {
+    } catch (final IllegalStateException alreadyClosed) {
       log.debug("gRPC call already closed", alreadyClosed);
     }
   }

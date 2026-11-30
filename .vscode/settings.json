@@ -1,19 +1,9 @@
 {
-  "java.configuration.updateBuildConfiguration": "automatic",
-  "java.import.gradle.enabled": true,
-  "java.import.gradle.wrapper.enabled": true,
-  "java.import.gradle.version": "wrapper",
-  "java.import.gradle.offline.enabled": false,
-  "java.import.maven.enabled": false,
-  "java.compile.nullAnalysis.mode": "automatic",
-  "java.sources.organizeImports.starThreshold": 99,
-  "java.sources.organizeImports.staticStarThreshold": 99,
-  "java.format.settings.url": "./.vscode/eclipse-java-google-style.xml",
-  "java.format.settings.profile": "GoogleStyle",
-  "[java]": {
-    "editor.tabSize": 2,
-    "editor.detectIndentation": false
-  },
+  "editor.renderWhitespace": "all",
+  "editor.rulers": [
+    100,
+    120
+  ],
   "files.watcherExclude": {
     "**/build/**": true,
     "**/.gradle/**": true
@@ -21,5 +11,58 @@
   "search.exclude": {
     "**/build/**": true,
     "**/.gradle/**": true
-  }
+  },
+  "[java]": {
+    "editor.codeActionsOnSave": {
+      "source.organizeImports": "explicit"
+    },
+    "editor.defaultFormatter": "redhat.java",
+    "editor.formatOnSave": true,
+    "editor.insertSpaces": true,
+    "editor.rulers": [
+      120
+    ],
+    "editor.tabSize": 2
+  },
+  "java.cleanup.actions": [
+    "addOverride"
+  ],
+  "java.codeGeneration.generateComments": false,
+  "java.codeGeneration.hashCodeEquals.useInstanceof": true,
+  "java.codeGeneration.hashCodeEquals.useJava7Objects": true,
+  "java.codeGeneration.insertionLocation": "afterCursor",
+  "java.codeGeneration.useBlocks": true,
+  "java.compile.nullAnalysis.mode": "disabled",
+  "java.completion.favoriteStaticMembers": [
+    "org.junit.jupiter.api.Assertions.*",
+    "java.util.stream.Collectors.*",
+    "org.assertj.core.api.Assertions.*"
+  ],
+  "java.completion.guessMethodArguments": true,
+  "java.completion.importOrder": [
+    "#de.renatius",
+    "#de",
+    "#",
+    "#jakarta",
+    "#javax",
+    "#java",
+    "de.renatius",
+    "de",
+    "",
+    "jakarta",
+    "javax",
+    "java"
+  ],
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "java.diagnostic.filter": [
+    "**/build/generated*/**",
+    "**/target/generated*/**"
+  ],
+  "java.format.comments.enabled": true,
+  "java.format.enabled": true,
+  "java.format.onType.enabled": true,
+  "java.format.settings.profile": "Java25",
+  "java.format.settings.url": ".vscode/eclipse-formatter.xml",
+  "java.import.gradle.wrapper.enabled": true,
+  "java.import.maven.enabled": false
 }

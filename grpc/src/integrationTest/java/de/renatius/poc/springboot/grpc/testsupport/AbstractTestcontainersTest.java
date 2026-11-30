@@ -2,14 +2,12 @@ package de.renatius.poc.springboot.grpc.testsupport;
 
 import de.renatius.poc.springboot.grpc.GrpcApplication;
 import de.renatius.poc.springboot.testsupport.AbstractPostgresMongoTestcontainersTest;
+
 import io.grpc.BindableService;
 import io.grpc.ManagedChannel;
 import io.grpc.Server;
 import io.grpc.inprocess.InProcessChannelBuilder;
 import io.grpc.inprocess.InProcessServerBuilder;
-import java.io.IOException;
-import java.util.List;
-import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,27 +17,27 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.annotation.Transactional;
 
-@SpringBootTest(
-    classes = GrpcApplication.class,
-    properties =
-        "spring.autoconfigure.exclude="
-            + "org.springframework.boot.mongodb.autoconfigure.MongoAutoConfiguration,"
-            + "org.springframework.boot.data.mongodb.autoconfigure.DataMongoAutoConfiguration,"
-            + "org.springframework.boot.data.mongodb.autoconfigure.DataMongoRepositoriesAutoConfiguration,"
-            + "server.port=0,"
-            + "management.server.port=0,"
-            + "spring.grpc.server.port=0")
+import java.io.IOException;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+
+@SpringBootTest(classes = GrpcApplication.class,
+    properties = "spring.autoconfigure.exclude="
+        + "org.springframework.boot.mongodb.autoconfigure.MongoAutoConfiguration,"
+        + "org.springframework.boot.data.mongodb.autoconfigure.DataMongoAutoConfiguration,"
+        + "org.springframework.boot.data.mongodb.autoconfigure.DataMongoRepositoriesAutoConfiguration,"
+        + "server.port=0," + "management.server.port=0," + "spring.grpc.server.port=0")
 @Transactional
 @ActiveProfiles("postgresql")
 public abstract class AbstractTestcontainersTest extends AbstractPostgresMongoTestcontainersTest {
 
-  private final List<BindableService> bindableServices;
+  @Autowired
+  protected List<BindableService> bindableServices;
 
   protected ManagedChannel channel;
 
-  @SuppressWarnings("unused")
   @DynamicPropertySource
-  static void registerApplicationProperties(DynamicPropertyRegistry registry) {
+  protected static void registerApplicationProperties(final DynamicPropertyRegistry registry) {
     registry.add("spring.datasource.url", POSTGRESQL::getJdbcUrl);
     registry.add("spring.datasource.username", POSTGRESQL::getUsername);
     registry.add("spring.datasource.password", POSTGRESQL::getPassword);
@@ -49,24 +47,19 @@ public abstract class AbstractTestcontainersTest extends AbstractPostgresMongoTe
     registry.add("app.security.enabled", () -> "false");
   }
 
-  @Autowired
-  public AbstractTestcontainersTest(List<BindableService> bindableServices) {
-    this.bindableServices = bindableServices;
-  }
-
   private Server server;
 
   @BeforeEach
-  void startInProcessServer() throws IOException {
-    String serverName = InProcessServerBuilder.generateName();
-    InProcessServerBuilder builder = InProcessServerBuilder.forName(serverName).directExecutor();
+  protected void startInProcessServer() throws IOException {
+    final String serverName = InProcessServerBuilder.generateName();
+    final InProcessServerBuilder builder = InProcessServerBuilder.forName(serverName).directExecutor();
     bindableServices.forEach(builder::addService);
     server = builder.build().start();
     channel = InProcessChannelBuilder.forName(serverName).directExecutor().build();
   }
 
   @AfterEach
-  void stopInProcessServer() throws InterruptedException {
+  protected void stopInProcessServer() throws InterruptedException {
     if (channel != null) {
       channel.shutdownNow();
       channel.awaitTermination(5, TimeUnit.SECONDS);

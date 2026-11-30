@@ -1,7 +1,5 @@
 package de.renatius.poc.springboot.grpc.service;
 
-import lombok.extern.slf4j.Slf4j;
-import lombok.RequiredArgsConstructor;
 import static de.renatius.poc.springboot.grpc.support.GrpcErrorSupport.execute;
 import static de.renatius.poc.springboot.grpc.support.GrpcErrorSupport.notFound;
 import static de.renatius.poc.springboot.grpc.support.GrpcErrorSupport.parseUuid;
@@ -9,7 +7,6 @@ import static de.renatius.poc.springboot.grpc.support.GrpcErrorSupport.requireTe
 import static de.renatius.poc.springboot.grpc.support.GrpcPagingSupport.toPageable;
 import static de.renatius.poc.springboot.grpc.support.GrpcSpecificationSupport.likeIgnoreCase;
 
-import com.google.protobuf.Empty;
 import de.renatius.poc.springboot.data.entity.Course;
 import de.renatius.poc.springboot.data.entity.Professor;
 import de.renatius.poc.springboot.data.mapper.CourseMapper;
@@ -23,12 +20,17 @@ import de.renatius.poc.springboot.grpc.v1.GetCourseRequest;
 import de.renatius.poc.springboot.grpc.v1.SearchCoursesRequest;
 import de.renatius.poc.springboot.grpc.v1.SearchCoursesResponse;
 import de.renatius.poc.springboot.grpc.v1.UpdateCourseRequest;
-import io.opentelemetry.instrumentation.annotations.WithSpan;
+
+import com.google.protobuf.Empty;
 import io.grpc.stub.StreamObserver;
-import java.util.UUID;
+import io.opentelemetry.instrumentation.annotations.WithSpan;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.grpc.server.service.GrpcService;
-import org.springframework.context.annotation.Profile;
+
+import java.util.UUID;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -44,23 +46,24 @@ public class CourseGrpcService extends CourseServiceGrpc.CourseServiceImplBase {
   @WithSpan
   @Override
   public void createCourse(
-      CreateCourseRequest request, StreamObserver<de.renatius.poc.springboot.grpc.v1.Course> responseObserver) {
+      final CreateCourseRequest request,
+      final StreamObserver<de.renatius.poc.springboot.grpc.v1.Course> responseObserver) {
     log.debug("gRPC createCourse invoked");
     execute(
         responseObserver,
         () -> {
-          String name = requireText(request.getName(), "name");
-          String room = requireText(request.getRoom(), "room");
-          UUID professorId = parseUuid(request.getProfessorId(), "professor_id");
-          Professor professor =
-              professorRepository.findById(professorId).orElseThrow(() -> notFound("Professor", professorId));
+          final String name = requireText(request.getName(), "name");
+          final String room = requireText(request.getRoom(), "room");
+          final UUID professorId = parseUuid(request.getProfessorId(), "professor_id");
+          final Professor professor = professorRepository.findById(professorId)
+              .orElseThrow(() -> notFound("Professor", professorId));
 
-          Course course = new Course();
+          final Course course = new Course();
           course.setName(name);
           course.setRoom(room);
           course.setProfessor(professor);
 
-          Course saved = courseRepository.save(course);
+          final Course saved = courseRepository.save(course);
           return grpcMapper.toProto(courseMapper.toDto(saved));
         });
   }
@@ -68,13 +71,14 @@ public class CourseGrpcService extends CourseServiceGrpc.CourseServiceImplBase {
   @WithSpan
   @Override
   public void getCourse(
-      GetCourseRequest request, StreamObserver<de.renatius.poc.springboot.grpc.v1.Course> responseObserver) {
+      final GetCourseRequest request,
+      final StreamObserver<de.renatius.poc.springboot.grpc.v1.Course> responseObserver) {
     log.debug("gRPC getCourse invoked");
     execute(
         responseObserver,
         () -> {
-          UUID id = parseUuid(request.getId(), "id");
-          Course course = courseRepository.findById(id).orElseThrow(() -> notFound("Course", id));
+          final UUID id = parseUuid(request.getId(), "id");
+          final Course course = courseRepository.findById(id).orElseThrow(() -> notFound("Course", id));
           return grpcMapper.toProto(courseMapper.toDto(course));
         });
   }
@@ -82,38 +86,39 @@ public class CourseGrpcService extends CourseServiceGrpc.CourseServiceImplBase {
   @WithSpan
   @Override
   public void updateCourse(
-      UpdateCourseRequest request, StreamObserver<de.renatius.poc.springboot.grpc.v1.Course> responseObserver) {
+      final UpdateCourseRequest request,
+      final StreamObserver<de.renatius.poc.springboot.grpc.v1.Course> responseObserver) {
     log.debug("gRPC updateCourse invoked");
     execute(
         responseObserver,
         () -> {
-          UUID id = parseUuid(request.getId(), "id");
-          String name = requireText(request.getName(), "name");
-          String room = requireText(request.getRoom(), "room");
-          UUID professorId = parseUuid(request.getProfessorId(), "professor_id");
+          final UUID id = parseUuid(request.getId(), "id");
+          final String name = requireText(request.getName(), "name");
+          final String room = requireText(request.getRoom(), "room");
+          final UUID professorId = parseUuid(request.getProfessorId(), "professor_id");
 
-          Course course = courseRepository.findById(id).orElseThrow(() -> notFound("Course", id));
-          Professor professor =
-              professorRepository.findById(professorId).orElseThrow(() -> notFound("Professor", professorId));
+          final Course course = courseRepository.findById(id).orElseThrow(() -> notFound("Course", id));
+          final Professor professor = professorRepository.findById(professorId)
+              .orElseThrow(() -> notFound("Professor", professorId));
 
           course.setName(name);
           course.setRoom(room);
           course.setProfessor(professor);
 
-          Course updated = courseRepository.save(course);
+          final Course updated = courseRepository.save(course);
           return grpcMapper.toProto(courseMapper.toDto(updated));
         });
   }
 
   @WithSpan
   @Override
-  public void deleteCourse(DeleteCourseRequest request, StreamObserver<Empty> responseObserver) {
+  public void deleteCourse(final DeleteCourseRequest request, final StreamObserver<Empty> responseObserver) {
     log.debug("gRPC deleteCourse invoked");
     execute(
         responseObserver,
         () -> {
-          UUID id = parseUuid(request.getId(), "id");
-          Course course = courseRepository.findById(id).orElseThrow(() -> notFound("Course", id));
+          final UUID id = parseUuid(request.getId(), "id");
+          final Course course = courseRepository.findById(id).orElseThrow(() -> notFound("Course", id));
           courseRepository.delete(course);
           return Empty.getDefaultInstance();
         });
@@ -122,15 +127,15 @@ public class CourseGrpcService extends CourseServiceGrpc.CourseServiceImplBase {
   @WithSpan
   @Override
   public void searchCourses(
-      SearchCoursesRequest request, StreamObserver<SearchCoursesResponse> responseObserver) {
+      final SearchCoursesRequest request, final StreamObserver<SearchCoursesResponse> responseObserver) {
     log.debug("gRPC searchCourses invoked");
     execute(
         responseObserver,
         () -> {
-          String name = request.hasName() ? request.getName() : null;
-          Specification<Course> specification = Specification.where(likeIgnoreCase("name", name));
-          var pageable = toPageable(request.hasPage() ? request.getPage() : null, "name");
-          var page = courseRepository.findAll(specification, pageable).map(courseMapper::toDto);
+          final String name = request.hasName() ? request.getName() : null;
+          final Specification<Course> specification = Specification.where(likeIgnoreCase("name", name));
+          final var pageable = toPageable(request.hasPage() ? request.getPage() : null, "name");
+          final var page = courseRepository.findAll(specification, pageable).map(courseMapper::toDto);
           return grpcMapper.toCourseSearchResponse(page);
         });
   }

@@ -4,17 +4,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import de.renatius.poc.springboot.data.dto.StudentDto;
 import de.renatius.poc.springboot.data.entity.Student;
-import java.util.UUID;
+
 import org.junit.jupiter.api.Test;
+import org.mapstruct.factory.Mappers;
+
+import java.util.UUID;
 
 class StudentMapperTest {
 
-  private final StudentMapper mapper = new StudentMapperImpl();
+  private final StudentMapper mapper = Mappers.getMapper(StudentMapper.class);
 
   @Test
   void toDtoMapsAllFields() {
-    UUID id = UUID.randomUUID();
-    Student entity = Student.builder().id(id).firstName("Ada").lastName("Lovelace").build();
+    final UUID id = UUID.randomUUID();
+    final Student entity = Student.builder().id(id).firstName("Ada").lastName("Lovelace").build();
 
     assertThat(mapper.toDto(entity)).isEqualTo(new StudentDto(id, "Ada", "Lovelace"));
     assertThat(mapper.toDto(null)).isNull();
@@ -22,8 +25,8 @@ class StudentMapperTest {
 
   @Test
   void toEntityMapsAllFieldsAndIgnoresCourses() {
-    UUID id = UUID.randomUUID();
-    Student entity = mapper.toEntity(new StudentDto(id, "Alan", "Turing"));
+    final UUID id = UUID.randomUUID();
+    final Student entity = mapper.toEntity(new StudentDto(id, "Alan", "Turing"));
 
     assertThat(entity).isNotNull();
     assertThat(entity.getId()).isEqualTo(id);
@@ -35,11 +38,11 @@ class StudentMapperTest {
 
   @Test
   void inverseRoundTripIsStable() {
-    UUID id = UUID.randomUUID();
-    Student source = Student.builder().id(id).firstName("Grace").lastName("Hopper").build();
+    final UUID id = UUID.randomUUID();
+    final Student source = Student.builder().id(id).firstName("Grace").lastName("Hopper").build();
 
-    StudentDto dto = mapper.toDto(source);
-    Student roundTrip = mapper.toEntity(dto);
+    final StudentDto dto = mapper.toDto(source);
+    final Student roundTrip = mapper.toEntity(dto);
 
     assertThat(roundTrip.getId()).isEqualTo(id);
     assertThat(roundTrip.getFirstName()).isEqualTo("Grace");
@@ -49,7 +52,7 @@ class StudentMapperTest {
 
   @Test
   void toEntityHandlesNullValues() {
-    Student entity = mapper.toEntity(new StudentDto(null, null, null));
+    final Student entity = mapper.toEntity(new StudentDto(null, null, null));
 
     assertThat(entity).isNotNull();
     assertThat(entity.getId()).isNull();

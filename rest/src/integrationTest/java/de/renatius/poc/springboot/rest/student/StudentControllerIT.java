@@ -9,41 +9,43 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import de.renatius.poc.springboot.data.dto.StudentDto;
 import de.renatius.poc.springboot.data.entity.Student;
 import de.renatius.poc.springboot.data.repository.StudentRepository;
 import de.renatius.poc.springboot.rest.testsupport.AbstractTestcontainersTest;
-import java.util.UUID;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.util.UUID;
+
 class StudentControllerIT extends AbstractTestcontainersTest {
 
   private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
-  @Autowired private StudentRepository studentRepository;
+  @Autowired
+  private StudentRepository studentRepository;
 
   @Test
   void shouldCreateAndGetStudent() throws Exception {
-    StudentDto request = new StudentDto(null, "Ada", "Lovelace");
+    final StudentDto request = new StudentDto(null, "Ada", "Lovelace");
 
-    MvcResult createResult =
-        mockMvc
-            .perform(
-                post("/api/students")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsString(request)))
-            .andExpect(status().isCreated())
-            .andExpect(header().string("Location", org.hamcrest.Matchers.matchesPattern(".*/api/students/.+")))
-            .andExpect(jsonPath("$.firstName").value("Ada"))
-            .andExpect(jsonPath("$.lastName").value("Lovelace"))
-            .andReturn();
+    final MvcResult createResult = mockMvc
+        .perform(
+            post("/api/students")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+        .andExpect(status().isCreated())
+        .andExpect(header().string("Location", org.hamcrest.Matchers.matchesPattern(".*/api/students/.+")))
+        .andExpect(jsonPath("$.firstName").value("Ada"))
+        .andExpect(jsonPath("$.lastName").value("Lovelace"))
+        .andReturn();
 
-    String location = createResult.getResponse().getHeader("Location");
+    final String location = createResult.getResponse().getHeader("Location");
     assertThat(location).isNotBlank();
-    UUID id = UUID.fromString(location.substring(location.lastIndexOf('/') + 1));
+    final UUID id = UUID.fromString(location.substring(location.lastIndexOf('/') + 1));
 
     mockMvc
         .perform(get("/api/students/{id}", id))
@@ -55,9 +57,9 @@ class StudentControllerIT extends AbstractTestcontainersTest {
 
   @Test
   void shouldUpdateStudent() throws Exception {
-    Student existing = studentRepository.save(Student.builder().firstName("Alan").lastName("Turing").build());
+    final Student existing = studentRepository.save(Student.builder().firstName("Alan").lastName("Turing").build());
 
-    StudentDto update = new StudentDto(existing.getId(), "Alan Mathison", "Turing");
+    final StudentDto update = new StudentDto(existing.getId(), "Alan Mathison", "Turing");
 
     mockMvc
         .perform(
@@ -72,8 +74,8 @@ class StudentControllerIT extends AbstractTestcontainersTest {
 
   @Test
   void shouldReturnBadRequestWhenUpdateBodyIdMismatchesPathId() throws Exception {
-    Student existing = studentRepository.save(Student.builder().firstName("Alan").lastName("Turing").build());
-    StudentDto update = new StudentDto(UUID.randomUUID(), "Alan", "Turing");
+    final Student existing = studentRepository.save(Student.builder().firstName("Alan").lastName("Turing").build());
+    final StudentDto update = new StudentDto(UUID.randomUUID(), "Alan", "Turing");
 
     mockMvc
         .perform(
@@ -87,7 +89,7 @@ class StudentControllerIT extends AbstractTestcontainersTest {
 
   @Test
   void shouldDeleteStudent() throws Exception {
-    Student existing = studentRepository.save(Student.builder().firstName("Grace").lastName("Hopper").build());
+    final Student existing = studentRepository.save(Student.builder().firstName("Grace").lastName("Hopper").build());
 
     mockMvc.perform(delete("/api/students/{id}", existing.getId())).andExpect(status().isNoContent());
 
@@ -110,7 +112,7 @@ class StudentControllerIT extends AbstractTestcontainersTest {
 
   @Test
   void shouldReturnProblemDetailForBadRequestAndNotFound() throws Exception {
-    StudentDto invalid = new StudentDto(null, "", "Lovelace");
+    final StudentDto invalid = new StudentDto(null, "", "Lovelace");
 
     mockMvc
         .perform(

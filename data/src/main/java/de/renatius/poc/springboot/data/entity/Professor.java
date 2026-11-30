@@ -1,15 +1,5 @@
 package de.renatius.poc.springboot.data.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -17,6 +7,18 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 @Entity
 @Table(name = "professor")
@@ -47,16 +49,16 @@ public class Professor {
   @Builder.Default
   @OneToMany(mappedBy = "professor")
   @Setter(AccessLevel.NONE)
-  private List<Course> courses = new ArrayList<>();
+  private final List<Course> courses = new ArrayList<>();
 
-  public void addCourse(Course course) {
+  public void addCourse(final Course course) {
     if (course == null) {
       return;
     }
     course.setProfessor(this);
   }
 
-  public void removeCourse(Course course) {
+  public void removeCourse(final Course course) {
     if (course == null) {
       return;
     }
@@ -67,11 +69,11 @@ public class Professor {
   }
 
   @Override
-  public boolean equals(Object other) {
+  public boolean equals(final Object other) {
     if (this == other) {
       return true;
     }
-    if (!(other instanceof Professor professor)) {
+    if (!(other instanceof final Professor professor)) {
       return false;
     }
     return getId() != null && getId().equals(professor.getId());

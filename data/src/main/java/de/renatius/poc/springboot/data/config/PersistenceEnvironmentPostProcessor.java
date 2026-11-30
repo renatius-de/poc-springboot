@@ -15,30 +15,28 @@ public final class PersistenceEnvironmentPostProcessor
     implements EnvironmentPostProcessor, Ordered {
 
   private static final String PROPERTY_NAME = "spring.autoconfigure.exclude";
-  private static final List<String> POSTGRESQL_AUTOCONFIGURATION =
-      List.of(
-          "org.springframework.boot.mongodb.autoconfigure.MongoAutoConfiguration",
-          "org.springframework.boot.data.mongodb.autoconfigure.DataMongoAutoConfiguration",
-          "org.springframework.boot.data.mongodb.autoconfigure.DataMongoRepositoriesAutoConfiguration");
-  private static final List<String> MONGODB_AUTOCONFIGURATION =
-      List.of(
-          "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration",
-          "org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration",
-          "org.springframework.boot.data.jpa.autoconfigure.DataJpaRepositoriesAutoConfiguration",
-          "org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration");
+  private static final List<String> POSTGRESQL_AUTOCONFIGURATION = List.of(
+      "org.springframework.boot.mongodb.autoconfigure.MongoAutoConfiguration",
+      "org.springframework.boot.data.mongodb.autoconfigure.DataMongoAutoConfiguration",
+      "org.springframework.boot.data.mongodb.autoconfigure.DataMongoRepositoriesAutoConfiguration");
+  private static final List<String> MONGODB_AUTOCONFIGURATION = List.of(
+      "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration",
+      "org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration",
+      "org.springframework.boot.data.jpa.autoconfigure.DataJpaRepositoriesAutoConfiguration",
+      "org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration");
 
   @Override
   public void postProcessEnvironment(
-      ConfigurableEnvironment environment, SpringApplication application) {
-    Set<String> profiles = Set.of(environment.getActiveProfiles());
+      final ConfigurableEnvironment environment, final SpringApplication application) {
+    final Set<String> profiles = Set.of(environment.getActiveProfiles());
     boolean postgresql = profiles.contains("postgresql");
-    boolean mongodb = profiles.contains("mongodb");
+    final boolean mongodb = profiles.contains("mongodb");
 
     if (!postgresql && !mongodb) {
       postgresql = true;
     }
 
-    List<String> exclusions = new ArrayList<>();
+    final List<String> exclusions = new ArrayList<>();
     if (postgresql && !mongodb) {
       exclusions.addAll(POSTGRESQL_AUTOCONFIGURATION);
     }
@@ -50,7 +48,7 @@ public final class PersistenceEnvironmentPostProcessor
       return;
     }
 
-    String configured = environment.getProperty(PROPERTY_NAME);
+    final String configured = environment.getProperty(PROPERTY_NAME);
     if (configured != null && !configured.isBlank()) {
       Arrays.stream(configured.split(","))
           .map(value -> value.trim())

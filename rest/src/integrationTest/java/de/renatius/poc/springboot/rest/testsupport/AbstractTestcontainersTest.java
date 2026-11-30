@@ -2,6 +2,7 @@ package de.renatius.poc.springboot.rest.testsupport;
 
 import de.renatius.poc.springboot.rest.RestApplication;
 import de.renatius.poc.springboot.testsupport.AbstractPostgresMongoTestcontainersTest;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -13,24 +14,21 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
-@SpringBootTest(
-    classes = RestApplication.class,
-    properties =
-        "spring.autoconfigure.exclude="
-            + "org.springframework.boot.mongodb.autoconfigure.MongoAutoConfiguration,"
-            + "org.springframework.boot.data.mongodb.autoconfigure.DataMongoAutoConfiguration,"
-            + "org.springframework.boot.data.mongodb.autoconfigure.DataMongoRepositoriesAutoConfiguration")
+@SpringBootTest(classes = RestApplication.class, properties = "spring.autoconfigure.exclude="
+    + "org.springframework.boot.mongodb.autoconfigure.MongoAutoConfiguration,"
+    + "org.springframework.boot.data.mongodb.autoconfigure.DataMongoAutoConfiguration,"
+    + "org.springframework.boot.data.mongodb.autoconfigure.DataMongoRepositoriesAutoConfiguration")
 @Transactional
 @ActiveProfiles("postgresql")
 public abstract class AbstractTestcontainersTest extends AbstractPostgresMongoTestcontainersTest {
 
   protected MockMvc mockMvc;
 
-  @Autowired private WebApplicationContext webApplicationContext;
+  @Autowired
+  private WebApplicationContext webApplicationContext;
 
-  @SuppressWarnings("unused")
   @DynamicPropertySource
-  static void registerApplicationProperties(DynamicPropertyRegistry registry) {
+  protected static void registerApplicationProperties(final DynamicPropertyRegistry registry) {
     registry.add("spring.datasource.url", POSTGRESQL::getJdbcUrl);
     registry.add("spring.datasource.username", POSTGRESQL::getUsername);
     registry.add("spring.datasource.password", POSTGRESQL::getPassword);
@@ -40,9 +38,8 @@ public abstract class AbstractTestcontainersTest extends AbstractPostgresMongoTe
     registry.add("app.security.enabled", () -> "false");
   }
 
-  @SuppressWarnings("unused")
   @BeforeEach
-  void setUpMockMvc() {
+  protected void setUpMockMvc() {
     mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
   }
 }

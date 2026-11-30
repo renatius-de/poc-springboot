@@ -36,6 +36,9 @@ ij_css_use_double_quotes = true
 ij_css_value_alignment = do_not_align
 
 [*.java]
+indent_size = 2
+tab_width = 2
+ij_continuation_indent_size = 4
 ij_visual_guides = 
 ij_java_align_consecutive_assignments = false
 ij_java_align_consecutive_variable_declarations = false

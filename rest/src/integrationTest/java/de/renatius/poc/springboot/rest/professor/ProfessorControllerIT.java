@@ -9,42 +9,44 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import de.renatius.poc.springboot.data.dto.ProfessorDto;
 import de.renatius.poc.springboot.data.entity.Professor;
 import de.renatius.poc.springboot.data.repository.ProfessorRepository;
 import de.renatius.poc.springboot.rest.testsupport.AbstractTestcontainersTest;
-import java.util.UUID;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.util.UUID;
+
 class ProfessorControllerIT extends AbstractTestcontainersTest {
 
   private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
-  @Autowired private ProfessorRepository professorRepository;
+  @Autowired
+  private ProfessorRepository professorRepository;
 
   @Test
   void shouldCreateAndGetProfessor() throws Exception {
-    ProfessorDto request = new ProfessorDto(null, "Dr.", "Ada", "Lovelace");
+    final ProfessorDto request = new ProfessorDto(null, "Dr.", "Ada", "Lovelace");
 
-    MvcResult createResult =
-        mockMvc
-            .perform(
-                post("/api/professors")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsString(request)))
-            .andExpect(status().isCreated())
-            .andExpect(
-                header().string("Location", org.hamcrest.Matchers.matchesPattern(".*/api/professors/.+")))
-            .andExpect(jsonPath("$.firstName").value("Ada"))
-            .andExpect(jsonPath("$.lastName").value("Lovelace"))
-            .andReturn();
+    final MvcResult createResult = mockMvc
+        .perform(
+            post("/api/professors")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+        .andExpect(status().isCreated())
+        .andExpect(
+            header().string("Location", org.hamcrest.Matchers.matchesPattern(".*/api/professors/.+")))
+        .andExpect(jsonPath("$.firstName").value("Ada"))
+        .andExpect(jsonPath("$.lastName").value("Lovelace"))
+        .andReturn();
 
-    String location = createResult.getResponse().getHeader("Location");
+    final String location = createResult.getResponse().getHeader("Location");
     assertThat(location).isNotBlank();
-    UUID id = UUID.fromString(location.substring(location.lastIndexOf('/') + 1));
+    final UUID id = UUID.fromString(location.substring(location.lastIndexOf('/') + 1));
 
     mockMvc
         .perform(get("/api/professors/{id}", id))
@@ -57,11 +59,10 @@ class ProfessorControllerIT extends AbstractTestcontainersTest {
 
   @Test
   void shouldUpdateProfessor() throws Exception {
-    Professor existing =
-        professorRepository.save(
-            Professor.builder().title("Dr.").firstName("Alan").lastName("Turing").build());
+    final Professor existing = professorRepository.save(
+        Professor.builder().title("Dr.").firstName("Alan").lastName("Turing").build());
 
-    ProfessorDto update = new ProfessorDto(existing.getId(), "Prof.", "Alan Mathison", "Turing");
+    final ProfessorDto update = new ProfessorDto(existing.getId(), "Prof.", "Alan Mathison", "Turing");
 
     mockMvc
         .perform(
@@ -77,10 +78,9 @@ class ProfessorControllerIT extends AbstractTestcontainersTest {
 
   @Test
   void shouldReturnBadRequestWhenUpdateBodyIdMismatchesPathId() throws Exception {
-    Professor existing =
-        professorRepository.save(
-            Professor.builder().title("Dr.").firstName("Alan").lastName("Turing").build());
-    ProfessorDto update = new ProfessorDto(UUID.randomUUID(), "Dr.", "Alan", "Turing");
+    final Professor existing = professorRepository.save(
+        Professor.builder().title("Dr.").firstName("Alan").lastName("Turing").build());
+    final ProfessorDto update = new ProfessorDto(UUID.randomUUID(), "Dr.", "Alan", "Turing");
 
     mockMvc
         .perform(
@@ -94,9 +94,8 @@ class ProfessorControllerIT extends AbstractTestcontainersTest {
 
   @Test
   void shouldDeleteProfessor() throws Exception {
-    Professor existing =
-        professorRepository.save(
-            Professor.builder().title("Prof.").firstName("Grace").lastName("Hopper").build());
+    final Professor existing = professorRepository.save(
+        Professor.builder().title("Prof.").firstName("Grace").lastName("Hopper").build());
 
     mockMvc.perform(delete("/api/professors/{id}", existing.getId())).andExpect(status().isNoContent());
 
@@ -119,7 +118,7 @@ class ProfessorControllerIT extends AbstractTestcontainersTest {
 
   @Test
   void shouldReturnProblemDetailForBadRequestAndNotFound() throws Exception {
-    ProfessorDto invalid = new ProfessorDto(null, "Dr.", "", "Lovelace");
+    final ProfessorDto invalid = new ProfessorDto(null, "Dr.", "", "Lovelace");
 
     mockMvc
         .perform(

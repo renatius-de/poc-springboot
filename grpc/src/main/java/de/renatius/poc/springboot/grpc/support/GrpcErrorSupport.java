@@ -3,48 +3,50 @@ package de.renatius.poc.springboot.grpc.support;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
 import io.grpc.stub.StreamObserver;
+import lombok.extern.slf4j.Slf4j;
+
 import java.util.UUID;
 import java.util.function.Supplier;
-import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public final class GrpcErrorSupport {
 
-  private GrpcErrorSupport() {}
+  private GrpcErrorSupport() {
+  }
 
-  public static String requireText(String value, String field) {
+  public static String requireText(final String value, final String field) {
     if (value == null || value.isBlank()) {
       throw invalidArgument(field + " must not be blank");
     }
     return value;
   }
 
-  public static UUID parseUuid(String value, String field) {
-    String source = requireText(value, field);
+  public static UUID parseUuid(final String value, final String field) {
+    final String source = requireText(value, field);
     try {
       return UUID.fromString(source);
-    } catch (IllegalArgumentException exception) {
+    } catch (final IllegalArgumentException exception) {
       throw invalidArgument(field + " must be a valid UUID");
     }
   }
 
-  public static StatusRuntimeException invalidArgument(String detail) {
+  public static StatusRuntimeException invalidArgument(final String detail) {
     return Status.INVALID_ARGUMENT.withDescription(detail).asRuntimeException();
   }
 
-  public static StatusRuntimeException notFound(String resource, UUID id) {
+  public static StatusRuntimeException notFound(final String resource, final UUID id) {
     return Status.NOT_FOUND
         .withDescription("%s '%s' not found".formatted(resource, id))
         .asRuntimeException();
   }
 
-  public static <T> void execute(StreamObserver<T> observer, Supplier<T> supplier) {
+  public static <T> void execute(final StreamObserver<T> observer, final Supplier<T> supplier) {
     try {
-      T response = supplier.get();
+      final T response = supplier.get();
       observer.onNext(response);
       observer.onCompleted();
-    } catch (Exception exception) {
-      Status status = GrpcExceptionMapper.toStatus(exception);
+    } catch (final Exception exception) {
+      final Status status = GrpcExceptionMapper.toStatus(exception);
       if (status.getCode() == Status.Code.INTERNAL) {
         log.error("Unexpected error while handling gRPC call", exception);
       } else {

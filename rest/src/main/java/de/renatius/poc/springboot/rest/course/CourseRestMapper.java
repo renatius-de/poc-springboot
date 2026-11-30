@@ -1,14 +1,14 @@
 package de.renatius.poc.springboot.rest.course;
 
-import java.util.UUID;
-
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-
 import de.renatius.poc.springboot.data.config.CentralMapperConfig;
 import de.renatius.poc.springboot.data.dto.CourseDto;
 import de.renatius.poc.springboot.data.entity.Course;
 import de.renatius.poc.springboot.data.entity.Professor;
+
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+
+import java.util.UUID;
 
 @Mapper(config = CentralMapperConfig.class)
 public interface CourseRestMapper {
@@ -33,11 +33,11 @@ public interface CourseRestMapper {
   @Mapping(target = "professor", source = "request.professorId")
   Course toEntityForUpdate(UUID id, CourseDto request);
 
-  default Professor mapProfessor(UUID professorId) {
+  default Professor mapProfessor(final UUID professorId) {
     if (professorId == null) {
       return null;
     }
-    Professor professor = new Professor();
+    final Professor professor = new Professor();
     professor.setId(professorId);
     return professor;
   }

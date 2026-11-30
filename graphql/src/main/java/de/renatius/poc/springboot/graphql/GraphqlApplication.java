@@ -7,7 +7,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @Slf4j
 @SpringBootApplication(scanBasePackages = "de.renatius.poc.springboot")
 public class GraphqlApplication {
-  public static void main(String[] args) {
+  public static void main(final String[] args) {
     log.info("Starting GraphqlApplication");
     SpringApplication.run(GraphqlApplication.class, args);
   }

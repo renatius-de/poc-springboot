@@ -6,10 +6,11 @@ import de.renatius.poc.springboot.data.dto.StudentDto;
 import de.renatius.poc.springboot.data.entity.Student;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.mapstruct.factory.Mappers;
 
 class StudentRestMapperTest {
 
-  private final StudentRestMapper mapper = new StudentRestMapperImpl();
+  private final StudentRestMapper mapper = Mappers.getMapper(StudentRestMapper.class);
 
   @Test
   void toDto() {

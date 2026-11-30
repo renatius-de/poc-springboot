@@ -2,23 +2,23 @@ package de.renatius.poc.springboot.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
+import java.util.List;
+
 class ApiKeyServletFilterTest {
 
   @Test
   void shouldContinueWhenApiKeyMatches() throws Exception {
-    var request = new MockHttpServletRequest("GET", "/api/students");
+    final var request = new MockHttpServletRequest("GET", "/api/students");
     request.addHeader("X-API-Key", "expected-key");
-    var response = new MockHttpServletResponse();
-    var chain = new MockFilterChain();
-    var filter =
-        new ApiKeySecurityConfiguration.ApiKeyServletFilter(
-            new ApiKeyProperties("expected-key", List.of()));
+    final var response = new MockHttpServletResponse();
+    final var chain = new MockFilterChain();
+    final var filter = new ApiKeySecurityConfiguration.ApiKeyServletFilter(
+        new ApiKeyProperties("expected-key", List.of()));
 
     filter.doFilter(request, response, chain);
 
@@ -28,12 +28,11 @@ class ApiKeyServletFilterTest {
 
   @Test
   void shouldRejectMissingApiKeyWithUnauthorizedProblemResponse() throws Exception {
-    var request = new MockHttpServletRequest("GET", "/api/students");
-    var response = new MockHttpServletResponse();
-    var chain = new MockFilterChain();
-    var filter =
-        new ApiKeySecurityConfiguration.ApiKeyServletFilter(
-            new ApiKeyProperties("expected-key", List.of()));
+    final var request = new MockHttpServletRequest("GET", "/api/students");
+    final var response = new MockHttpServletResponse();
+    final var chain = new MockFilterChain();
+    final var filter = new ApiKeySecurityConfiguration.ApiKeyServletFilter(
+        new ApiKeyProperties("expected-key", List.of()));
 
     filter.doFilter(request, response, chain);
 
@@ -46,12 +45,11 @@ class ApiKeyServletFilterTest {
 
   @Test
   void shouldReturnServiceUnavailableWhenApiKeyIsNotConfigured() throws Exception {
-    var request = new MockHttpServletRequest("GET", "/api/students");
-    var response = new MockHttpServletResponse();
-    var chain = new MockFilterChain();
-    var filter =
-        new ApiKeySecurityConfiguration.ApiKeyServletFilter(
-            new ApiKeyProperties(" ", List.of()));
+    final var request = new MockHttpServletRequest("GET", "/api/students");
+    final var response = new MockHttpServletResponse();
+    final var chain = new MockFilterChain();
+    final var filter = new ApiKeySecurityConfiguration.ApiKeyServletFilter(
+        new ApiKeyProperties(" ", List.of()));
 
     filter.doFilter(request, response, chain);
 
@@ -62,14 +60,13 @@ class ApiKeyServletFilterTest {
 
   @Test
   void shouldBypassApiKeyForOptionsAndActuatorRequests() throws Exception {
-    var filter =
-        new ApiKeySecurityConfiguration.ApiKeyServletFilter(new ApiKeyProperties(null, List.of()));
-    var optionsRequest = new MockHttpServletRequest("OPTIONS", "/api/students");
-    var optionsResponse = new MockHttpServletResponse();
-    var optionsChain = new MockFilterChain();
-    var actuatorRequest = new MockHttpServletRequest("GET", "/actuator/health");
-    var actuatorResponse = new MockHttpServletResponse();
-    var actuatorChain = new MockFilterChain();
+    final var filter = new ApiKeySecurityConfiguration.ApiKeyServletFilter(new ApiKeyProperties(null, List.of()));
+    final var optionsRequest = new MockHttpServletRequest("OPTIONS", "/api/students");
+    final var optionsResponse = new MockHttpServletResponse();
+    final var optionsChain = new MockFilterChain();
+    final var actuatorRequest = new MockHttpServletRequest("GET", "/actuator/health");
+    final var actuatorResponse = new MockHttpServletResponse();
+    final var actuatorChain = new MockFilterChain();
 
     filter.doFilter(optionsRequest, optionsResponse, optionsChain);
     filter.doFilter(actuatorRequest, actuatorResponse, actuatorChain);

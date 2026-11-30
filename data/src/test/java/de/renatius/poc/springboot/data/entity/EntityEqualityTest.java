@@ -2,19 +2,20 @@ package de.renatius.poc.springboot.data.entity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.UUID;
 import org.junit.jupiter.api.Test;
+
+import java.util.UUID;
 
 class EntityEqualityTest {
 
   @Test
   void keepsDistinctTransientEntitiesInHashBasedRelationships() {
-    Student student = new Student();
-    Course firstCourse = new Course();
-    Course secondCourse = new Course();
-    Course course = new Course();
-    Student firstStudent = new Student();
-    Student secondStudent = new Student();
+    final Student student = new Student();
+    final Course firstCourse = new Course();
+    final Course secondCourse = new Course();
+    final Course course = new Course();
+    final Student firstStudent = new Student();
+    final Student secondStudent = new Student();
 
     student.addCourse(firstCourse);
     student.addCourse(secondCourse);
@@ -34,7 +35,7 @@ class EntityEqualityTest {
 
   @Test
   void comparesPersistedEntitiesByIdentifier() {
-    UUID id = UUID.randomUUID();
+    final UUID id = UUID.randomUUID();
 
     assertThat(Student.builder().id(id).build()).isEqualTo(Student.builder().id(id).build());
     assertThat(Course.builder().id(id).build()).isEqualTo(Course.builder().id(id).build());
