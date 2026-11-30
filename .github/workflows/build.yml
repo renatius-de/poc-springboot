@@ -44,6 +44,15 @@ jobs:
           key: ${{ runner.os }}-sonar
           restore-keys: ${{ runner.os }}-sonar
 
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.organization=renatius-de
+            -Dsonar.projectKey=renatius-de_poc-springboot
+
       - name: Ensure Gradle Wrapper is executable
         run: chmod +x ./gradlew
 
