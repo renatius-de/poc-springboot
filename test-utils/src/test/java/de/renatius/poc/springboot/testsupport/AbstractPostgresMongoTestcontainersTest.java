@@ -1,21 +1,29 @@
-package de.renatius.poc.springboot.data.testsupport;
+package de.renatius.poc.springboot.testsupport;
 
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.mongodb.MongoDBContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-public abstract class AbstractTestcontainersTest {
+public abstract class AbstractPostgresMongoTestcontainersTest {
 
   protected static final PostgreSQLContainer POSTGRESQL =
       new PostgreSQLContainer("postgres:18-alpine");
 
+  @SuppressWarnings("resource")
   protected static final MongoDBContainer MONGODB =
       new MongoDBContainer("mongo:8").withReplicaSet();
 
   static {
     POSTGRESQL.start();
     MONGODB.start();
+    Runtime.getRuntime()
+        .addShutdownHook(
+            new Thread(
+                () -> {
+                  MONGODB.close();
+                  POSTGRESQL.close();
+                }));
   }
 
   @SuppressWarnings("unused")
@@ -28,5 +36,6 @@ public abstract class AbstractTestcontainersTest {
     registry.add("spring.data.mongodb.uri", MONGODB::getConnectionString);
     registry.add("spring.mongodb.database", () -> "test");
     registry.add("spring.mongodb.representation.uuid", () -> "standard");
+    registry.add("app.security.enabled", () -> "false");
   }
 }
