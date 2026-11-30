@@ -8,7 +8,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class Application {
 
-  public static void main(String[] args) {
+  public static void main(final String[] args) {
     log.info("Starting Application");
     SpringApplication.run(Application.class, args);
   }

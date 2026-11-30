@@ -5,19 +5,22 @@ import static org.assertj.core.api.Assertions.assertThat;
 import de.renatius.poc.springboot.data.dto.CourseDto;
 import de.renatius.poc.springboot.data.entity.Course;
 import de.renatius.poc.springboot.data.entity.Professor;
-import java.util.UUID;
+
 import org.junit.jupiter.api.Test;
+import org.mapstruct.factory.Mappers;
+
+import java.util.UUID;
 
 class CourseMapperTest {
 
-  private final CourseMapper mapper = new CourseMapperImpl();
+  private final CourseMapper mapper = Mappers.getMapper(CourseMapper.class);
 
   @Test
   void toDtoMapsAllFields() {
-    UUID id = UUID.randomUUID();
-    UUID professorId = UUID.randomUUID();
-    Course entity =
-        Course.builder().id(id).name("Algorithms").room("B-204").professor(Professor.builder().id(professorId).build()).build();
+    final UUID id = UUID.randomUUID();
+    final UUID professorId = UUID.randomUUID();
+    final Course entity = Course.builder().id(id).name("Algorithms").room("B-204")
+        .professor(Professor.builder().id(professorId).build()).build();
 
     assertThat(mapper.toDto(entity)).isEqualTo(new CourseDto(id, "Algorithms", "B-204", professorId));
     assertThat(mapper.toDto(null)).isNull();
@@ -25,16 +28,16 @@ class CourseMapperTest {
 
   @Test
   void toDtoHandlesMissingProfessor() {
-    Course entity = Course.builder().id(UUID.randomUUID()).name("Math").room("A1").build();
+    final Course entity = Course.builder().id(UUID.randomUUID()).name("Math").room("A1").build();
 
     assertThat(mapper.toDto(entity).professorId()).isNull();
   }
 
   @Test
   void toEntityMapsAllFieldsAndIgnoresStudents() {
-    UUID id = UUID.randomUUID();
-    UUID professorId = UUID.randomUUID();
-    Course entity = mapper.toEntity(new CourseDto(id, "History", "C-3", professorId));
+    final UUID id = UUID.randomUUID();
+    final UUID professorId = UUID.randomUUID();
+    final Course entity = mapper.toEntity(new CourseDto(id, "History", "C-3", professorId));
 
     assertThat(entity).isNotNull();
     assertThat(entity.getId()).isEqualTo(id);
@@ -48,18 +51,17 @@ class CourseMapperTest {
 
   @Test
   void inverseRoundTripIsStable() {
-    UUID id = UUID.randomUUID();
-    UUID professorId = UUID.randomUUID();
-    Course source =
-        Course.builder()
-            .id(id)
-            .name("Biology")
-            .room("D-4")
-            .professor(Professor.builder().id(professorId).build())
-            .build();
+    final UUID id = UUID.randomUUID();
+    final UUID professorId = UUID.randomUUID();
+    final Course source = Course.builder()
+        .id(id)
+        .name("Biology")
+        .room("D-4")
+        .professor(Professor.builder().id(professorId).build())
+        .build();
 
-    CourseDto dto = mapper.toDto(source);
-    Course roundTrip = mapper.toEntity(dto);
+    final CourseDto dto = mapper.toDto(source);
+    final Course roundTrip = mapper.toEntity(dto);
 
     assertThat(roundTrip.getId()).isEqualTo(id);
     assertThat(roundTrip.getName()).isEqualTo("Biology");
@@ -71,7 +73,7 @@ class CourseMapperTest {
 
   @Test
   void toEntityHandlesNullValues() {
-    Course entity = mapper.toEntity(new CourseDto(null, null, null, null));
+    final Course entity = mapper.toEntity(new CourseDto(null, null, null, null));
 
     assertThat(entity).isNotNull();
     assertThat(entity.getId()).isNull();
@@ -84,8 +86,8 @@ class CourseMapperTest {
   @Test
   void mapProfessorHandlesNullAndNonNull() {
     assertThat(mapper.mapProfessor(null)).isNull();
-    UUID professorId = UUID.randomUUID();
-    Professor professor = mapper.mapProfessor(professorId);
+    final UUID professorId = UUID.randomUUID();
+    final Professor professor = mapper.mapProfessor(professorId);
     assertThat(professor).isNotNull();
     assertThat(professor.getId()).isEqualTo(professorId);
   }

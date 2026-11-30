@@ -1,10 +1,12 @@
 {
   "recommendations": [
-    "vscjava.vscode-java-pack",
-    "vscjava.vscode-gradle",
+    "editorconfig.editorconfig",
     "redhat.java",
-    "vscjava.vscode-java-test",
+    "vmware.vscode-spring-boot",
+    "vscjava.vscode-gradle",
     "vscjava.vscode-java-debug",
-    "vmware.vscode-spring-boot"
+    "vscjava.vscode-java-pack",
+    "vscjava.vscode-java-test",
+    "vscjava.vscode-spring-boot-dashboard"
   ]
 }

@@ -12,15 +12,16 @@ import java.io.IOException;
 
 class GraphqlApplicationIT extends AbstractTestcontainersTest {
 
-  @Autowired private ApplicationContext applicationContext;
+  @Autowired
+  private ApplicationContext applicationContext;
 
   @Test
   void shouldLoadGraphqlApplicationContext() throws IOException {
     assertThat(applicationContext).isNotNull();
     assertThat(applicationContext.containsBean("academicController")).isTrue();
     assertThat(
-            new PathMatchingResourcePatternResolver(applicationContext.getClassLoader())
-                .getResources("classpath*:graphql/*.graphqls"))
+        new PathMatchingResourcePatternResolver(applicationContext.getClassLoader())
+            .getResources("classpath*:graphql/*.graphqls"))
         .hasSize(1);
     assertThat(applicationContext.getBeansOfType(ExecutionGraphQlService.class))
         .as(

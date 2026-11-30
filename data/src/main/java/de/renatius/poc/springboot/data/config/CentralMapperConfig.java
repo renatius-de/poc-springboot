@@ -5,13 +5,11 @@ import org.mapstruct.MapperConfig;
 import org.mapstruct.MappingConstants;
 import org.mapstruct.ReportingPolicy;
 
-@MapperConfig(
-        componentModel = MappingConstants.ComponentModel.SPRING,
-        unmappedTargetPolicy = ReportingPolicy.ERROR)
+@MapperConfig(componentModel = MappingConstants.ComponentModel.SPRING, unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface CentralMapperConfig {
 
   @BeanMapping(ignoreByDefault = true)
-  default Object prototype(Object source) {
+  default Object prototype(final Object source) {
     return source;
   }
 }

@@ -8,7 +8,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication(scanBasePackages = "de.renatius.poc.springboot")
 public class RestApplication {
 
-  public static void main(String[] args) {
+  public static void main(final String[] args) {
     log.info("Starting RestApplication");
     SpringApplication.run(RestApplication.class, args);
   }

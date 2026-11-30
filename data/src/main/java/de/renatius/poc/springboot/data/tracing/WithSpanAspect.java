@@ -8,8 +8,7 @@ import io.opentelemetry.api.trace.Tracer;
 import io.opentelemetry.context.Scope;
 import io.opentelemetry.instrumentation.annotations.SpanAttribute;
 import io.opentelemetry.instrumentation.annotations.WithSpan;
-import java.lang.reflect.Method;
-import java.lang.reflect.Parameter;
+
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
@@ -17,16 +16,19 @@ import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
+import java.lang.reflect.Method;
+import java.lang.reflect.Parameter;
+
 /**
- * Creates spans for {@link WithSpan} annotated methods and for all Spring Data repository calls.
- * Parameters annotated with {@link SpanAttribute} are recorded as span attributes.
+ * Creates spans for {@link WithSpan} annotated methods and for all Spring Data
+ * repository calls. Parameters annotated with {@link SpanAttribute} are
+ * recorded as span attributes.
  */
 @Aspect
 @Component
 public class WithSpanAspect {
 
-  private static final String REPOSITORY_POINTCUT =
-      "execution(* de.renatius.poc.springboot.data.repository.*.*(..))";
+  private static final String REPOSITORY_POINTCUT = "execution(* de.renatius.poc.springboot.data.repository.*.*(..))";
 
   private final Tracer tracer;
 
@@ -39,8 +41,7 @@ public class WithSpanAspect {
     MethodSignature signature = (MethodSignature) joinPoint.getSignature();
     Method method = signature.getMethod();
     WithSpan withSpan = method.getAnnotation(WithSpan.class);
-    String name =
-        withSpan != null && !withSpan.value().isEmpty()
+    String name = withSpan != null && !withSpan.value().isEmpty()
             ? withSpan.value()
             : signature.getDeclaringType().getSimpleName() + "." + method.getName();
     SpanKind kind = withSpan != null ? withSpan.kind() : SpanKind.INTERNAL;
@@ -51,11 +52,12 @@ public class WithSpanAspect {
   public Object repository(ProceedingJoinPoint joinPoint) throws Throwable {
     MethodSignature signature = (MethodSignature) joinPoint.getSignature();
     String name = signature.getDeclaringType().getSimpleName() + "." + signature.getName();
+
     return trace(joinPoint, name, SpanKind.CLIENT, signature.getMethod());
   }
 
   private Object trace(ProceedingJoinPoint joinPoint, String name, SpanKind kind, Method method)
-      throws Throwable {
+          throws Throwable {
     Span span = tracer.spanBuilder(name).setSpanKind(kind).startSpan();
     long start = System.nanoTime();
     Parameter[] parameters = method.getParameters();

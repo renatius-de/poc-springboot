@@ -10,6 +10,7 @@ import de.renatius.poc.springboot.grpc.v1.SearchCoursesResponse;
 import de.renatius.poc.springboot.grpc.v1.SearchProfessorsResponse;
 import de.renatius.poc.springboot.grpc.v1.SearchStudentsResponse;
 import de.renatius.poc.springboot.grpc.v1.Student;
+
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
@@ -35,35 +36,32 @@ public interface AcademicGrpcMapper {
   @Mapping(target = "professorId", source = "professorId")
   Course toProto(CourseDto dto);
 
-  default SearchStudentsResponse toStudentSearchResponse(Page<StudentDto> page) {
-    SearchStudentsResponse.Builder builder =
-        SearchStudentsResponse.newBuilder()
-            .setTotalElements(page.getTotalElements())
-            .setTotalPages(page.getTotalPages())
-            .setPage(page.getNumber())
-            .setSize(page.getSize());
+  default SearchStudentsResponse toStudentSearchResponse(final Page<StudentDto> page) {
+    final SearchStudentsResponse.Builder builder = SearchStudentsResponse.newBuilder()
+        .setTotalElements(page.getTotalElements())
+        .setTotalPages(page.getTotalPages())
+        .setPage(page.getNumber())
+        .setSize(page.getSize());
     page.forEach(dto -> builder.addStudents(toProto(dto)));
     return builder.build();
   }
 
-  default SearchProfessorsResponse toProfessorSearchResponse(Page<ProfessorDto> page) {
-    SearchProfessorsResponse.Builder builder =
-        SearchProfessorsResponse.newBuilder()
-            .setTotalElements(page.getTotalElements())
-            .setTotalPages(page.getTotalPages())
-            .setPage(page.getNumber())
-            .setSize(page.getSize());
+  default SearchProfessorsResponse toProfessorSearchResponse(final Page<ProfessorDto> page) {
+    final SearchProfessorsResponse.Builder builder = SearchProfessorsResponse.newBuilder()
+        .setTotalElements(page.getTotalElements())
+        .setTotalPages(page.getTotalPages())
+        .setPage(page.getNumber())
+        .setSize(page.getSize());
     page.forEach(dto -> builder.addProfessors(toProto(dto)));
     return builder.build();
   }
 
-  default SearchCoursesResponse toCourseSearchResponse(Page<CourseDto> page) {
-    SearchCoursesResponse.Builder builder =
-        SearchCoursesResponse.newBuilder()
-            .setTotalElements(page.getTotalElements())
-            .setTotalPages(page.getTotalPages())
-            .setPage(page.getNumber())
-            .setSize(page.getSize());
+  default SearchCoursesResponse toCourseSearchResponse(final Page<CourseDto> page) {
+    final SearchCoursesResponse.Builder builder = SearchCoursesResponse.newBuilder()
+        .setTotalElements(page.getTotalElements())
+        .setTotalPages(page.getTotalPages())
+        .setPage(page.getNumber())
+        .setSize(page.getSize());
     page.forEach(dto -> builder.addCourses(toProto(dto)));
     return builder.build();
   }

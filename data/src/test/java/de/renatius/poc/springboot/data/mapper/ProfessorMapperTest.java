@@ -4,18 +4,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import de.renatius.poc.springboot.data.dto.ProfessorDto;
 import de.renatius.poc.springboot.data.entity.Professor;
-import java.util.UUID;
+
 import org.junit.jupiter.api.Test;
+import org.mapstruct.factory.Mappers;
+
+import java.util.UUID;
 
 class ProfessorMapperTest {
 
-  private final ProfessorMapper mapper = new ProfessorMapperImpl();
+  private final ProfessorMapper mapper = Mappers.getMapper(ProfessorMapper.class);
 
   @Test
   void toDtoMapsAllFields() {
-    UUID id = UUID.randomUUID();
-    Professor entity =
-        Professor.builder().id(id).title("Dr.").firstName("Alan").lastName("Turing").build();
+    final UUID id = UUID.randomUUID();
+    final Professor entity = Professor.builder().id(id).title("Dr.").firstName("Alan").lastName("Turing").build();
 
     assertThat(mapper.toDto(entity)).isEqualTo(new ProfessorDto(id, "Dr.", "Alan", "Turing"));
     assertThat(mapper.toDto(null)).isNull();
@@ -23,8 +25,8 @@ class ProfessorMapperTest {
 
   @Test
   void toEntityMapsAllFieldsAndIgnoresCourses() {
-    UUID id = UUID.randomUUID();
-    Professor entity = mapper.toEntity(new ProfessorDto(id, "Prof.", "Ada", "Lovelace"));
+    final UUID id = UUID.randomUUID();
+    final Professor entity = mapper.toEntity(new ProfessorDto(id, "Prof.", "Ada", "Lovelace"));
 
     assertThat(entity).isNotNull();
     assertThat(entity.getId()).isEqualTo(id);
@@ -37,12 +39,11 @@ class ProfessorMapperTest {
 
   @Test
   void inverseRoundTripIsStable() {
-    UUID id = UUID.randomUUID();
-    Professor source =
-        Professor.builder().id(id).title("Dr.").firstName("Margaret").lastName("Hamilton").build();
+    final UUID id = UUID.randomUUID();
+    final Professor source = Professor.builder().id(id).title("Dr.").firstName("Margaret").lastName("Hamilton").build();
 
-    ProfessorDto dto = mapper.toDto(source);
-    Professor roundTrip = mapper.toEntity(dto);
+    final ProfessorDto dto = mapper.toDto(source);
+    final Professor roundTrip = mapper.toEntity(dto);
 
     assertThat(roundTrip.getId()).isEqualTo(id);
     assertThat(roundTrip.getTitle()).isEqualTo("Dr.");
@@ -53,7 +54,7 @@ class ProfessorMapperTest {
 
   @Test
   void toEntityHandlesNullValues() {
-    Professor entity = mapper.toEntity(new ProfessorDto(null, null, null, null));
+    final Professor entity = mapper.toEntity(new ProfessorDto(null, null, null, null));
 
     assertThat(entity).isNotNull();
     assertThat(entity.getId()).isNull();

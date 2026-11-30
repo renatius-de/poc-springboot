@@ -1,16 +1,17 @@
 package de.renatius.poc.springboot.restclient.assertions;
 
-import java.lang.reflect.Modifier;
 import org.assertj.core.api.AbstractAssert;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
+import java.lang.reflect.Modifier;
+
 public class ApplicationClassAssert extends AbstractAssert<ApplicationClassAssert, Class<?>> {
 
-  public ApplicationClassAssert(Class<?> actual) {
+  public ApplicationClassAssert(final Class<?> actual) {
     super(actual, ApplicationClassAssert.class);
   }
 
-  public static ApplicationClassAssert assertThat(Class<?> actual) {
+  public static ApplicationClassAssert assertThat(final Class<?> actual) {
     return new ApplicationClassAssert(actual);
   }
 
@@ -27,8 +28,8 @@ public class ApplicationClassAssert extends AbstractAssert<ApplicationClassAsser
   public ApplicationClassAssert hasStaticMainMethod() {
     isNotNull();
     try {
-      var mainMethod = actual.getDeclaredMethod("main", String[].class);
-      var modifiers = mainMethod.getModifiers();
+      final var mainMethod = actual.getDeclaredMethod("main", String[].class);
+      final var modifiers = mainMethod.getModifiers();
       if (!Modifier.isStatic(modifiers) || !Modifier.isPublic(modifiers)) {
         failWithMessage(
             "Expected class <%s> to define a public static main(String[]) method",
@@ -37,7 +38,7 @@ public class ApplicationClassAssert extends AbstractAssert<ApplicationClassAsser
       if (!Void.TYPE.equals(mainMethod.getReturnType())) {
         failWithMessage("Expected class <%s> main(String[]) to return void", actual.getName());
       }
-    } catch (NoSuchMethodException e) {
+    } catch (final NoSuchMethodException e) {
       failWithMessage("Expected class <%s> to define a main(String[]) method", actual.getName());
     }
     return this;

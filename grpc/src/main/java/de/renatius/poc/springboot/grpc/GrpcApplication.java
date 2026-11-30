@@ -8,7 +8,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication(scanBasePackages = "de.renatius.poc.springboot")
 public class GrpcApplication {
 
-  public static void main(String[] args) {
+  public static void main(final String[] args) {
     log.info("Starting GrpcApplication");
     SpringApplication.run(GrpcApplication.class, args);
   }
