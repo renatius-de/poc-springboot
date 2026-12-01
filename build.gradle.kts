@@ -52,20 +52,20 @@ subprojects {
     extensions.configure<DependencyManagementExtension> {
         imports {
             mavenBom("org.springframework.cloud:spring-cloud-dependencies:${catalogVersion("spring-cloud")}")
+            mavenBom(
+                "io.opentelemetry.instrumentation:opentelemetry-instrumentation-bom:"
+                    + catalogVersion("opentelemetry-instrumentation"))
+            mavenBom(
+                "org.springdoc:springdoc-openapi-bom:"
+                    + catalogVersion("springdoc"))
         }
         dependencies {
-            dependency(
-                "io.opentelemetry.instrumentation:opentelemetry-instrumentation-annotations:"
-                    + catalogVersion("opentelemetry-instrumentation"))
             dependency("com.google.code.findbugs:jsr305:${catalogVersion("findbugs-jsr305")}")
             dependency("org.mapstruct:mapstruct:${catalogVersion("mapstruct")}")
             dependency("org.mapstruct:mapstruct-processor:${catalogVersion("mapstruct")}")
             dependency("org.projectlombok:lombok-mapstruct-binding:${catalogVersion("lombok-mapstruct-binding")}")
             dependency("com.tngtech.archunit:archunit-junit5:${catalogVersion("archunit")}")
-            dependency("org.springdoc:springdoc-openapi-starter-webmvc-ui:${catalogVersion("springdoc")}")
-            dependency("org.springdoc:springdoc-openapi-starter-common:${catalogVersion("springdoc")}")
             dependency("io.swagger.core.v3:swagger-annotations-jakarta:${catalogVersion("swagger")}")
-            dependency("org.springdoc:springdoc-openapi-starter-webmvc-api:${catalogVersion("springdoc")}")
         }
     }
 
@@ -76,11 +76,12 @@ subprojects {
         add("annotationProcessor", "org.projectlombok:lombok-mapstruct-binding")
         add("annotationProcessor", "org.mapstruct:mapstruct-processor")
         add("annotationProcessor", "com.google.errorprone:error_prone_core:${catalogVersion("errorprone")}")
-        add("annotationProcessor", "com.uber.nullaway:nullaway:${catalogVersion("nullaway")}")
+        if (project.name != "test-utils") {
+            add("annotationProcessor", "com.uber.nullaway:nullaway:${catalogVersion("nullaway")}")
+        }
         add("testCompileOnly", "org.projectlombok:lombok")
         add("testAnnotationProcessor", "org.projectlombok:lombok")
         add("testAnnotationProcessor", "com.google.errorprone:error_prone_core:${catalogVersion("errorprone")}")
-        add("testAnnotationProcessor", "com.uber.nullaway:nullaway:${catalogVersion("nullaway")}")
         add("testRuntimeOnly", "org.junit.platform:junit-platform-launcher")
     }
 
@@ -103,12 +104,15 @@ subprojects {
                 "--add-exports=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED",
                 "--add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED"
         )
+        val nullAwayEnabled = project.name != "test-utils" && !name.endsWith("TestJava")
         options.errorprone {
-            check("NullAway", CheckSeverity.ERROR)
-            option("NullAway:JSpecifyMode", "true")
-            option("NullAway:AnnotatedPackages", "de.renatius")
-            option("NullAway:ExcludedClasses", "de\\.renatius\\.poc\\.springboot\\.grpc\\.v1\\..*")
-            option("NullAway:UnannotatedSubPackages", "de.renatius.poc.springboot.grpc.v1")
+            if (nullAwayEnabled) {
+                check("NullAway", CheckSeverity.ERROR)
+                option("NullAway:JSpecifyMode", "true")
+                option("NullAway:AnnotatedPackages", "de.renatius")
+                option("NullAway:ExcludedClasses", "de\\.renatius\\.poc\\.springboot\\.grpc\\.v1\\..*")
+                option("NullAway:UnannotatedSubPackages", "de.renatius.poc.springboot.grpc.v1")
+            }
             disableWarningsInGeneratedCode.set(true)
         }
     }
@@ -131,6 +135,14 @@ subprojects {
     configurations["integrationTestAnnotationProcessor"].extendsFrom(
         configurations["annotationProcessor"],
         configurations["testAnnotationProcessor"]
+    )
+    configurations["testAnnotationProcessor"].exclude(
+        group = "com.uber.nullaway",
+        module = "nullaway"
+    )
+    configurations["integrationTestAnnotationProcessor"].exclude(
+        group = "com.uber.nullaway",
+        module = "nullaway"
     )
     configurations["integrationTestRuntimeOnly"].extendsFrom(
         configurations["runtimeOnly"],

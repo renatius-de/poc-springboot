@@ -9,7 +9,7 @@ opentelemetry-instrumentation = "2.34.0"
 pitest = "1.30.2"
 pitest-junit5 = "1.2.3"
 google-protobuf = "4.36.2"
-grpc-java = "1.86.0"
+grpc-java = "1.84.1"
 spring-bom = "4.2.0"
 spring-cloud = "2026.0.0"
 springdoc = "3.2.1"
@@ -31,18 +31,11 @@ pitest = { module = "org.pitest:pitest", version.ref = "pitest" }
 pitest-junit5 = { module = "org.pitest:pitest-junit5-plugin", version.ref = "pitest-junit5" }
 spring-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-bom" }
 spring-cloud-bom = { module = "org.springframework.cloud:spring-cloud-dependencies", version.ref = "spring-cloud" }
-springdoc-common = { module = "org.springdoc:springdoc-openapi-starter-common", version.ref = "springdoc" }
-springdoc-webmvc-api = { module = "org.springdoc:springdoc-openapi-starter-webmvc-api", version.ref = "springdoc" }
-springdoc-webmvc-ui = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc" }
 swagger-annotations = { module = "io.swagger.core.v3:swagger-annotations-jakarta", version.ref = "swagger" }
 
 [libraries.lombok-mapstruct-binding]
 module = "org.projectlombok:lombok-mapstruct-binding"
 version.ref = "lombok-mapstruct-binding"
-
-[libraries.opentelemetry-instrumentation-annotations]
-module = "io.opentelemetry.instrumentation:opentelemetry-instrumentation-annotations"
-version.ref = "opentelemetry-instrumentation"
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "springboot-plugin" }
