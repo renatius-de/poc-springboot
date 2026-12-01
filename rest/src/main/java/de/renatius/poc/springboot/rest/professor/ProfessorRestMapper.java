@@ -38,7 +38,8 @@ public interface ProfessorRestMapper {
   @Mapping(target = "firstName", source = "request.firstName")
   @Mapping(target = "lastName", source = "request.lastName")
   @Mapping(target = "courses", ignore = true)
-  default @Nullable Professor toEntityForUpdate(final @Nullable UUID id, final @Nullable ProfessorDto request) {
+  default @Nullable Professor toEntityForUpdate(
+      final @Nullable UUID id, final @Nullable ProfessorDto request) {
     if (request == null) {
       return null;
     }

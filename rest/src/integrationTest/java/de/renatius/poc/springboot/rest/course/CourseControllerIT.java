@@ -9,53 +9,53 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import de.renatius.poc.springboot.data.dto.CourseDto;
 import de.renatius.poc.springboot.data.entity.Course;
 import de.renatius.poc.springboot.data.entity.Professor;
 import de.renatius.poc.springboot.data.repository.CourseRepository;
 import de.renatius.poc.springboot.data.repository.ProfessorRepository;
 import de.renatius.poc.springboot.rest.testsupport.AbstractTestcontainersTest;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.Objects;
+import java.util.UUID;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
 
-import java.util.Objects;
-import java.util.UUID;
-
 class CourseControllerIT extends AbstractTestcontainersTest {
 
   private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
-  @Autowired
-  private CourseRepository courseRepository;
-  @Autowired
-  private ProfessorRepository professorRepository;
+  @Autowired private CourseRepository courseRepository;
+  @Autowired private ProfessorRepository professorRepository;
 
   @Test
   void shouldCreateAndGetCourse() throws Exception {
-    final Professor professor = professorRepository.save(
-        Professor.builder().title("Dr.").firstName("Ada").lastName("Lovelace").build());
-    final UUID professorId = Objects.requireNonNull(professor.getId(), "Expected saved professor to have an ID.");
+    final Professor professor =
+        professorRepository.save(
+            Professor.builder().title("Dr.").firstName("Ada").lastName("Lovelace").build());
+    final UUID professorId =
+        Objects.requireNonNull(professor.getId(), "Expected saved professor to have an ID.");
     final CourseDto request = new CourseDto(null, "Distributed Systems", "A-101", professorId);
 
-    final MvcResult createResult = mockMvc
-        .perform(
-            post("/api/courses")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(request)))
-        .andExpect(status().isCreated())
-        .andExpect(header().string("Location", Matchers.matchesPattern(".*/api/courses/.+")))
-        .andExpect(jsonPath("$.name").value("Distributed Systems"))
-        .andExpect(jsonPath("$.room").value("A-101"))
-        .andExpect(jsonPath("$.professorId").value(professorId.toString()))
-        .andReturn();
+    final MvcResult createResult =
+        mockMvc
+            .perform(
+                post("/api/courses")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(request)))
+            .andExpect(status().isCreated())
+            .andExpect(header().string("Location", Matchers.matchesPattern(".*/api/courses/.+")))
+            .andExpect(jsonPath("$.name").value("Distributed Systems"))
+            .andExpect(jsonPath("$.room").value("A-101"))
+            .andExpect(jsonPath("$.professorId").value(professorId.toString()))
+            .andReturn();
 
-    final String location = Objects.requireNonNull(
-        createResult.getResponse().getHeader("Location"),
-        "Expected create response to include a Location header.");
+    final String location =
+        Objects.requireNonNull(
+            createResult.getResponse().getHeader("Location"),
+            "Expected create response to include a Location header.");
     assertThat(location).isNotBlank();
     final UUID id = UUID.fromString(location.substring(location.lastIndexOf('/') + 1));
 
@@ -70,13 +70,17 @@ class CourseControllerIT extends AbstractTestcontainersTest {
 
   @Test
   void shouldUpdateCourse() throws Exception {
-    final Professor professor = professorRepository.save(
-        Professor.builder().title("Dr.").firstName("Alan").lastName("Turing").build());
-    Course existing = courseRepository.save(Course.builder().name("Algorithms").room("B-202").build());
+    final Professor professor =
+        professorRepository.save(
+            Professor.builder().title("Dr.").firstName("Alan").lastName("Turing").build());
+    Course existing =
+        courseRepository.save(Course.builder().name("Algorithms").room("B-202").build());
     existing.setProfessor(professor);
     existing = courseRepository.save(existing);
-    final UUID existingId = Objects.requireNonNull(existing.getId(), "Expected saved course to have an ID.");
-    final UUID professorId = Objects.requireNonNull(professor.getId(), "Expected saved professor to have an ID.");
+    final UUID existingId =
+        Objects.requireNonNull(existing.getId(), "Expected saved course to have an ID.");
+    final UUID professorId =
+        Objects.requireNonNull(professor.getId(), "Expected saved professor to have an ID.");
 
     final CourseDto update = new CourseDto(existingId, "Advanced Algorithms", "C-303", professorId);
 
@@ -94,10 +98,13 @@ class CourseControllerIT extends AbstractTestcontainersTest {
 
   @Test
   void shouldReturnBadRequestWhenUpdateBodyIdMismatchesPathId() throws Exception {
-    final Professor professor = professorRepository.save(
-        Professor.builder().title("Dr.").firstName("Alan").lastName("Turing").build());
-    final Course existing = courseRepository.save(Course.builder().name("Algorithms").room("B-202").build());
-    final CourseDto update = new CourseDto(UUID.randomUUID(), "Algorithms", "B-202", professor.getId());
+    final Professor professor =
+        professorRepository.save(
+            Professor.builder().title("Dr.").firstName("Alan").lastName("Turing").build());
+    final Course existing =
+        courseRepository.save(Course.builder().name("Algorithms").room("B-202").build());
+    final CourseDto update =
+        new CourseDto(UUID.randomUUID(), "Algorithms", "B-202", professor.getId());
 
     mockMvc
         .perform(
@@ -111,8 +118,10 @@ class CourseControllerIT extends AbstractTestcontainersTest {
 
   @Test
   void shouldDeleteCourse() throws Exception {
-    final Course existing = courseRepository.save(Course.builder().name("Compilers").room("D-404").build());
-    final UUID existingId = Objects.requireNonNull(existing.getId(), "Expected saved course to have an ID.");
+    final Course existing =
+        courseRepository.save(Course.builder().name("Compilers").room("D-404").build());
+    final UUID existingId =
+        Objects.requireNonNull(existing.getId(), "Expected saved course to have an ID.");
 
     mockMvc.perform(delete("/api/courses/{id}", existingId)).andExpect(status().isNoContent());
 
@@ -125,7 +134,11 @@ class CourseControllerIT extends AbstractTestcontainersTest {
     courseRepository.save(Course.builder().name("Operating Systems").room("B-202").build());
 
     mockMvc
-        .perform(get("/api/courses/search").param("name", "systems").param("page", "0").param("size", "10"))
+        .perform(
+            get("/api/courses/search")
+                .param("name", "systems")
+                .param("page", "0")
+                .param("size", "10"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.content.length()").value(2))
         .andExpect(jsonPath("$.size").value(10))
@@ -186,13 +199,16 @@ class CourseControllerIT extends AbstractTestcontainersTest {
 
   @Test
   void shouldReturnBadRequestForUnknownProfessorIdOnUpdate() throws Exception {
-    final Professor professor = professorRepository.save(
-        Professor.builder().title("Dr.").firstName("Ada").lastName("Lovelace").build());
-    Course existing = courseRepository.save(Course.builder().name("Databases").room("R-202").build());
+    final Professor professor =
+        professorRepository.save(
+            Professor.builder().title("Dr.").firstName("Ada").lastName("Lovelace").build());
+    Course existing =
+        courseRepository.save(Course.builder().name("Databases").room("R-202").build());
     existing.setProfessor(professor);
     existing = courseRepository.save(existing);
 
-    final CourseDto update = new CourseDto(existing.getId(), "Databases", "R-202", UUID.randomUUID());
+    final CourseDto update =
+        new CourseDto(existing.getId(), "Databases", "R-202", UUID.randomUUID());
 
     mockMvc
         .perform(

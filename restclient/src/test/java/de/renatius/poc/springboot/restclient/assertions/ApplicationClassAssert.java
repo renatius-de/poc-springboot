@@ -1,9 +1,8 @@
 package de.renatius.poc.springboot.restclient.assertions;
 
+import java.lang.reflect.Modifier;
 import org.assertj.core.api.AbstractAssert;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-
-import java.lang.reflect.Modifier;
 
 public class ApplicationClassAssert extends AbstractAssert<ApplicationClassAssert, Class<?>> {
 
@@ -19,8 +18,7 @@ public class ApplicationClassAssert extends AbstractAssert<ApplicationClassAsser
     isNotNull();
     if (!actual.isAnnotationPresent(SpringBootApplication.class)) {
       failWithMessage(
-          "Expected class <%s> to be annotated with @SpringBootApplication",
-          actual.getName());
+          "Expected class <%s> to be annotated with @SpringBootApplication", actual.getName());
     }
     return this;
   }

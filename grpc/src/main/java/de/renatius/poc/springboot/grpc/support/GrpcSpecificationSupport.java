@@ -1,16 +1,15 @@
 package de.renatius.poc.springboot.grpc.support;
 
 import de.renatius.poc.springboot.data.specification.SearchSpecifications;
-
-import org.springframework.data.jpa.domain.Specification;
 import org.jspecify.annotations.Nullable;
+import org.springframework.data.jpa.domain.Specification;
 
 public final class GrpcSpecificationSupport {
 
-  private GrpcSpecificationSupport() {
-  }
+  private GrpcSpecificationSupport() {}
 
-  public static <T> Specification<T> likeIgnoreCase(final String field, final @Nullable String value) {
+  public static <T> Specification<T> likeIgnoreCase(
+      final String field, final @Nullable String value) {
     if (value == null || value.isBlank()) {
       return (root, query, criteriaBuilder) -> criteriaBuilder.conjunction();
     }

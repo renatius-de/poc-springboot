@@ -9,7 +9,6 @@ import de.renatius.poc.springboot.data.mapper.StudentMapper;
 import de.renatius.poc.springboot.data.repository.CourseRepository;
 import de.renatius.poc.springboot.data.repository.ProfessorRepository;
 import de.renatius.poc.springboot.data.repository.StudentRepository;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,35 +21,31 @@ import org.mockito.quality.Strictness;
 @MockitoSettings(strictness = Strictness.STRICT_STUBS)
 class AcademicControllerTest {
 
-  @Mock
-  private StudentRepository studentRepository;
-  @Mock
-  private ProfessorRepository professorRepository;
-  @Mock
-  private CourseRepository courseRepository;
-  @Mock
-  private StudentMapper studentMapper;
-  @Mock
-  private ProfessorMapper professorMapper;
-  @Mock
-  private CourseMapper courseMapper;
+  @Mock private StudentRepository studentRepository;
+  @Mock private ProfessorRepository professorRepository;
+  @Mock private CourseRepository courseRepository;
+  @Mock private StudentMapper studentMapper;
+  @Mock private ProfessorMapper professorMapper;
+  @Mock private CourseMapper courseMapper;
 
   private AcademicController controller;
 
   @BeforeEach
   public void setUp() {
-    controller = new AcademicController(
-        studentRepository,
-        professorRepository,
-        courseRepository,
-        studentMapper,
-        professorMapper,
-        courseMapper);
+    controller =
+        new AcademicController(
+            studentRepository,
+            professorRepository,
+            courseRepository,
+            studentMapper,
+            professorMapper,
+            courseMapper);
   }
 
   @Test
   void shouldRejectBlankStudentNameBeforeSaving() {
-    assertThatThrownBy(() -> controller.createStudent(new AcademicController.StudentInput("", "Lovelace")))
+    assertThatThrownBy(
+            () -> controller.createStudent(new AcademicController.StudentInput("", "Lovelace")))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessage("firstName and lastName must not be blank");
 

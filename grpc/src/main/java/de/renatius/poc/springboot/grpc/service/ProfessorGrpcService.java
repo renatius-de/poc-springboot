@@ -7,6 +7,7 @@ import static de.renatius.poc.springboot.grpc.support.GrpcErrorSupport.requireTe
 import static de.renatius.poc.springboot.grpc.support.GrpcPagingSupport.toPageable;
 import static de.renatius.poc.springboot.grpc.support.GrpcSpecificationSupport.likeIgnoreCase;
 
+import com.google.protobuf.Empty;
 import de.renatius.poc.springboot.data.dto.ProfessorDto;
 import de.renatius.poc.springboot.data.entity.Professor;
 import de.renatius.poc.springboot.data.mapper.ProfessorMapper;
@@ -19,17 +20,14 @@ import de.renatius.poc.springboot.grpc.v1.ProfessorServiceGrpc;
 import de.renatius.poc.springboot.grpc.v1.SearchProfessorsRequest;
 import de.renatius.poc.springboot.grpc.v1.SearchProfessorsResponse;
 import de.renatius.poc.springboot.grpc.v1.UpdateProfessorRequest;
-
-import com.google.protobuf.Empty;
 import io.grpc.stub.StreamObserver;
 import io.opentelemetry.instrumentation.annotations.WithSpan;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.grpc.server.service.GrpcService;
-
-import java.util.UUID;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -53,7 +51,8 @@ public class ProfessorGrpcService extends ProfessorServiceGrpc.ProfessorServiceI
           final String title = requireText(request.getTitle(), "title");
           final String firstName = requireText(request.getFirstName(), "first_name");
           final String lastName = requireText(request.getLastName(), "last_name");
-          final var toCreate = professorMapper.toEntity(new ProfessorDto(null, title, firstName, lastName));
+          final var toCreate =
+              professorMapper.toEntity(new ProfessorDto(null, title, firstName, lastName));
           if (toCreate == null) {
             throw new IllegalArgumentException("Professor input could not be mapped");
           }
@@ -72,7 +71,8 @@ public class ProfessorGrpcService extends ProfessorServiceGrpc.ProfessorServiceI
         responseObserver,
         () -> {
           final UUID id = parseUuid(request.getId(), "id");
-          final Professor professor = professorRepository.findById(id).orElseThrow(() -> notFound("Professor", id));
+          final Professor professor =
+              professorRepository.findById(id).orElseThrow(() -> notFound("Professor", id));
           return grpcMapper.toProto(professorMapper.toDto(professor));
         });
   }
@@ -90,7 +90,8 @@ public class ProfessorGrpcService extends ProfessorServiceGrpc.ProfessorServiceI
           final String title = requireText(request.getTitle(), "title");
           final String firstName = requireText(request.getFirstName(), "first_name");
           final String lastName = requireText(request.getLastName(), "last_name");
-          final Professor professor = professorRepository.findById(id).orElseThrow(() -> notFound("Professor", id));
+          final Professor professor =
+              professorRepository.findById(id).orElseThrow(() -> notFound("Professor", id));
           professor.setTitle(title);
           professor.setFirstName(firstName);
           professor.setLastName(lastName);
@@ -101,13 +102,15 @@ public class ProfessorGrpcService extends ProfessorServiceGrpc.ProfessorServiceI
 
   @WithSpan
   @Override
-  public void deleteProfessor(final DeleteProfessorRequest request, final StreamObserver<Empty> responseObserver) {
+  public void deleteProfessor(
+      final DeleteProfessorRequest request, final StreamObserver<Empty> responseObserver) {
     log.debug("gRPC deleteProfessor invoked");
     execute(
         responseObserver,
         () -> {
           final UUID id = parseUuid(request.getId(), "id");
-          final Professor professor = professorRepository.findById(id).orElseThrow(() -> notFound("Professor", id));
+          final Professor professor =
+              professorRepository.findById(id).orElseThrow(() -> notFound("Professor", id));
           professorRepository.delete(professor);
           return Empty.getDefaultInstance();
         });
@@ -116,7 +119,8 @@ public class ProfessorGrpcService extends ProfessorServiceGrpc.ProfessorServiceI
   @WithSpan
   @Override
   public void searchProfessors(
-      final SearchProfessorsRequest request, final StreamObserver<SearchProfessorsResponse> responseObserver) {
+      final SearchProfessorsRequest request,
+      final StreamObserver<SearchProfessorsResponse> responseObserver) {
     log.debug("gRPC searchProfessors invoked");
     execute(
         responseObserver,
@@ -130,8 +134,10 @@ public class ProfessorGrpcService extends ProfessorServiceGrpc.ProfessorServiceI
           if (lastName != null && !lastName.isBlank()) {
             specification = specification.and(likeIgnoreCase("lastName", lastName));
           }
-          final var pageable = toPageable(request.hasPage() ? request.getPage() : null, "lastName", "firstName");
-          final var page = professorRepository.findAll(specification, pageable).map(professorMapper::toDto);
+          final var pageable =
+              toPageable(request.hasPage() ? request.getPage() : null, "lastName", "firstName");
+          final var page =
+              professorRepository.findAll(specification, pageable).map(professorMapper::toDto);
           return grpcMapper.toProfessorSearchResponse(page);
         });
   }

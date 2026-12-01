@@ -4,12 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import de.renatius.poc.springboot.data.dto.ProfessorDto;
 import de.renatius.poc.springboot.data.entity.Professor;
-
-import org.junit.jupiter.api.Test;
-import org.mapstruct.factory.Mappers;
-
 import java.util.Objects;
 import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.mapstruct.factory.Mappers;
 
 class ProfessorMapperTest {
 
@@ -18,7 +16,8 @@ class ProfessorMapperTest {
   @Test
   void toDtoMapsAllFields() {
     final UUID id = UUID.randomUUID();
-    final Professor entity = Professor.builder().id(id).title("Dr.").firstName("Alan").lastName("Turing").build();
+    final Professor entity =
+        Professor.builder().id(id).title("Dr.").firstName("Alan").lastName("Turing").build();
 
     assertThat(mapper.toDto(entity)).isEqualTo(new ProfessorDto(id, "Dr.", "Alan", "Turing"));
     assertThat(mapper.toDto(null)).isEqualTo(new ProfessorDto(null, null, "", ""));
@@ -27,9 +26,10 @@ class ProfessorMapperTest {
   @Test
   void toEntityMapsAllFieldsAndIgnoresCourses() {
     final UUID id = UUID.randomUUID();
-    final Professor entity = Objects.requireNonNull(
-        mapper.toEntity(new ProfessorDto(id, "Prof.", "Ada", "Lovelace")),
-        "Professor mapper returned null for a non-null DTO");
+    final Professor entity =
+        Objects.requireNonNull(
+            mapper.toEntity(new ProfessorDto(id, "Prof.", "Ada", "Lovelace")),
+            "Professor mapper returned null for a non-null DTO");
     assertThat(entity.getId()).isEqualTo(id);
     assertThat(entity.getTitle()).isEqualTo("Prof.");
     assertThat(entity.getFirstName()).isEqualTo("Ada");
@@ -41,11 +41,13 @@ class ProfessorMapperTest {
   @Test
   void inverseRoundTripIsStable() {
     final UUID id = UUID.randomUUID();
-    final Professor source = Professor.builder().id(id).title("Dr.").firstName("Margaret").lastName("Hamilton").build();
+    final Professor source =
+        Professor.builder().id(id).title("Dr.").firstName("Margaret").lastName("Hamilton").build();
 
     final ProfessorDto dto = mapper.toDto(source);
-    final Professor roundTrip = Objects.requireNonNull(
-        mapper.toEntity(dto), "Professor mapper returned null for a non-null DTO");
+    final Professor roundTrip =
+        Objects.requireNonNull(
+            mapper.toEntity(dto), "Professor mapper returned null for a non-null DTO");
 
     assertThat(roundTrip.getId()).isEqualTo(id);
     assertThat(roundTrip.getTitle()).isEqualTo("Dr.");
@@ -56,9 +58,10 @@ class ProfessorMapperTest {
 
   @Test
   void toEntityHandlesNullValues() {
-    final Professor entity = Objects.requireNonNull(
-        mapper.toEntity(new ProfessorDto(null, null, "", "")),
-        "Professor mapper returned null for a non-null DTO");
+    final Professor entity =
+        Objects.requireNonNull(
+            mapper.toEntity(new ProfessorDto(null, null, "", "")),
+            "Professor mapper returned null for a non-null DTO");
     assertThat(entity.getId()).isNull();
     assertThat(entity.getTitle()).isNull();
     assertThat(entity.getFirstName()).isEqualTo("");

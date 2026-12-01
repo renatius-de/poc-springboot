@@ -3,30 +3,23 @@ package de.renatius.poc.springboot.grpc.support;
 import io.grpc.Metadata;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
-import org.slf4j.MDC;
-
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import org.slf4j.MDC;
 
-/**
- * Maps arbitrary exceptions to standard gRPC statuses with a correlation trace
- * id trailer.
- */
+/** Maps arbitrary exceptions to standard gRPC statuses with a correlation trace id trailer. */
 public final class GrpcExceptionMapper {
 
-  public static final Metadata.Key<String> TRACE_ID_KEY = Metadata.Key.of("trace-id", Metadata.ASCII_STRING_MARSHALLER);
+  public static final Metadata.Key<String> TRACE_ID_KEY =
+      Metadata.Key.of("trace-id", Metadata.ASCII_STRING_MARSHALLER);
 
-  /**
-   * Trailer carrying an RFC 7807 problem detail JSON document (UTF-8) for the
-   * failed call.
-   */
-  public static final Metadata.Key<byte[]> PROBLEM_DETAIL_KEY = Metadata.Key.of("problem-detail-bin",
-      Metadata.BINARY_BYTE_MARSHALLER);
+  /** Trailer carrying an RFC 7807 problem detail JSON document (UTF-8) for the failed call. */
+  public static final Metadata.Key<byte[]> PROBLEM_DETAIL_KEY =
+      Metadata.Key.of("problem-detail-bin", Metadata.BINARY_BYTE_MARSHALLER);
 
   private static final String TYPE_BASE = "https://poc.renatius.de/problems/grpc/";
 
-  private GrpcExceptionMapper() {
-  }
+  private GrpcExceptionMapper() {}
 
   public static Status toStatus(final Throwable throwable) {
     if (throwable instanceof final StatusRuntimeException exception) {
@@ -69,10 +62,7 @@ public final class GrpcExceptionMapper {
     return trailers;
   }
 
-  /**
-   * Builds an RFC 7807 problem detail document equivalent to the given gRPC
-   * status.
-   */
+  /** Builds an RFC 7807 problem detail document equivalent to the given gRPC status. */
   public static String toProblemDetailJson(final Status status, final String traceId) {
     final Status.Code code = status.getCode();
     final StringBuilder json = new StringBuilder("{");
@@ -107,7 +97,8 @@ public final class GrpcExceptionMapper {
     };
   }
 
-  private static StringBuilder field(final StringBuilder json, final String name, final String value) {
+  private static StringBuilder field(
+      final StringBuilder json, final String name, final String value) {
     json.append('"').append(name).append("\":\"");
     for (final char c : value.toCharArray()) {
       switch (c) {

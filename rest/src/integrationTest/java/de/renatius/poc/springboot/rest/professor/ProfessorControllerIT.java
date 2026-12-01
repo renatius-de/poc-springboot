@@ -9,46 +9,44 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import de.renatius.poc.springboot.data.dto.ProfessorDto;
 import de.renatius.poc.springboot.data.entity.Professor;
 import de.renatius.poc.springboot.data.repository.ProfessorRepository;
 import de.renatius.poc.springboot.rest.testsupport.AbstractTestcontainersTest;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.Objects;
+import java.util.UUID;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
 
-import java.util.Objects;
-import java.util.UUID;
-
 class ProfessorControllerIT extends AbstractTestcontainersTest {
 
   private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
-  @Autowired
-  private ProfessorRepository professorRepository;
+  @Autowired private ProfessorRepository professorRepository;
 
   @Test
   void shouldCreateAndGetProfessor() throws Exception {
     final ProfessorDto request = new ProfessorDto(null, "Dr.", "Ada", "Lovelace");
 
-    final MvcResult createResult = mockMvc
-        .perform(
-            post("/api/professors")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(request)))
-        .andExpect(status().isCreated())
-        .andExpect(
-            header().string("Location", Matchers.matchesPattern(".*/api/professors/.+")))
-        .andExpect(jsonPath("$.firstName").value("Ada"))
-        .andExpect(jsonPath("$.lastName").value("Lovelace"))
-        .andReturn();
+    final MvcResult createResult =
+        mockMvc
+            .perform(
+                post("/api/professors")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(request)))
+            .andExpect(status().isCreated())
+            .andExpect(header().string("Location", Matchers.matchesPattern(".*/api/professors/.+")))
+            .andExpect(jsonPath("$.firstName").value("Ada"))
+            .andExpect(jsonPath("$.lastName").value("Lovelace"))
+            .andReturn();
 
-    final String location = Objects.requireNonNull(
-        createResult.getResponse().getHeader("Location"),
-        "Expected create response to include a Location header.");
+    final String location =
+        Objects.requireNonNull(
+            createResult.getResponse().getHeader("Location"),
+            "Expected create response to include a Location header.");
     assertThat(location).isNotBlank();
     final UUID id = UUID.fromString(location.substring(location.lastIndexOf('/') + 1));
 
@@ -63,9 +61,11 @@ class ProfessorControllerIT extends AbstractTestcontainersTest {
 
   @Test
   void shouldUpdateProfessor() throws Exception {
-    final Professor existing = professorRepository.save(
-        Professor.builder().title("Dr.").firstName("Alan").lastName("Turing").build());
-    final UUID existingId = Objects.requireNonNull(existing.getId(), "Expected saved professor to have an ID.");
+    final Professor existing =
+        professorRepository.save(
+            Professor.builder().title("Dr.").firstName("Alan").lastName("Turing").build());
+    final UUID existingId =
+        Objects.requireNonNull(existing.getId(), "Expected saved professor to have an ID.");
 
     final ProfessorDto update = new ProfessorDto(existingId, "Prof.", "Alan Mathison", "Turing");
 
@@ -83,8 +83,9 @@ class ProfessorControllerIT extends AbstractTestcontainersTest {
 
   @Test
   void shouldReturnBadRequestWhenUpdateBodyIdMismatchesPathId() throws Exception {
-    final Professor existing = professorRepository.save(
-        Professor.builder().title("Dr.").firstName("Alan").lastName("Turing").build());
+    final Professor existing =
+        professorRepository.save(
+            Professor.builder().title("Dr.").firstName("Alan").lastName("Turing").build());
     final ProfessorDto update = new ProfessorDto(UUID.randomUUID(), "Dr.", "Alan", "Turing");
 
     mockMvc
@@ -99,9 +100,11 @@ class ProfessorControllerIT extends AbstractTestcontainersTest {
 
   @Test
   void shouldDeleteProfessor() throws Exception {
-    final Professor existing = professorRepository.save(
-        Professor.builder().title("Prof.").firstName("Grace").lastName("Hopper").build());
-    final UUID existingId = Objects.requireNonNull(existing.getId(), "Expected saved professor to have an ID.");
+    final Professor existing =
+        professorRepository.save(
+            Professor.builder().title("Prof.").firstName("Grace").lastName("Hopper").build());
+    final UUID existingId =
+        Objects.requireNonNull(existing.getId(), "Expected saved professor to have an ID.");
 
     mockMvc.perform(delete("/api/professors/{id}", existingId)).andExpect(status().isNoContent());
 
@@ -110,11 +113,17 @@ class ProfessorControllerIT extends AbstractTestcontainersTest {
 
   @Test
   void shouldSearchProfessorsWithPaging() throws Exception {
-    professorRepository.save(Professor.builder().title("Dr.").firstName("Ada").lastName("Lovelace").build());
-    professorRepository.save(Professor.builder().title("Dr.").firstName("Alan").lastName("Turing").build());
+    professorRepository.save(
+        Professor.builder().title("Dr.").firstName("Ada").lastName("Lovelace").build());
+    professorRepository.save(
+        Professor.builder().title("Dr.").firstName("Alan").lastName("Turing").build());
 
     mockMvc
-        .perform(get("/api/professors/search").param("last_name", "tur").param("page", "0").param("size", "10"))
+        .perform(
+            get("/api/professors/search")
+                .param("last_name", "tur")
+                .param("page", "0")
+                .param("size", "10"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.content.length()").value(1))
         .andExpect(jsonPath("$.content[0].firstName").value("Alan"))

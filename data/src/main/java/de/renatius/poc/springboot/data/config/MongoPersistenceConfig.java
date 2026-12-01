@@ -7,5 +7,4 @@ import org.springframework.data.mongodb.repository.config.EnableMongoRepositorie
 @Configuration(proxyBeanMethods = false)
 @Profile("mongodb")
 @EnableMongoRepositories(basePackages = "de.renatius.poc.springboot.data.mongodb.repository")
-public class MongoPersistenceConfig {
-}
+public class MongoPersistenceConfig {}

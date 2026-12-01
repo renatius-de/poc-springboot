@@ -2,7 +2,6 @@ package de.renatius.poc.springboot.rest.testsupport;
 
 import de.renatius.poc.springboot.rest.RestApplication;
 import de.renatius.poc.springboot.testsupport.AbstractPostgresMongoTestcontainersTest;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -14,18 +13,20 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
-@SpringBootTest(classes = RestApplication.class, properties = "spring.autoconfigure.exclude="
-    + "org.springframework.boot.mongodb.autoconfigure.MongoAutoConfiguration,"
-    + "org.springframework.boot.data.mongodb.autoconfigure.DataMongoAutoConfiguration,"
-    + "org.springframework.boot.data.mongodb.autoconfigure.DataMongoRepositoriesAutoConfiguration")
+@SpringBootTest(
+    classes = RestApplication.class,
+    properties =
+        "spring.autoconfigure.exclude="
+            + "org.springframework.boot.mongodb.autoconfigure.MongoAutoConfiguration,"
+            + "org.springframework.boot.data.mongodb.autoconfigure.DataMongoAutoConfiguration,"
+            + "org.springframework.boot.data.mongodb.autoconfigure.DataMongoRepositoriesAutoConfiguration")
 @Transactional
 @ActiveProfiles("postgresql")
 public abstract class AbstractTestcontainersTest extends AbstractPostgresMongoTestcontainersTest {
 
   protected MockMvc mockMvc;
 
-  @Autowired
-  private WebApplicationContext webApplicationContext;
+  @Autowired private WebApplicationContext webApplicationContext;
 
   @DynamicPropertySource
   protected static void registerApplicationProperties(final DynamicPropertyRegistry registry) {

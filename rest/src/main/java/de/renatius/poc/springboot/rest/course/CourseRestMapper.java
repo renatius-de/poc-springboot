@@ -33,7 +33,8 @@ public interface CourseRestMapper {
     return course;
   }
 
-  default @Nullable Course toEntityForUpdate(final @Nullable UUID id, final @Nullable CourseDto request) {
+  default @Nullable Course toEntityForUpdate(
+      final @Nullable UUID id, final @Nullable CourseDto request) {
     if (request == null) {
       return null;
     }

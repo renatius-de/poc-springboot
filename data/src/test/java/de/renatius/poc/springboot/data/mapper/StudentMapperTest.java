@@ -4,12 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import de.renatius.poc.springboot.data.dto.StudentDto;
 import de.renatius.poc.springboot.data.entity.Student;
-
-import org.junit.jupiter.api.Test;
-import org.mapstruct.factory.Mappers;
-
 import java.util.Objects;
 import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.mapstruct.factory.Mappers;
 
 class StudentMapperTest {
 
@@ -27,9 +25,10 @@ class StudentMapperTest {
   @Test
   void toEntityMapsAllFieldsAndIgnoresCourses() {
     final UUID id = UUID.randomUUID();
-    final Student entity = Objects.requireNonNull(
-        mapper.toEntity(new StudentDto(id, "Alan", "Turing")),
-        "Student mapper returned null for a non-null DTO");
+    final Student entity =
+        Objects.requireNonNull(
+            mapper.toEntity(new StudentDto(id, "Alan", "Turing")),
+            "Student mapper returned null for a non-null DTO");
     assertThat(entity.getId()).isEqualTo(id);
     assertThat(entity.getFirstName()).isEqualTo("Alan");
     assertThat(entity.getLastName()).isEqualTo("Turing");
@@ -43,8 +42,9 @@ class StudentMapperTest {
     final Student source = Student.builder().id(id).firstName("Grace").lastName("Hopper").build();
 
     final StudentDto dto = mapper.toDto(source);
-    final Student roundTrip = Objects.requireNonNull(
-        mapper.toEntity(dto), "Student mapper returned null for a non-null DTO");
+    final Student roundTrip =
+        Objects.requireNonNull(
+            mapper.toEntity(dto), "Student mapper returned null for a non-null DTO");
 
     assertThat(roundTrip.getId()).isEqualTo(id);
     assertThat(roundTrip.getFirstName()).isEqualTo("Grace");
@@ -54,9 +54,10 @@ class StudentMapperTest {
 
   @Test
   void toEntityHandlesNullValues() {
-    final Student entity = Objects.requireNonNull(
-        mapper.toEntity(new StudentDto(null, "", "")),
-        "Student mapper returned null for a non-null DTO");
+    final Student entity =
+        Objects.requireNonNull(
+            mapper.toEntity(new StudentDto(null, "", "")),
+            "Student mapper returned null for a non-null DTO");
     assertThat(entity.getId()).isNull();
     assertThat(entity.getFirstName()).isEqualTo("");
     assertThat(entity.getLastName()).isEqualTo("");
