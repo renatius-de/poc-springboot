@@ -337,9 +337,9 @@
     <module name="VariableDeclarationUsageDistance"/>
     <module name="ImportOrder">
       <property name="groups"
-               value="/^de\.renatius\./,/^de\./,*,/^jakarta\./,/^javax\./,/^java\./"/>
+               value="/^de\.renatius\./,/^de\./,\^com\./,\^lombok\./,\^org\./,*,/^jakarta\./,/^javax\./,/^java\./"/>
       <property name="staticGroups"
-               value="/^de\.renatius\./,/^de\./,*,/^jakarta\./,/^javax\./,/^java\./"/>
+               value="/^de\.renatius\./,/^de\./,\^com\./,\^lombok\./,\^org\./,*,/^jakarta\./,/^javax\./,/^java\./"/>
       <property name="ordered" value="true"/>
       <property name="separated" value="true"/>
       <property name="separatedStaticGroups" value="true"/>

@@ -17,13 +17,13 @@
       "source.organizeImports": "explicit"
     },
     "editor.defaultFormatter": "redhat.java",
-    "editor.formatOnSave": true,
+    "editor.formatOnSave": false,
     "editor.insertSpaces": true,
     "editor.rulers": [
       100,
       120
     ],
-    "editor.tabSize": 2
+    "editor.tabSize": 4
   },
   "java.cleanup.actions": [
     "addOverride"
@@ -48,19 +48,25 @@
   "java.format.comments.enabled": true,
   "java.format.enabled": true,
   "java.format.onType.enabled": true,
-  "java.format.settings.profile": "Checkstyle120",
+  "java.format.settings.profile": "Checkstyle",
   "java.format.settings.url": ".vscode/eclipse-formatter.xml",
   "java.import.gradle.wrapper.enabled": true,
   "java.import.maven.enabled": false,
   "java.completion.importOrder": [
     "#de.renatius",
     "#de",
+    "#com",
+    "#lombok",
+    "#org",
     "#",
     "#jakarta",
     "#javax",
     "#java",
     "de.renatius",
     "de",
+    "com",
+    "lombok",
+    "org",
     "",
     "jakarta",
     "javax",
