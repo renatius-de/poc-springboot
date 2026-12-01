@@ -14,9 +14,9 @@ import de.renatius.poc.springboot.data.mapper.ProfessorMapper;
 import de.renatius.poc.springboot.data.mapper.StudentMapper;
 import de.renatius.poc.springboot.testsupport.AbstractPostgresMongoTestcontainersTest;
 import java.util.List;
+import java.util.Objects;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.jspecify.annotations.Nullable;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -70,19 +70,14 @@ class RepositoryIT extends AbstractPostgresMongoTestcontainersTest {
     assertThat(courseDto.professorId()).isEqualTo(professor.getId());
     assertThat(studentDto.id()).isEqualTo(student.getId());
 
-    final @Nullable Course mappedCourse = courseMapper.toEntity(courseDto);
-    final @Nullable Professor mappedProfessor = professorMapper.toEntity(professorDto);
-    final @Nullable Student mappedStudent = studentMapper.toEntity(studentDto);
-    final @Nullable Course mappedCourseWithoutProfessor =
-        courseMapper.toEntity(new CourseDto(null, "Algorithms", "B-202", null));
-
-    assertThat(mappedCourse).isNotNull();
-    assertThat(mappedProfessor).isNotNull();
-    assertThat(mappedStudent).isNotNull();
-    assertThat(mappedCourseWithoutProfessor).isNotNull();
-    if (mappedCourse == null || mappedProfessor == null || mappedStudent == null || mappedCourseWithoutProfessor == null) {
-      return;
-    }
+    final Course mappedCourse = Objects.requireNonNull(courseMapper.toEntity(courseDto), "Expected course mapping.");
+    final Professor mappedProfessor =
+        Objects.requireNonNull(professorMapper.toEntity(professorDto), "Expected professor mapping.");
+    final Student mappedStudent =
+        Objects.requireNonNull(studentMapper.toEntity(studentDto), "Expected student mapping.");
+    final Course mappedCourseWithoutProfessor =
+        Objects.requireNonNull(courseMapper.toEntity(new CourseDto(null, "Algorithms", "B-202", null)),
+            "Expected course mapping without a professor.");
     assertThat(mappedCourse.getProfessor()).isNotNull();
     assertThat(mappedCourse.getProfessor()).extracting(Professor::getId).isEqualTo(courseDto.professorId());
     assertThat(mappedProfessor.getId()).isEqualTo(professorDto.id());

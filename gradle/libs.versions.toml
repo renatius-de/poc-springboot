@@ -2,8 +2,6 @@
 archunit = "1.5.1"
 errorprone = "2.53.0"
 findbugs-jsr305 = "3.0.2"
-jackson2 = "2.23.0"
-jackson3 = "3.3.0"
 lombok-mapstruct-binding = "0.2.0"
 mapstruct = "1.6.3"
 nullaway = "0.14.4"
@@ -14,10 +12,8 @@ google-protobuf = "4.36.2"
 grpc-java = "1.86.0"
 spring-bom = "4.2.0"
 spring-cloud = "2026.0.0"
-spring-grpc = "1.1.2"
 springdoc = "3.2.1"
 swagger = "2.2.56"
-testcontainers = "2.0.5"
 springboot-plugin = "4.2.0"
 dependency-management-plugin = "1.1.7"
 protobuf-plugin = "0.10.1"
@@ -28,27 +24,25 @@ errorprone-plugin = "1.1.1"
 archunit = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
 errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
 findbugs-jsr305 = { module = "com.google.code.findbugs:jsr305", version.ref = "findbugs-jsr305" }
-jackson2-bom = { module = "com.fasterxml.jackson:jackson-bom", version.ref = "jackson2" }
-jackson3-bom = { module = "tools.jackson:jackson-bom", version.ref = "jackson3" }
-lombok-mapstruct-binding = { module = "org.projectlombok:lombok-mapstruct-binding", version.ref = "lombok-mapstruct-binding" }
 mapstruct = { module = "org.mapstruct:mapstruct", version.ref = "mapstruct" }
 mapstruct-processor = { module = "org.mapstruct:mapstruct-processor", version.ref = "mapstruct" }
 nullaway = { module = "com.uber.nullaway:nullaway", version.ref = "nullaway" }
-opentelemetry-instrumentation-annotations = { module = "io.opentelemetry.instrumentation:opentelemetry-instrumentation-annotations", version.ref = "opentelemetry-instrumentation" }
 pitest = { module = "org.pitest:pitest", version.ref = "pitest" }
 pitest-junit5 = { module = "org.pitest:pitest-junit5-plugin", version.ref = "pitest-junit5" }
-protobuf-java = { module = "com.google.protobuf:protobuf-java", version.ref = "google-protobuf" }
-protobuf-java-util = { module = "com.google.protobuf:protobuf-java-util", version.ref = "google-protobuf" }
 spring-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-bom" }
 spring-cloud-bom = { module = "org.springframework.cloud:spring-cloud-dependencies", version.ref = "spring-cloud" }
-spring-grpc-bom = { module = "org.springframework.grpc:spring-grpc-dependencies", version.ref = "spring-grpc" }
 springdoc-common = { module = "org.springdoc:springdoc-openapi-starter-common", version.ref = "springdoc" }
 springdoc-webmvc-api = { module = "org.springdoc:springdoc-openapi-starter-webmvc-api", version.ref = "springdoc" }
 springdoc-webmvc-ui = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc" }
 swagger-annotations = { module = "io.swagger.core.v3:swagger-annotations-jakarta", version.ref = "swagger" }
-testcontainers-junit = { module = "org.testcontainers:testcontainers-junit-jupiter", version.ref = "testcontainers" }
-testcontainers-mongodb = { module = "org.testcontainers:testcontainers-mongodb", version.ref = "testcontainers" }
-testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql", version.ref = "testcontainers" }
+
+[libraries.lombok-mapstruct-binding]
+module = "org.projectlombok:lombok-mapstruct-binding"
+version.ref = "lombok-mapstruct-binding"
+
+[libraries.opentelemetry-instrumentation-annotations]
+module = "io.opentelemetry.instrumentation:opentelemetry-instrumentation-annotations"
+version.ref = "opentelemetry-instrumentation"
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "springboot-plugin" }

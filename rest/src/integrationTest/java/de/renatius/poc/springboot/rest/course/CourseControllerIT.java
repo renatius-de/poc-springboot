@@ -17,11 +17,13 @@ import de.renatius.poc.springboot.data.repository.ProfessorRepository;
 import de.renatius.poc.springboot.rest.testsupport.AbstractTestcontainersTest;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.util.Objects;
 import java.util.UUID;
 
 class CourseControllerIT extends AbstractTestcontainersTest {
@@ -36,11 +38,7 @@ class CourseControllerIT extends AbstractTestcontainersTest {
   void shouldCreateAndGetCourse() throws Exception {
     final Professor professor = professorRepository.save(
         Professor.builder().title("Dr.").firstName("Ada").lastName("Lovelace").build());
-    final UUID professorId = professor.getId();
-    assertThat(professorId).isNotNull();
-    if (professorId == null) {
-      return;
-    }
+    final UUID professorId = Objects.requireNonNull(professor.getId(), "Expected saved professor to have an ID.");
     final CourseDto request = new CourseDto(null, "Distributed Systems", "A-101", professorId);
 
     final MvcResult createResult = mockMvc
@@ -49,17 +47,16 @@ class CourseControllerIT extends AbstractTestcontainersTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
         .andExpect(status().isCreated())
-        .andExpect(header().string("Location", org.hamcrest.Matchers.matchesPattern(".*/api/courses/.+")))
+        .andExpect(header().string("Location", Matchers.matchesPattern(".*/api/courses/.+")))
         .andExpect(jsonPath("$.name").value("Distributed Systems"))
         .andExpect(jsonPath("$.room").value("A-101"))
         .andExpect(jsonPath("$.professorId").value(professorId.toString()))
         .andReturn();
 
-    final String location = createResult.getResponse().getHeader("Location");
+    final String location = Objects.requireNonNull(
+        createResult.getResponse().getHeader("Location"),
+        "Expected create response to include a Location header.");
     assertThat(location).isNotBlank();
-    if (location == null) {
-      return;
-    }
     final UUID id = UUID.fromString(location.substring(location.lastIndexOf('/') + 1));
 
     mockMvc
@@ -78,13 +75,8 @@ class CourseControllerIT extends AbstractTestcontainersTest {
     Course existing = courseRepository.save(Course.builder().name("Algorithms").room("B-202").build());
     existing.setProfessor(professor);
     existing = courseRepository.save(existing);
-    final UUID existingId = existing.getId();
-    final UUID professorId = professor.getId();
-    assertThat(existingId).isNotNull();
-    assertThat(professorId).isNotNull();
-    if (existingId == null || professorId == null) {
-      return;
-    }
+    final UUID existingId = Objects.requireNonNull(existing.getId(), "Expected saved course to have an ID.");
+    final UUID professorId = Objects.requireNonNull(professor.getId(), "Expected saved professor to have an ID.");
 
     final CourseDto update = new CourseDto(existingId, "Advanced Algorithms", "C-303", professorId);
 
@@ -120,11 +112,7 @@ class CourseControllerIT extends AbstractTestcontainersTest {
   @Test
   void shouldDeleteCourse() throws Exception {
     final Course existing = courseRepository.save(Course.builder().name("Compilers").room("D-404").build());
-    final UUID existingId = existing.getId();
-    assertThat(existingId).isNotNull();
-    if (existingId == null) {
-      return;
-    }
+    final UUID existingId = Objects.requireNonNull(existing.getId(), "Expected saved course to have an ID.");
 
     mockMvc.perform(delete("/api/courses/{id}", existingId)).andExpect(status().isNoContent());
 

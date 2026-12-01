@@ -19,6 +19,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @Entity
@@ -64,7 +65,7 @@ public class Professor {
       return;
     }
     courses.remove(course);
-    if (java.util.Objects.equals(course.getProfessor(), this)) {
+    if (Objects.equals(course.getProfessor(), this)) {
       course.setProfessor(null);
     }
   }

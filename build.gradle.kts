@@ -35,6 +35,7 @@ dependencyLocking {
 subprojects {
     val catalog = rootProject.extensions.getByType<VersionCatalogsExtension>().named("libs")
     fun catalogVersion(name: String): String = catalog.findVersion(name).get().requiredVersion
+    val springBootBom = catalog.findLibrary("spring-bom").get()
 
     apply(plugin = "java-library")
     apply(plugin = "io.spring.dependency-management")
@@ -42,19 +43,20 @@ subprojects {
     apply(plugin = "net.ltgt.errorprone")
     apply(plugin = "jacoco")
 
+    dependencies {
+        add("implementation", platform(springBootBom))
+        add("annotationProcessor", platform(springBootBom))
+        add("testAnnotationProcessor", platform(springBootBom))
+    }
+
     extensions.configure<DependencyManagementExtension> {
         imports {
-            mavenBom("com.fasterxml.jackson:jackson-bom:${catalogVersion("jackson2")}")
-            mavenBom("tools.jackson:jackson-bom:${catalogVersion("jackson3")}")
-            mavenBom("org.springframework.boot:spring-boot-dependencies:${catalogVersion("spring-bom")}")
             mavenBom("org.springframework.cloud:spring-cloud-dependencies:${catalogVersion("spring-cloud")}")
-            mavenBom("org.springframework.grpc:spring-grpc-dependencies:${catalogVersion("spring-grpc")}")
         }
         dependencies {
-            dependency("org.testcontainers:testcontainers-junit-jupiter:${catalogVersion("testcontainers")}")
-            dependency("org.testcontainers:testcontainers-postgresql:${catalogVersion("testcontainers")}")
-            dependency("org.testcontainers:testcontainers-mongodb:${catalogVersion("testcontainers")}")
-            dependency("io.opentelemetry.instrumentation:opentelemetry-instrumentation-annotations:${catalogVersion("opentelemetry-instrumentation")}")
+            dependency(
+                "io.opentelemetry.instrumentation:opentelemetry-instrumentation-annotations:"
+                    + catalogVersion("opentelemetry-instrumentation"))
             dependency("com.google.code.findbugs:jsr305:${catalogVersion("findbugs-jsr305")}")
             dependency("org.mapstruct:mapstruct:${catalogVersion("mapstruct")}")
             dependency("org.mapstruct:mapstruct-processor:${catalogVersion("mapstruct")}")

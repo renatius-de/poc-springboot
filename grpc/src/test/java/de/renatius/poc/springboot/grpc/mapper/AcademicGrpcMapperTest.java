@@ -13,13 +13,13 @@ import de.renatius.poc.springboot.grpc.v1.SearchStudentsResponse;
 import de.renatius.poc.springboot.grpc.v1.Student;
 
 import org.junit.jupiter.api.Test;
-import org.jspecify.annotations.Nullable;
 import org.mapstruct.factory.Mappers;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 class AcademicGrpcMapperTest {
@@ -29,11 +29,9 @@ class AcademicGrpcMapperTest {
   @Test
   void mapsStudent() {
     final UUID id = UUID.randomUUID();
-    final @Nullable Student proto = mapper.toProto(new StudentDto(id, "Ada", "Lovelace"));
-    assertThat(proto).isNotNull();
-    if (proto == null) {
-      return;
-    }
+    final Student proto = Objects.requireNonNull(
+        mapper.toProto(new StudentDto(id, "Ada", "Lovelace")),
+        "gRPC mapper returned null for a non-null DTO");
     assertThat(proto.getId()).isEqualTo(id.toString());
     assertThat(proto.getFirstName()).isEqualTo("Ada");
     assertThat(proto.getLastName()).isEqualTo("Lovelace");
@@ -49,41 +47,34 @@ class AcademicGrpcMapperTest {
   @Test
   void mapsProfessorWithAndWithoutTitle() {
     final UUID id = UUID.randomUUID();
-    final @Nullable Professor withTitle = mapper.toProto(new ProfessorDto(id, "Dr.", "Alan", "Turing"));
-    assertThat(withTitle).isNotNull();
-    if (withTitle == null) {
-      return;
-    }
+    final Professor withTitle = Objects.requireNonNull(
+        mapper.toProto(new ProfessorDto(id, "Dr.", "Alan", "Turing")),
+        "gRPC mapper returned null for a non-null DTO");
     assertThat(withTitle.getId()).isEqualTo(id.toString());
     assertThat(withTitle.getTitle()).isEqualTo("Dr.");
     assertThat(withTitle.getFirstName()).isEqualTo("Alan");
     assertThat(withTitle.getLastName()).isEqualTo("Turing");
-    final @Nullable Professor withoutTitle = mapper.toProto(new ProfessorDto(id, null, "Alan", "Turing"));
-    assertThat(withoutTitle).isNotNull();
-    if (withoutTitle != null) {
-      assertThat(withoutTitle.getTitle()).isEmpty();
-    }
+    final Professor withoutTitle = Objects.requireNonNull(
+        mapper.toProto(new ProfessorDto(id, null, "Alan", "Turing")),
+        "gRPC mapper returned null for a non-null DTO");
+    assertThat(withoutTitle.getTitle()).isEmpty();
   }
 
   @Test
   void mapsCourseWithAndWithoutOptionalFields() {
     final UUID id = UUID.randomUUID();
     final UUID professorId = UUID.randomUUID();
-    final @Nullable Course full = mapper.toProto(new CourseDto(id, "Math", "A1", professorId));
-    assertThat(full).isNotNull();
-    if (full == null) {
-      return;
-    }
+    final Course full = Objects.requireNonNull(
+        mapper.toProto(new CourseDto(id, "Math", "A1", professorId)),
+        "gRPC mapper returned null for a non-null DTO");
     assertThat(full.getId()).isEqualTo(id.toString());
     assertThat(full.getName()).isEqualTo("Math");
     assertThat(full.getRoom()).isEqualTo("A1");
     assertThat(full.getProfessorId()).isEqualTo(professorId.toString());
 
-    final @Nullable Course minimal = mapper.toProto(new CourseDto(id, "Math", null, null));
-    assertThat(minimal).isNotNull();
-    if (minimal == null) {
-      return;
-    }
+    final Course minimal = Objects.requireNonNull(
+        mapper.toProto(new CourseDto(id, "Math", null, null)),
+        "gRPC mapper returned null for a non-null DTO");
     assertThat(minimal.getRoom()).isEmpty();
     assertThat(minimal.getProfessorId()).isEmpty();
   }

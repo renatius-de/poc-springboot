@@ -21,6 +21,7 @@ import jakarta.persistence.Table;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -56,7 +57,7 @@ public class Course {
   private final Set<Student> students = new HashSet<>();
 
   public void setProfessor(final @Nullable Professor professor) {
-    if (java.util.Objects.equals(this.professor, professor)) {
+    if (Objects.equals(this.professor, professor)) {
       return;
     }
 

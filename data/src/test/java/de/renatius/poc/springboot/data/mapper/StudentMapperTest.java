@@ -6,9 +6,9 @@ import de.renatius.poc.springboot.data.dto.StudentDto;
 import de.renatius.poc.springboot.data.entity.Student;
 
 import org.junit.jupiter.api.Test;
-import org.jspecify.annotations.Nullable;
 import org.mapstruct.factory.Mappers;
 
+import java.util.Objects;
 import java.util.UUID;
 
 class StudentMapperTest {
@@ -27,12 +27,9 @@ class StudentMapperTest {
   @Test
   void toEntityMapsAllFieldsAndIgnoresCourses() {
     final UUID id = UUID.randomUUID();
-    final @Nullable Student entity = mapper.toEntity(new StudentDto(id, "Alan", "Turing"));
-
-    assertThat(entity).isNotNull();
-    if (entity == null) {
-      return;
-    }
+    final Student entity = Objects.requireNonNull(
+        mapper.toEntity(new StudentDto(id, "Alan", "Turing")),
+        "Student mapper returned null for a non-null DTO");
     assertThat(entity.getId()).isEqualTo(id);
     assertThat(entity.getFirstName()).isEqualTo("Alan");
     assertThat(entity.getLastName()).isEqualTo("Turing");
@@ -46,11 +43,8 @@ class StudentMapperTest {
     final Student source = Student.builder().id(id).firstName("Grace").lastName("Hopper").build();
 
     final StudentDto dto = mapper.toDto(source);
-    final @Nullable Student roundTrip = mapper.toEntity(dto);
-    assertThat(roundTrip).isNotNull();
-    if (roundTrip == null) {
-      return;
-    }
+    final Student roundTrip = Objects.requireNonNull(
+        mapper.toEntity(dto), "Student mapper returned null for a non-null DTO");
 
     assertThat(roundTrip.getId()).isEqualTo(id);
     assertThat(roundTrip.getFirstName()).isEqualTo("Grace");
@@ -60,12 +54,9 @@ class StudentMapperTest {
 
   @Test
   void toEntityHandlesNullValues() {
-    final @Nullable Student entity = mapper.toEntity(new StudentDto(null, "", ""));
-
-    assertThat(entity).isNotNull();
-    if (entity == null) {
-      return;
-    }
+    final Student entity = Objects.requireNonNull(
+        mapper.toEntity(new StudentDto(null, "", "")),
+        "Student mapper returned null for a non-null DTO");
     assertThat(entity.getId()).isNull();
     assertThat(entity.getFirstName()).isEqualTo("");
     assertThat(entity.getLastName()).isEqualTo("");

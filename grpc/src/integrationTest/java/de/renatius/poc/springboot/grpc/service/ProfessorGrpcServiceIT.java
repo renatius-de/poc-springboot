@@ -20,6 +20,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.Objects;
 import java.util.UUID;
 
 class ProfessorGrpcServiceIT extends AbstractTestcontainersTest {
@@ -51,11 +52,7 @@ class ProfessorGrpcServiceIT extends AbstractTestcontainersTest {
   void shouldUpdateProfessor() {
     final Professor existing = professorRepository
         .save(Professor.builder().title("Dr.").firstName("Barbara").lastName("Liskov").build());
-    final UUID existingId = existing.getId();
-    assertThat(existingId).isNotNull();
-    if (existingId == null) {
-      return;
-    }
+    final UUID existingId = Objects.requireNonNull(existing.getId(), "Expected saved professor to have an ID.");
 
     final var updated = client.updateProfessor(UpdateProfessorRequest.newBuilder().setId(existingId.toString())
         .setTitle("Prof.").setFirstName("Barbara").setLastName("Liskov").build());
@@ -67,11 +64,7 @@ class ProfessorGrpcServiceIT extends AbstractTestcontainersTest {
   void shouldDeleteProfessor() {
     final Professor existing = professorRepository
         .save(Professor.builder().title("Dr.").firstName("Grace").lastName("Hopper").build());
-    final UUID existingId = existing.getId();
-    assertThat(existingId).isNotNull();
-    if (existingId == null) {
-      return;
-    }
+    final UUID existingId = Objects.requireNonNull(existing.getId(), "Expected saved professor to have an ID.");
 
     client.deleteProfessor(DeleteProfessorRequest.newBuilder().setId(existingId.toString()).build());
 

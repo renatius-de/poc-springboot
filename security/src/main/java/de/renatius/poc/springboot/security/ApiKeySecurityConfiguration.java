@@ -21,6 +21,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.List;
+import java.util.Objects;
 
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(ApiKeyProperties.class)
@@ -40,8 +42,8 @@ public class ApiKeySecurityConfiguration {
   public CorsFilter corsFilter(final ApiKeyProperties properties) {
     final var cors = new CorsConfiguration();
     cors.setAllowedOrigins(properties.corsAllowedOrigins());
-    cors.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-    cors.setAllowedHeaders(java.util.List.of("X-API-Key", "Content-Type", "Authorization"));
+    cors.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+    cors.setAllowedHeaders(List.of("X-API-Key", "Content-Type", "Authorization"));
     cors.setAllowCredentials(true);
     final var source = new UrlBasedCorsConfigurationSource();
     source.registerCorsConfiguration("/**", cors);
@@ -69,13 +71,14 @@ public class ApiKeySecurityConfiguration {
             "API key configuration is missing");
         return;
       }
-      if (!java.util.Objects.equals(configuredApiKey, requestApiKey)) {
+      if (!Objects.equals(configuredApiKey, requestApiKey)) {
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         response.getWriter().write(
             """
-                {"type":"https://poc.renatius.de/problems/unauthorized","title":"Unauthorized","status":401,"detail":"A valid X-API-Key is required","instance":"%s","timestamp":"%s"}
+                {"type":"https://poc.renatius.de/problems/unauthorized","title":"Unauthorized","status":401,\
+                "detail":"A valid X-API-Key is required","instance":"%s","timestamp":"%s"}
                 """
                 .formatted(request.getRequestURI(), Instant.now()));
         return;

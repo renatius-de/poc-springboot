@@ -1,15 +1,16 @@
 package de.renatius.poc.springboot.rest.course;
 
-import java.util.UUID;
-
 import static org.assertj.core.api.Assertions.assertThat;
-import org.junit.jupiter.api.Test;
-import org.mapstruct.factory.Mappers;
-import org.jspecify.annotations.Nullable;
 
 import de.renatius.poc.springboot.data.dto.CourseDto;
 import de.renatius.poc.springboot.data.entity.Course;
 import de.renatius.poc.springboot.data.entity.Professor;
+
+import org.junit.jupiter.api.Test;
+import org.mapstruct.factory.Mappers;
+
+import java.util.Objects;
+import java.util.UUID;
 
 class CourseRestMapperTest {
 
@@ -31,24 +32,19 @@ class CourseRestMapperTest {
   @Test
   void toEntityForCreateIgnoresIdAndMapsProfessorReference() {
     UUID professorId = UUID.randomUUID();
-    final @Nullable Course course =
-        mapper.toEntityForCreate(new CourseDto(UUID.randomUUID(), "Math", "A1", professorId));
-    assertThat(course).isNotNull();
-    if (course == null) {
-      return;
-    }
+    final Course course = Objects.requireNonNull(
+        mapper.toEntityForCreate(new CourseDto(UUID.randomUUID(), "Math", "A1", professorId)),
+        "Course REST mapper returned null for a non-null DTO");
     assertThat(course.getId()).isNull();
     assertThat(course.getName()).isEqualTo("Math");
     assertThat(course.getRoom()).isEqualTo("A1");
     assertThat(course.getProfessor()).extracting(Professor::getId).isEqualTo(professorId);
     assertThat(course.getStudents()).isEmpty();
 
-    final @Nullable Course orphan =
-        mapper.toEntityForCreate(new CourseDto(null, "Math", null, null));
-    assertThat(orphan).isNotNull();
-    if (orphan != null) {
-      assertThat(orphan.getProfessor()).isNull();
-    }
+    final Course orphan = Objects.requireNonNull(
+        mapper.toEntityForCreate(new CourseDto(null, "Math", null, null)),
+        "Course REST mapper returned null for a non-null DTO");
+    assertThat(orphan.getProfessor()).isNull();
     assertThat(mapper.toEntityForCreate(null)).isNull();
   }
 
@@ -56,12 +52,9 @@ class CourseRestMapperTest {
   void toEntityForUpdateUsesPathId() {
     UUID id = UUID.randomUUID();
     UUID professorId = UUID.randomUUID();
-    final @Nullable Course course =
-        mapper.toEntityForUpdate(id, new CourseDto(UUID.randomUUID(), "Math", "A1", professorId));
-    assertThat(course).isNotNull();
-    if (course == null) {
-      return;
-    }
+    final Course course = Objects.requireNonNull(
+        mapper.toEntityForUpdate(id, new CourseDto(UUID.randomUUID(), "Math", "A1", professorId)),
+        "Course REST mapper returned null for a non-null DTO");
     assertThat(course.getId()).isEqualTo(id);
     assertThat(course.getProfessor()).extracting(Professor::getId).isEqualTo(professorId);
     assertThat(mapper.toEntityForUpdate(null, null)).isNull();

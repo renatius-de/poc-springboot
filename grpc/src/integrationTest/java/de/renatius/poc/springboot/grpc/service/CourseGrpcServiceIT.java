@@ -22,6 +22,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.Objects;
 import java.util.UUID;
 
 class CourseGrpcServiceIT extends AbstractTestcontainersTest {
@@ -42,11 +43,7 @@ class CourseGrpcServiceIT extends AbstractTestcontainersTest {
   void shouldCreateAndGetCourse() {
     final Professor professor = professorRepository
         .save(Professor.builder().title("Dr.").firstName("Ada").lastName("Lovelace").build());
-    final UUID professorId = professor.getId();
-    assertThat(professorId).isNotNull();
-    if (professorId == null) {
-      return;
-    }
+    final UUID professorId = Objects.requireNonNull(professor.getId(), "Expected saved professor to have an ID.");
 
     final var created = client.createCourse(CreateCourseRequest.newBuilder().setName("Distributed Systems")
         .setRoom("A-101").setProfessorId(professorId.toString()).build());
@@ -62,15 +59,10 @@ class CourseGrpcServiceIT extends AbstractTestcontainersTest {
   void shouldUpdateCourse() {
     final Professor professor = professorRepository
         .save(Professor.builder().title("Dr.").firstName("Grace").lastName("Hopper").build());
-    final UUID professorId = professor.getId();
-    assertThat(professorId).isNotNull();
+    final UUID professorId = Objects.requireNonNull(professor.getId(), "Expected saved professor to have an ID.");
     final Course course = courseRepository
         .save(Course.builder().name("Compilers").room("C-303").professor(professor).build());
-    final UUID courseId = course.getId();
-    assertThat(courseId).isNotNull();
-    if (professorId == null || courseId == null) {
-      return;
-    }
+    final UUID courseId = Objects.requireNonNull(course.getId(), "Expected saved course to have an ID.");
 
     final var updated = client.updateCourse(UpdateCourseRequest.newBuilder().setId(courseId.toString())
         .setName("Advanced Compilers").setRoom("C-304").setProfessorId(professorId.toString()).build());
@@ -83,15 +75,9 @@ class CourseGrpcServiceIT extends AbstractTestcontainersTest {
   void shouldDeleteCourse() {
     final Professor professor = professorRepository
         .save(Professor.builder().title("Dr.").firstName("Barbara").lastName("Liskov").build());
-    final UUID professorId = professor.getId();
     final Course course = courseRepository
         .save(Course.builder().name("Algorithms").room("B-202").professor(professor).build());
-    final UUID courseId = course.getId();
-    assertThat(professorId).isNotNull();
-    assertThat(courseId).isNotNull();
-    if (courseId == null) {
-      return;
-    }
+    final UUID courseId = Objects.requireNonNull(course.getId(), "Expected saved course to have an ID.");
 
     client.deleteCourse(DeleteCourseRequest.newBuilder().setId(courseId.toString()).build());
 
