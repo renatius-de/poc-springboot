@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.grpc.Status;
 import org.junit.jupiter.api.Test;
 
+import java.nio.charset.StandardCharsets;
+
 class GrpcExceptionMapperTest {
 
   @Test
@@ -25,7 +27,7 @@ class GrpcExceptionMapperTest {
   @Test
   void shouldAttachProblemDetailTrailer() {
     var trailers = GrpcExceptionMapper.toTrailers(new UnauthenticatedException("no \"token\""));
-    String json = new String(trailers.get(GrpcExceptionMapper.PROBLEM_DETAIL_KEY), java.nio.charset.StandardCharsets.UTF_8);
+    String json = new String(trailers.get(GrpcExceptionMapper.PROBLEM_DETAIL_KEY), StandardCharsets.UTF_8);
     assertThat(json)
         .contains("\"status\":401")
         .contains("\"title\":\"UNAUTHENTICATED\"")

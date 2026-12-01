@@ -4,10 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import de.renatius.poc.springboot.data.dto.StudentDto;
 import de.renatius.poc.springboot.data.entity.Student;
-import java.util.UUID;
+
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
-import org.jspecify.annotations.Nullable;
+
+import java.util.Objects;
+import java.util.UUID;
 
 class StudentRestMapperTest {
 
@@ -23,11 +25,9 @@ class StudentRestMapperTest {
 
   @Test
   void toEntityForCreateIgnoresId() {
-    final @Nullable Student entity = mapper.toEntityForCreate(new StudentDto(UUID.randomUUID(), "Ada", "L"));
-    assertThat(entity).isNotNull();
-    if (entity == null) {
-      return;
-    }
+    final Student entity = Objects.requireNonNull(
+        mapper.toEntityForCreate(new StudentDto(UUID.randomUUID(), "Ada", "L")),
+        "Student REST mapper returned null for a non-null DTO");
     assertThat(entity.getId()).isNull();
     assertThat(entity.getFirstName()).isEqualTo("Ada");
     assertThat(entity.getLastName()).isEqualTo("L");
@@ -38,11 +38,9 @@ class StudentRestMapperTest {
   @Test
   void toEntityForUpdateUsesPathId() {
     UUID id = UUID.randomUUID();
-    final @Nullable Student entity = mapper.toEntityForUpdate(id, new StudentDto(UUID.randomUUID(), "Ada", "L"));
-    assertThat(entity).isNotNull();
-    if (entity == null) {
-      return;
-    }
+    final Student entity = Objects.requireNonNull(
+        mapper.toEntityForUpdate(id, new StudentDto(UUID.randomUUID(), "Ada", "L")),
+        "Student REST mapper returned null for a non-null DTO");
     assertThat(entity.getId()).isEqualTo(id);
     assertThat(entity.getFirstName()).isEqualTo("Ada");
     assertThat(entity.getLastName()).isEqualTo("L");

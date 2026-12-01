@@ -15,11 +15,13 @@ import de.renatius.poc.springboot.data.repository.StudentRepository;
 import de.renatius.poc.springboot.rest.testsupport.AbstractTestcontainersTest;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.util.Objects;
 import java.util.UUID;
 
 class StudentControllerIT extends AbstractTestcontainersTest {
@@ -38,16 +40,15 @@ class StudentControllerIT extends AbstractTestcontainersTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
         .andExpect(status().isCreated())
-        .andExpect(header().string("Location", org.hamcrest.Matchers.matchesPattern(".*/api/students/.+")))
+        .andExpect(header().string("Location", Matchers.matchesPattern(".*/api/students/.+")))
         .andExpect(jsonPath("$.firstName").value("Ada"))
         .andExpect(jsonPath("$.lastName").value("Lovelace"))
         .andReturn();
 
-    final String location = createResult.getResponse().getHeader("Location");
+    final String location = Objects.requireNonNull(
+        createResult.getResponse().getHeader("Location"),
+        "Expected create response to include a Location header.");
     assertThat(location).isNotBlank();
-    if (location == null) {
-      return;
-    }
     final UUID id = UUID.fromString(location.substring(location.lastIndexOf('/') + 1));
 
     mockMvc
@@ -61,11 +62,7 @@ class StudentControllerIT extends AbstractTestcontainersTest {
   @Test
   void shouldUpdateStudent() throws Exception {
     final Student existing = studentRepository.save(Student.builder().firstName("Alan").lastName("Turing").build());
-    final UUID existingId = existing.getId();
-    assertThat(existingId).isNotNull();
-    if (existingId == null) {
-      return;
-    }
+    final UUID existingId = Objects.requireNonNull(existing.getId(), "Expected saved student to have an ID.");
 
     final StudentDto update = new StudentDto(existingId, "Alan Mathison", "Turing");
 
@@ -98,11 +95,7 @@ class StudentControllerIT extends AbstractTestcontainersTest {
   @Test
   void shouldDeleteStudent() throws Exception {
     final Student existing = studentRepository.save(Student.builder().firstName("Grace").lastName("Hopper").build());
-    final UUID existingId = existing.getId();
-    assertThat(existingId).isNotNull();
-    if (existingId == null) {
-      return;
-    }
+    final UUID existingId = Objects.requireNonNull(existing.getId(), "Expected saved student to have an ID.");
 
     mockMvc.perform(delete("/api/students/{id}", existingId)).andExpect(status().isNoContent());
 

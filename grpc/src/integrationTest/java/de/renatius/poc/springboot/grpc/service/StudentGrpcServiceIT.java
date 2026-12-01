@@ -20,6 +20,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.Objects;
 import java.util.UUID;
 
 class StudentGrpcServiceIT extends AbstractTestcontainersTest {
@@ -52,11 +53,7 @@ class StudentGrpcServiceIT extends AbstractTestcontainersTest {
   @Test
   void shouldUpdateStudent() {
     final Student existing = studentRepository.save(Student.builder().firstName("Alan").lastName("Turing").build());
-    final UUID existingId = existing.getId();
-    assertThat(existingId).isNotNull();
-    if (existingId == null) {
-      return;
-    }
+    final UUID existingId = Objects.requireNonNull(existing.getId(), "Expected saved student to have an ID.");
 
     final var updated = client.updateStudent(UpdateStudentRequest.newBuilder().setId(existingId.toString())
         .setFirstName("Alan Mathison").setLastName("Turing").build());
@@ -68,11 +65,7 @@ class StudentGrpcServiceIT extends AbstractTestcontainersTest {
   @Test
   void shouldDeleteStudent() {
     final Student existing = studentRepository.save(Student.builder().firstName("Grace").lastName("Hopper").build());
-    final UUID existingId = existing.getId();
-    assertThat(existingId).isNotNull();
-    if (existingId == null) {
-      return;
-    }
+    final UUID existingId = Objects.requireNonNull(existing.getId(), "Expected saved student to have an ID.");
 
     client.deleteStudent(DeleteStudentRequest.newBuilder().setId(existingId.toString()).build());
 

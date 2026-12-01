@@ -27,6 +27,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Controller;
 import org.springframework.util.StringUtils;
 
+import java.util.List;
 import java.util.UUID;
 
 @Controller
@@ -164,7 +165,8 @@ public class AcademicController {
   @MutationMapping
   public ProfessorDto createProfessor(@Argument final ProfessorInput input) {
     validateProfessor(input);
-    final Professor professor = professorMapper.toEntity(new ProfessorDto(null, input.title, input.firstName, input.lastName));
+    final Professor professor = professorMapper.toEntity(
+        new ProfessorDto(null, input.title, input.firstName, input.lastName));
     if (professor == null) {
       throw new IllegalArgumentException("Professor input could not be mapped");
     }
@@ -314,7 +316,7 @@ public class AcademicController {
   }
 
   public record StudentPage(
-      java.util.List<StudentDto> content,
+      List<StudentDto> content,
       long totalElements,
       int totalPages,
       int page,
@@ -322,7 +324,7 @@ public class AcademicController {
   }
 
   public record ProfessorPage(
-      java.util.List<ProfessorDto> content,
+      List<ProfessorDto> content,
       long totalElements,
       int totalPages,
       int page,
@@ -330,7 +332,7 @@ public class AcademicController {
   }
 
   public record CoursePage(
-      java.util.List<CourseDto> content,
+      List<CourseDto> content,
       long totalElements,
       int totalPages,
       int page,

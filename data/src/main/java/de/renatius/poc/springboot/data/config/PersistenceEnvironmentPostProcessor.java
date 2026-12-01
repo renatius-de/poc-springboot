@@ -3,6 +3,7 @@ package de.renatius.poc.springboot.data.config;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.springframework.boot.EnvironmentPostProcessor;
@@ -61,7 +62,7 @@ public final class PersistenceEnvironmentPostProcessor
         .addFirst(
             new MapPropertySource(
                 "poc-springboot-persistence-exclusions",
-                java.util.Map.of(PROPERTY_NAME, String.join(",", exclusions))));
+                Map.of(PROPERTY_NAME, String.join(",", exclusions))));
   }
 
   @Override

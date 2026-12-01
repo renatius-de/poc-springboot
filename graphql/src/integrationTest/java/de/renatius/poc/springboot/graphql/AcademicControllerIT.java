@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 @Transactional
@@ -209,11 +210,7 @@ class AcademicControllerIT extends AbstractTestcontainersTest {
                 .firstName("Barbara")
                 .lastName("Liskov")
                 .build());
-    final UUID professorId = professor.getId();
-    assertThat(professorId).isNotNull();
-    if (professorId == null) {
-      return;
-    }
+    final UUID professorId = Objects.requireNonNull(professor.getId(), "Expected saved professor to have an ID.");
     final String courseName = "Type Systems-" + UUID.randomUUID();
 
     final String id = graphQlTester
