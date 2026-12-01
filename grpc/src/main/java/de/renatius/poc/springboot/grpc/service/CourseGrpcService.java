@@ -7,6 +7,7 @@ import static de.renatius.poc.springboot.grpc.support.GrpcErrorSupport.requireTe
 import static de.renatius.poc.springboot.grpc.support.GrpcPagingSupport.toPageable;
 import static de.renatius.poc.springboot.grpc.support.GrpcSpecificationSupport.likeIgnoreCase;
 
+import com.google.protobuf.Empty;
 import de.renatius.poc.springboot.data.entity.Course;
 import de.renatius.poc.springboot.data.entity.Professor;
 import de.renatius.poc.springboot.data.mapper.CourseMapper;
@@ -20,17 +21,14 @@ import de.renatius.poc.springboot.grpc.v1.GetCourseRequest;
 import de.renatius.poc.springboot.grpc.v1.SearchCoursesRequest;
 import de.renatius.poc.springboot.grpc.v1.SearchCoursesResponse;
 import de.renatius.poc.springboot.grpc.v1.UpdateCourseRequest;
-
-import com.google.protobuf.Empty;
 import io.grpc.stub.StreamObserver;
 import io.opentelemetry.instrumentation.annotations.WithSpan;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.grpc.server.service.GrpcService;
-
-import java.util.UUID;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -55,8 +53,10 @@ public class CourseGrpcService extends CourseServiceGrpc.CourseServiceImplBase {
           final String name = requireText(request.getName(), "name");
           final String room = requireText(request.getRoom(), "room");
           final UUID professorId = parseUuid(request.getProfessorId(), "professor_id");
-          final Professor professor = professorRepository.findById(professorId)
-              .orElseThrow(() -> notFound("Professor", professorId));
+          final Professor professor =
+              professorRepository
+                  .findById(professorId)
+                  .orElseThrow(() -> notFound("Professor", professorId));
 
           final Course course = new Course();
           course.setName(name);
@@ -78,7 +78,8 @@ public class CourseGrpcService extends CourseServiceGrpc.CourseServiceImplBase {
         responseObserver,
         () -> {
           final UUID id = parseUuid(request.getId(), "id");
-          final Course course = courseRepository.findById(id).orElseThrow(() -> notFound("Course", id));
+          final Course course =
+              courseRepository.findById(id).orElseThrow(() -> notFound("Course", id));
           return grpcMapper.toProto(courseMapper.toDto(course));
         });
   }
@@ -97,9 +98,12 @@ public class CourseGrpcService extends CourseServiceGrpc.CourseServiceImplBase {
           final String room = requireText(request.getRoom(), "room");
           final UUID professorId = parseUuid(request.getProfessorId(), "professor_id");
 
-          final Course course = courseRepository.findById(id).orElseThrow(() -> notFound("Course", id));
-          final Professor professor = professorRepository.findById(professorId)
-              .orElseThrow(() -> notFound("Professor", professorId));
+          final Course course =
+              courseRepository.findById(id).orElseThrow(() -> notFound("Course", id));
+          final Professor professor =
+              professorRepository
+                  .findById(professorId)
+                  .orElseThrow(() -> notFound("Professor", professorId));
 
           course.setName(name);
           course.setRoom(room);
@@ -112,13 +116,15 @@ public class CourseGrpcService extends CourseServiceGrpc.CourseServiceImplBase {
 
   @WithSpan
   @Override
-  public void deleteCourse(final DeleteCourseRequest request, final StreamObserver<Empty> responseObserver) {
+  public void deleteCourse(
+      final DeleteCourseRequest request, final StreamObserver<Empty> responseObserver) {
     log.debug("gRPC deleteCourse invoked");
     execute(
         responseObserver,
         () -> {
           final UUID id = parseUuid(request.getId(), "id");
-          final Course course = courseRepository.findById(id).orElseThrow(() -> notFound("Course", id));
+          final Course course =
+              courseRepository.findById(id).orElseThrow(() -> notFound("Course", id));
           courseRepository.delete(course);
           return Empty.getDefaultInstance();
         });
@@ -127,15 +133,18 @@ public class CourseGrpcService extends CourseServiceGrpc.CourseServiceImplBase {
   @WithSpan
   @Override
   public void searchCourses(
-      final SearchCoursesRequest request, final StreamObserver<SearchCoursesResponse> responseObserver) {
+      final SearchCoursesRequest request,
+      final StreamObserver<SearchCoursesResponse> responseObserver) {
     log.debug("gRPC searchCourses invoked");
     execute(
         responseObserver,
         () -> {
           final String name = request.hasName() ? request.getName() : null;
-          final Specification<Course> specification = Specification.where(likeIgnoreCase("name", name));
+          final Specification<Course> specification =
+              Specification.where(likeIgnoreCase("name", name));
           final var pageable = toPageable(request.hasPage() ? request.getPage() : null, "name");
-          final var page = courseRepository.findAll(specification, pageable).map(courseMapper::toDto);
+          final var page =
+              courseRepository.findAll(specification, pageable).map(courseMapper::toDto);
           return grpcMapper.toCourseSearchResponse(page);
         });
   }

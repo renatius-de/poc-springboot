@@ -22,9 +22,8 @@ public interface AcademicGrpcMapper {
     if (dto == null) {
       return null;
     }
-    final Student.Builder builder = Student.newBuilder()
-        .setFirstName(dto.firstName())
-        .setLastName(dto.lastName());
+    final Student.Builder builder =
+        Student.newBuilder().setFirstName(dto.firstName()).setLastName(dto.lastName());
     if (dto.id() != null) {
       builder.setId(dto.id().toString());
     }
@@ -35,9 +34,8 @@ public interface AcademicGrpcMapper {
     if (dto == null) {
       return null;
     }
-    final Professor.Builder builder = Professor.newBuilder()
-        .setFirstName(dto.firstName())
-        .setLastName(dto.lastName());
+    final Professor.Builder builder =
+        Professor.newBuilder().setFirstName(dto.firstName()).setLastName(dto.lastName());
     if (dto.id() != null) {
       builder.setId(dto.id().toString());
     }
@@ -51,8 +49,7 @@ public interface AcademicGrpcMapper {
     if (dto == null) {
       return null;
     }
-    final Course.Builder builder = Course.newBuilder()
-        .setName(dto.name());
+    final Course.Builder builder = Course.newBuilder().setName(dto.name());
     if (dto.id() != null) {
       builder.setId(dto.id().toString());
     }
@@ -66,47 +63,53 @@ public interface AcademicGrpcMapper {
   }
 
   default SearchStudentsResponse toStudentSearchResponse(final Page<StudentDto> page) {
-    final SearchStudentsResponse.Builder builder = SearchStudentsResponse.newBuilder()
-        .setTotalElements(page.getTotalElements())
-        .setTotalPages(page.getTotalPages())
-        .setPage(page.getNumber())
-        .setSize(page.getSize());
-    page.forEach(dto -> {
-      final Student proto = toProto(dto);
-      if (proto != null) {
-        builder.addStudents(proto);
-      }
-    });
+    final SearchStudentsResponse.Builder builder =
+        SearchStudentsResponse.newBuilder()
+            .setTotalElements(page.getTotalElements())
+            .setTotalPages(page.getTotalPages())
+            .setPage(page.getNumber())
+            .setSize(page.getSize());
+    page.forEach(
+        dto -> {
+          final Student proto = toProto(dto);
+          if (proto != null) {
+            builder.addStudents(proto);
+          }
+        });
     return builder.build();
   }
 
   default SearchProfessorsResponse toProfessorSearchResponse(final Page<ProfessorDto> page) {
-    final SearchProfessorsResponse.Builder builder = SearchProfessorsResponse.newBuilder()
-        .setTotalElements(page.getTotalElements())
-        .setTotalPages(page.getTotalPages())
-        .setPage(page.getNumber())
-        .setSize(page.getSize());
-    page.forEach(dto -> {
-      final Professor proto = toProto(dto);
-      if (proto != null) {
-        builder.addProfessors(proto);
-      }
-    });
+    final SearchProfessorsResponse.Builder builder =
+        SearchProfessorsResponse.newBuilder()
+            .setTotalElements(page.getTotalElements())
+            .setTotalPages(page.getTotalPages())
+            .setPage(page.getNumber())
+            .setSize(page.getSize());
+    page.forEach(
+        dto -> {
+          final Professor proto = toProto(dto);
+          if (proto != null) {
+            builder.addProfessors(proto);
+          }
+        });
     return builder.build();
   }
 
   default SearchCoursesResponse toCourseSearchResponse(final Page<CourseDto> page) {
-    final SearchCoursesResponse.Builder builder = SearchCoursesResponse.newBuilder()
-        .setTotalElements(page.getTotalElements())
-        .setTotalPages(page.getTotalPages())
-        .setPage(page.getNumber())
-        .setSize(page.getSize());
-    page.forEach(dto -> {
-      final Course proto = toProto(dto);
-      if (proto != null) {
-        builder.addCourses(proto);
-      }
-    });
+    final SearchCoursesResponse.Builder builder =
+        SearchCoursesResponse.newBuilder()
+            .setTotalElements(page.getTotalElements())
+            .setTotalPages(page.getTotalPages())
+            .setPage(page.getNumber())
+            .setSize(page.getSize());
+    page.forEach(
+        dto -> {
+          final Course proto = toProto(dto);
+          if (proto != null) {
+            builder.addCourses(proto);
+          }
+        });
     return builder.build();
   }
 }

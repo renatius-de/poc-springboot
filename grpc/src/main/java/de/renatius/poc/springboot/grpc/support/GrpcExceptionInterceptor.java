@@ -11,8 +11,7 @@ import org.springframework.grpc.server.GlobalServerInterceptor;
 import org.springframework.stereotype.Component;
 
 /**
- * Global interceptor that turns exceptions escaping a service method into
- * standard gRPC statuses
+ * Global interceptor that turns exceptions escaping a service method into standard gRPC statuses
  * (UNAUTHENTICATED, PERMISSION_DENIED, INVALID_ARGUMENT, INTERNAL, ...).
  */
 @Slf4j
@@ -22,14 +21,15 @@ public class GrpcExceptionInterceptor implements ServerInterceptor {
 
   @Override
   public <ReqT, RespT> ServerCall.Listener<ReqT> interceptCall(
-      final ServerCall<ReqT, RespT> call, final Metadata headers, final ServerCallHandler<ReqT, RespT> next) {
+      final ServerCall<ReqT, RespT> call,
+      final Metadata headers,
+      final ServerCallHandler<ReqT, RespT> next) {
     ServerCall.Listener<ReqT> delegate;
     try {
       delegate = next.startCall(call, headers);
     } catch (final RuntimeException exception) {
       close(call, exception);
-      return new ServerCall.Listener<>() {
-      };
+      return new ServerCall.Listener<>() {};
     }
     return new SimpleForwardingServerCallListener<>(delegate) {
       @Override

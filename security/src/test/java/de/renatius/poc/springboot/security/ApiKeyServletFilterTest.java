@@ -2,12 +2,11 @@ package de.renatius.poc.springboot.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
-
-import java.util.List;
 
 class ApiKeyServletFilterTest {
 
@@ -17,8 +16,9 @@ class ApiKeyServletFilterTest {
     request.addHeader("X-API-Key", "expected-key");
     final var response = new MockHttpServletResponse();
     final var chain = new MockFilterChain();
-    final var filter = new ApiKeySecurityConfiguration.ApiKeyServletFilter(
-        new ApiKeyProperties("expected-key", List.of()));
+    final var filter =
+        new ApiKeySecurityConfiguration.ApiKeyServletFilter(
+            new ApiKeyProperties("expected-key", List.of()));
 
     filter.doFilter(request, response, chain);
 
@@ -31,8 +31,9 @@ class ApiKeyServletFilterTest {
     final var request = new MockHttpServletRequest("GET", "/api/students");
     final var response = new MockHttpServletResponse();
     final var chain = new MockFilterChain();
-    final var filter = new ApiKeySecurityConfiguration.ApiKeyServletFilter(
-        new ApiKeyProperties("expected-key", List.of()));
+    final var filter =
+        new ApiKeySecurityConfiguration.ApiKeyServletFilter(
+            new ApiKeyProperties("expected-key", List.of()));
 
     filter.doFilter(request, response, chain);
 
@@ -48,8 +49,8 @@ class ApiKeyServletFilterTest {
     final var request = new MockHttpServletRequest("GET", "/api/students");
     final var response = new MockHttpServletResponse();
     final var chain = new MockFilterChain();
-    final var filter = new ApiKeySecurityConfiguration.ApiKeyServletFilter(
-        new ApiKeyProperties(" ", List.of()));
+    final var filter =
+        new ApiKeySecurityConfiguration.ApiKeyServletFilter(new ApiKeyProperties(" ", List.of()));
 
     filter.doFilter(request, response, chain);
 
@@ -60,7 +61,8 @@ class ApiKeyServletFilterTest {
 
   @Test
   void shouldBypassApiKeyForOptionsAndActuatorRequests() throws Exception {
-    final var filter = new ApiKeySecurityConfiguration.ApiKeyServletFilter(new ApiKeyProperties("", List.of()));
+    final var filter =
+        new ApiKeySecurityConfiguration.ApiKeyServletFilter(new ApiKeyProperties("", List.of()));
     final var optionsRequest = new MockHttpServletRequest("OPTIONS", "/api/students");
     final var optionsResponse = new MockHttpServletResponse();
     final var optionsChain = new MockFilterChain();

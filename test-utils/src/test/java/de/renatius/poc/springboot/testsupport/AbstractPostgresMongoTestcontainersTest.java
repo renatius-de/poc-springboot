@@ -7,20 +7,23 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 public abstract class AbstractPostgresMongoTestcontainersTest {
 
-  protected static final PostgreSQLContainer POSTGRESQL = new PostgreSQLContainer("postgres:18-alpine");
+  protected static final PostgreSQLContainer POSTGRESQL =
+      new PostgreSQLContainer("postgres:18-alpine");
 
   @SuppressWarnings("resource")
-  protected static final MongoDBContainer MONGODB = new MongoDBContainer("mongo:8").withReplicaSet();
+  protected static final MongoDBContainer MONGODB =
+      new MongoDBContainer("mongo:8").withReplicaSet();
 
   static {
     POSTGRESQL.start();
     MONGODB.start();
     Runtime.getRuntime()
         .addShutdownHook(
-            new Thread(() -> {
-              MONGODB.close();
-              POSTGRESQL.close();
-            }));
+            new Thread(
+                () -> {
+                  MONGODB.close();
+                  POSTGRESQL.close();
+                }));
   }
 
   @DynamicPropertySource

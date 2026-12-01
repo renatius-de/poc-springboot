@@ -8,7 +8,9 @@ import de.renatius.poc.springboot.data.repository.CourseRepository;
 import de.renatius.poc.springboot.data.repository.ProfessorRepository;
 import de.renatius.poc.springboot.data.repository.StudentRepository;
 import de.renatius.poc.springboot.graphql.testsupport.AbstractTestcontainersTest;
-
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,50 +21,40 @@ import org.springframework.test.web.servlet.client.MockMvcWebTestClient;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
-
 @Transactional
 class AcademicControllerIT extends AbstractTestcontainersTest {
 
-  @Autowired
-  private WebApplicationContext webApplicationContext;
-  @Autowired
-  private StudentRepository studentRepository;
-  @Autowired
-  private ProfessorRepository professorRepository;
-  @Autowired
-  private CourseRepository courseRepository;
+  @Autowired private WebApplicationContext webApplicationContext;
+  @Autowired private StudentRepository studentRepository;
+  @Autowired private ProfessorRepository professorRepository;
+  @Autowired private CourseRepository courseRepository;
 
   private GraphQlTester graphQlTester;
 
   @BeforeEach
   public void setUp() {
-    final WebTestClient webTestClient = MockMvcWebTestClient
-        .bindToApplicationContext(webApplicationContext)
-        .build();
-    graphQlTester = HttpGraphQlTester
-        .builder(webTestClient.mutate())
-        .url("/graphql")
-        .build();
+    final WebTestClient webTestClient =
+        MockMvcWebTestClient.bindToApplicationContext(webApplicationContext).build();
+    graphQlTester = HttpGraphQlTester.builder(webTestClient.mutate()).url("/graphql").build();
   }
 
   @Test
   void shouldCreateQuerySearchUpdateAndDeleteStudent() {
     final String firstName = "Ada-" + UUID.randomUUID();
 
-    final String id = graphQlTester
-        .document("""
-            mutation ($input: StudentInput!) {
-            createStudent(input: $input) { id firstName lastName }
-            }
-            """)
-        .variable("input", Map.of("firstName", firstName, "lastName", "Lovelace"))
-        .execute()
-        .path("createStudent.id")
-        .entity(String.class)
-        .get();
+    final String id =
+        graphQlTester
+            .document(
+                """
+                mutation ($input: StudentInput!) {
+                createStudent(input: $input) { id firstName lastName }
+                }
+                """)
+            .variable("input", Map.of("firstName", firstName, "lastName", "Lovelace"))
+            .execute()
+            .path("createStudent.id")
+            .entity(String.class)
+            .get();
 
     final UUID studentId = UUID.fromString(id);
     assertThat(studentRepository.findById(studentId))
@@ -78,7 +70,8 @@ class AcademicControllerIT extends AbstractTestcontainersTest {
         .isEqualTo("Lovelace");
 
     graphQlTester
-        .document("""
+        .document(
+            """
             query ($firstName: String!, $page: Int!, $size: Int!) {
                 students(firstName: $firstName, page: $page, size: $size) {
                     content { id firstName }
@@ -95,7 +88,8 @@ class AcademicControllerIT extends AbstractTestcontainersTest {
         .isEqualTo(id);
 
     graphQlTester
-        .document("""
+        .document(
+            """
             mutation ($id: ID!, $input: StudentInput!) {
                 updateStudent(id: $id, input: $input) { id firstName lastName }
                 }
@@ -126,19 +120,19 @@ class AcademicControllerIT extends AbstractTestcontainersTest {
   void shouldCreateQuerySearchUpdateAndDeleteProfessor() {
     final String firstName = "Grace-" + UUID.randomUUID();
 
-    final String id = graphQlTester
-        .document("""
-            mutation ($input: ProfessorInput!) {
-              createProfessor(input: $input) { id title firstName lastName }
-            }
-            """)
-        .variable(
-            "input",
-            Map.of("title", "Dr.", "firstName", firstName, "lastName", "Hopper"))
-        .execute()
-        .path("createProfessor.id")
-        .entity(String.class)
-        .get();
+    final String id =
+        graphQlTester
+            .document(
+                """
+                mutation ($input: ProfessorInput!) {
+                  createProfessor(input: $input) { id title firstName lastName }
+                }
+                """)
+            .variable("input", Map.of("title", "Dr.", "firstName", firstName, "lastName", "Hopper"))
+            .execute()
+            .path("createProfessor.id")
+            .entity(String.class)
+            .get();
 
     final UUID professorId = UUID.fromString(id);
     assertThat(professorRepository.findById(professorId))
@@ -154,7 +148,8 @@ class AcademicControllerIT extends AbstractTestcontainersTest {
         .isEqualTo("Dr.");
 
     graphQlTester
-        .document("""
+        .document(
+            """
             query ($firstName: String!, $page: Int!, $size: Int!) {
                 professors(firstName: $firstName, page: $page, size: $size) {
                     content { id firstName }
@@ -171,15 +166,14 @@ class AcademicControllerIT extends AbstractTestcontainersTest {
         .isEqualTo(id);
 
     graphQlTester
-        .document("""
+        .document(
+            """
             mutation ($id: ID!, $input: ProfessorInput!) {
                 updateProfessor(id: $id, input: $input) { id title firstName lastName }
             }
             """)
         .variable("id", id)
-        .variable(
-            "input",
-            Map.of("title", "Prof.", "firstName", firstName, "lastName", "Hopper"))
+        .variable("input", Map.of("title", "Prof.", "firstName", firstName, "lastName", "Hopper"))
         .execute()
         .path("updateProfessor.title")
         .entity(String.class)
@@ -202,33 +196,28 @@ class AcademicControllerIT extends AbstractTestcontainersTest {
 
   @Test
   void shouldCreateQuerySearchUpdateAndDeleteCourse() {
-    final Professor professor = professorRepository
-        .save(
-            Professor
-                .builder()
-                .title("Dr.")
-                .firstName("Barbara")
-                .lastName("Liskov")
-                .build());
-    final UUID professorId = Objects.requireNonNull(professor.getId(), "Expected saved professor to have an ID.");
+    final Professor professor =
+        professorRepository.save(
+            Professor.builder().title("Dr.").firstName("Barbara").lastName("Liskov").build());
+    final UUID professorId =
+        Objects.requireNonNull(professor.getId(), "Expected saved professor to have an ID.");
     final String courseName = "Type Systems-" + UUID.randomUUID();
 
-    final String id = graphQlTester
-        .document("""
-            mutation ($input: CourseInput!) {
-                createCourse(input: $input) { id name room professorId }
-            }
-            """)
-        .variable(
-            "input",
-            Map.of(
-                "name", courseName,
-                "room", "A-101",
-                "professorId", professorId.toString()))
-        .execute()
-        .path("createCourse.id")
-        .entity(String.class)
-        .get();
+    final String id =
+        graphQlTester
+            .document(
+                """
+                mutation ($input: CourseInput!) {
+                    createCourse(input: $input) { id name room professorId }
+                }
+                """)
+            .variable(
+                "input",
+                Map.of("name", courseName, "room", "A-101", "professorId", professorId.toString()))
+            .execute()
+            .path("createCourse.id")
+            .entity(String.class)
+            .get();
 
     final UUID courseId = UUID.fromString(id);
     final Course course = courseRepository.findById(courseId).orElseThrow();
@@ -243,7 +232,8 @@ class AcademicControllerIT extends AbstractTestcontainersTest {
         .isEqualTo(professorId.toString());
 
     graphQlTester
-        .document("""
+        .document(
+            """
             query ($name: String!, $page: Int!, $size: Int!) {
                 courses(name: $name, page: $page, size: $size) {
                     content { id name }
@@ -260,7 +250,8 @@ class AcademicControllerIT extends AbstractTestcontainersTest {
         .isEqualTo(id);
 
     graphQlTester
-        .document("""
+        .document(
+            """
             mutation ($id: ID!, $input: CourseInput!) {
                 updateCourse(id: $id, input: $input) { id name room professorId }
             }
@@ -269,9 +260,12 @@ class AcademicControllerIT extends AbstractTestcontainersTest {
         .variable(
             "input",
             Map.of(
-                "name", "Advanced " + courseName,
-                "room", "B-202",
-                "professorId", professorId.toString()))
+                "name",
+                "Advanced " + courseName,
+                "room",
+                "B-202",
+                "professorId",
+                professorId.toString()))
         .execute()
         .path("updateCourse.name")
         .entity(String.class)
@@ -295,7 +289,8 @@ class AcademicControllerIT extends AbstractTestcontainersTest {
   void shouldReportValidationAndNotFoundErrors() {
     assertSingleGraphQlError(
         graphQlTester
-            .document("""
+            .document(
+                """
                 mutation {
                     createStudent(input: { firstName: "", lastName: "Lovelace" }) { id }
                 }

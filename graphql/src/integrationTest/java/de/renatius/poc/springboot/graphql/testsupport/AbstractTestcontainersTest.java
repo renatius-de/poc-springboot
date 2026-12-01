@@ -2,19 +2,20 @@ package de.renatius.poc.springboot.graphql.testsupport;
 
 import de.renatius.poc.springboot.graphql.GraphqlApplication;
 import de.renatius.poc.springboot.testsupport.AbstractPostgresMongoTestcontainersTest;
-
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
-@SpringBootTest(classes = GraphqlApplication.class, properties = {
-    "spring.autoconfigure.exclude="
-        + "org.springframework.boot.mongodb.autoconfigure.MongoAutoConfiguration,"
-        + "org.springframework.boot.data.mongodb.autoconfigure.DataMongoAutoConfiguration,"
-        + "org.springframework.boot.data.mongodb.autoconfigure.DataMongoRepositoriesAutoConfiguration",
-    "spring.graphql.schema.locations=classpath*:graphql/"
-})
+@SpringBootTest(
+    classes = GraphqlApplication.class,
+    properties = {
+      "spring.autoconfigure.exclude="
+          + "org.springframework.boot.mongodb.autoconfigure.MongoAutoConfiguration,"
+          + "org.springframework.boot.data.mongodb.autoconfigure.DataMongoAutoConfiguration,"
+          + "org.springframework.boot.data.mongodb.autoconfigure.DataMongoRepositoriesAutoConfiguration",
+      "spring.graphql.schema.locations=classpath*:graphql/"
+    })
 @ActiveProfiles("postgresql")
 public abstract class AbstractTestcontainersTest extends AbstractPostgresMongoTestcontainersTest {
 

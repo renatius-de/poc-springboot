@@ -10,10 +10,15 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.grpc.server.GlobalServerInterceptor;
 
 @GlobalServerInterceptor
-@ConditionalOnProperty(prefix = "app.security", name = "enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(
+    prefix = "app.security",
+    name = "enabled",
+    havingValue = "true",
+    matchIfMissing = true)
 @RequiredArgsConstructor
 public class ApiKeyGrpcInterceptor implements ServerInterceptor {
-  private static final Metadata.Key<String> API_KEY = Metadata.Key.of("X-API-Key", Metadata.ASCII_STRING_MARSHALLER);
+  private static final Metadata.Key<String> API_KEY =
+      Metadata.Key.of("X-API-Key", Metadata.ASCII_STRING_MARSHALLER);
 
   private final ApiKeyProperties properties;
 
@@ -27,9 +32,9 @@ public class ApiKeyGrpcInterceptor implements ServerInterceptor {
     if (configuredApiKey == null
         || configuredApiKey.isBlank()
         || !configuredApiKey.equals(requestApiKey)) {
-      call.close(Status.UNAUTHENTICATED.withDescription("A valid X-API-Key is required"), new Metadata());
-      return new ServerCall.Listener<>() {
-      };
+      call.close(
+          Status.UNAUTHENTICATED.withDescription("A valid X-API-Key is required"), new Metadata());
+      return new ServerCall.Listener<>() {};
     }
     return next.startCall(call, headers);
   }

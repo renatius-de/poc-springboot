@@ -1,7 +1,6 @@
 {
   "editor.renderWhitespace": "all",
   "editor.rulers": [
-    100,
     120
   ],
   "files.watcherExclude": {
@@ -16,7 +15,7 @@
     "editor.codeActionsOnSave": {
       "source.organizeImports": "explicit"
     },
-    "editor.defaultFormatter": "redhat.java",
+    "editor.defaultFormatter": "ilkka.google-java-format",
     "editor.formatOnSave": true,
     "editor.insertSpaces": true,
     "editor.rulers": [
@@ -40,18 +39,8 @@
   ],
   "java.completion.guessMethodArguments": true,
   "java.completion.importOrder": [
-    "#de.renatius",
-    "#de",
     "#",
-    "#jakarta",
-    "#javax",
-    "#java",
-    "de.renatius",
-    "de",
-    "",
-    "jakarta",
-    "javax",
-    "java"
+    ""
   ],
   "java.configuration.updateBuildConfiguration": "automatic",
   "java.diagnostic.filter": [
@@ -61,8 +50,6 @@
   "java.format.comments.enabled": true,
   "java.format.enabled": true,
   "java.format.onType.enabled": true,
-  "java.format.settings.profile": "Java25",
-  "java.format.settings.url": ".vscode/eclipse-formatter.xml",
   "java.import.gradle.wrapper.enabled": true,
   "java.import.maven.enabled": false
 }

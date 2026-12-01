@@ -13,20 +13,17 @@ import de.renatius.poc.springboot.grpc.v1.SearchPageRequest;
 import de.renatius.poc.springboot.grpc.v1.SearchStudentsRequest;
 import de.renatius.poc.springboot.grpc.v1.StudentServiceGrpc;
 import de.renatius.poc.springboot.grpc.v1.UpdateStudentRequest;
-
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
+import java.util.Objects;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.util.Objects;
-import java.util.UUID;
-
 class StudentGrpcServiceIT extends AbstractTestcontainersTest {
 
-  @Autowired
-  private StudentRepository studentRepository;
+  @Autowired private StudentRepository studentRepository;
 
   private StudentServiceGrpc.StudentServiceBlockingStub client;
 
@@ -37,14 +34,16 @@ class StudentGrpcServiceIT extends AbstractTestcontainersTest {
 
   @Test
   void shouldCreateAndGetStudent() {
-    final var created = client
-        .createStudent(CreateStudentRequest.newBuilder().setFirstName("Ada").setLastName("Lovelace").build());
+    final var created =
+        client.createStudent(
+            CreateStudentRequest.newBuilder().setFirstName("Ada").setLastName("Lovelace").build());
 
     assertThat(created.getId()).isNotBlank();
     assertThat(created.getFirstName()).isEqualTo("Ada");
     assertThat(created.getLastName()).isEqualTo("Lovelace");
 
-    final var loaded = client.getStudent(GetStudentRequest.newBuilder().setId(created.getId()).build());
+    final var loaded =
+        client.getStudent(GetStudentRequest.newBuilder().setId(created.getId()).build());
 
     assertThat(loaded.getId()).isEqualTo(created.getId());
     assertThat(loaded.getFirstName()).isEqualTo("Ada");
@@ -52,11 +51,18 @@ class StudentGrpcServiceIT extends AbstractTestcontainersTest {
 
   @Test
   void shouldUpdateStudent() {
-    final Student existing = studentRepository.save(Student.builder().firstName("Alan").lastName("Turing").build());
-    final UUID existingId = Objects.requireNonNull(existing.getId(), "Expected saved student to have an ID.");
+    final Student existing =
+        studentRepository.save(Student.builder().firstName("Alan").lastName("Turing").build());
+    final UUID existingId =
+        Objects.requireNonNull(existing.getId(), "Expected saved student to have an ID.");
 
-    final var updated = client.updateStudent(UpdateStudentRequest.newBuilder().setId(existingId.toString())
-        .setFirstName("Alan Mathison").setLastName("Turing").build());
+    final var updated =
+        client.updateStudent(
+            UpdateStudentRequest.newBuilder()
+                .setId(existingId.toString())
+                .setFirstName("Alan Mathison")
+                .setLastName("Turing")
+                .build());
 
     assertThat(updated.getId()).isEqualTo(existingId.toString());
     assertThat(updated.getFirstName()).isEqualTo("Alan Mathison");
@@ -64,8 +70,10 @@ class StudentGrpcServiceIT extends AbstractTestcontainersTest {
 
   @Test
   void shouldDeleteStudent() {
-    final Student existing = studentRepository.save(Student.builder().firstName("Grace").lastName("Hopper").build());
-    final UUID existingId = Objects.requireNonNull(existing.getId(), "Expected saved student to have an ID.");
+    final Student existing =
+        studentRepository.save(Student.builder().firstName("Grace").lastName("Hopper").build());
+    final UUID existingId =
+        Objects.requireNonNull(existing.getId(), "Expected saved student to have an ID.");
 
     client.deleteStudent(DeleteStudentRequest.newBuilder().setId(existingId.toString()).build());
 
@@ -77,8 +85,12 @@ class StudentGrpcServiceIT extends AbstractTestcontainersTest {
     studentRepository.save(Student.builder().firstName("Ada").lastName("Lovelace").build());
     studentRepository.save(Student.builder().firstName("Alan").lastName("Turing").build());
 
-    final var response = client.searchStudents(SearchStudentsRequest.newBuilder().setFirstName("al")
-        .setPage(SearchPageRequest.newBuilder().setPage(0).setSize(10).build()).build());
+    final var response =
+        client.searchStudents(
+            SearchStudentsRequest.newBuilder()
+                .setFirstName("al")
+                .setPage(SearchPageRequest.newBuilder().setPage(0).setSize(10).build())
+                .build());
 
     assertThat(response.getStudentsCount()).isEqualTo(1);
     assertThat(response.getStudents(0).getFirstName()).isEqualTo("Alan");
@@ -91,8 +103,12 @@ class StudentGrpcServiceIT extends AbstractTestcontainersTest {
     studentRepository.save(Student.builder().firstName("A%la").lastName("Lovelace").build());
     studentRepository.save(Student.builder().firstName("Aala").lastName("Lovelace").build());
 
-    final var response = client.searchStudents(SearchStudentsRequest.newBuilder().setFirstName("%")
-        .setPage(SearchPageRequest.newBuilder().setPage(0).setSize(10).build()).build());
+    final var response =
+        client.searchStudents(
+            SearchStudentsRequest.newBuilder()
+                .setFirstName("%")
+                .setPage(SearchPageRequest.newBuilder().setPage(0).setSize(10).build())
+                .build());
 
     assertThat(response.getStudentsCount()).isEqualTo(1);
     assertThat(response.getStudents(0).getFirstName()).isEqualTo("A%la");
@@ -101,17 +117,25 @@ class StudentGrpcServiceIT extends AbstractTestcontainersTest {
   @Test
   void shouldReturnInvalidArgumentForBlankFirstName() {
     assertThatThrownBy(
-        () -> client.createStudent(CreateStudentRequest.newBuilder().setFirstName("").setLastName("Lovelace").build()))
-            .isInstanceOf(StatusRuntimeException.class)
-            .extracting(ex -> ((StatusRuntimeException) ex).getStatus().getCode())
-            .isEqualTo(Status.Code.INVALID_ARGUMENT);
+            () ->
+                client.createStudent(
+                    CreateStudentRequest.newBuilder()
+                        .setFirstName("")
+                        .setLastName("Lovelace")
+                        .build()))
+        .isInstanceOf(StatusRuntimeException.class)
+        .extracting(ex -> ((StatusRuntimeException) ex).getStatus().getCode())
+        .isEqualTo(Status.Code.INVALID_ARGUMENT);
   }
 
   @Test
   void shouldReturnNotFoundForDeleteUnknownStudent() {
     assertThatThrownBy(
-        () -> client.deleteStudent(DeleteStudentRequest.newBuilder().setId(UUID.randomUUID().toString()).build()))
-            .isInstanceOf(StatusRuntimeException.class)
-            .extracting(ex -> ((StatusRuntimeException) ex).getStatus().getCode()).isEqualTo(Status.Code.NOT_FOUND);
+            () ->
+                client.deleteStudent(
+                    DeleteStudentRequest.newBuilder().setId(UUID.randomUUID().toString()).build()))
+        .isInstanceOf(StatusRuntimeException.class)
+        .extracting(ex -> ((StatusRuntimeException) ex).getStatus().getCode())
+        .isEqualTo(Status.Code.NOT_FOUND);
   }
 }

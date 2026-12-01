@@ -5,7 +5,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
 import org.springframework.boot.EnvironmentPostProcessor;
 import org.springframework.boot.SpringApplication;
 import org.springframework.core.Ordered;
@@ -16,15 +15,17 @@ public final class PersistenceEnvironmentPostProcessor
     implements EnvironmentPostProcessor, Ordered {
 
   private static final String PROPERTY_NAME = "spring.autoconfigure.exclude";
-  private static final List<String> POSTGRESQL_AUTOCONFIGURATION = List.of(
-      "org.springframework.boot.mongodb.autoconfigure.MongoAutoConfiguration",
-      "org.springframework.boot.data.mongodb.autoconfigure.DataMongoAutoConfiguration",
-      "org.springframework.boot.data.mongodb.autoconfigure.DataMongoRepositoriesAutoConfiguration");
-  private static final List<String> MONGODB_AUTOCONFIGURATION = List.of(
-      "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration",
-      "org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration",
-      "org.springframework.boot.data.jpa.autoconfigure.DataJpaRepositoriesAutoConfiguration",
-      "org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration");
+  private static final List<String> POSTGRESQL_AUTOCONFIGURATION =
+      List.of(
+          "org.springframework.boot.mongodb.autoconfigure.MongoAutoConfiguration",
+          "org.springframework.boot.data.mongodb.autoconfigure.DataMongoAutoConfiguration",
+          "org.springframework.boot.data.mongodb.autoconfigure.DataMongoRepositoriesAutoConfiguration");
+  private static final List<String> MONGODB_AUTOCONFIGURATION =
+      List.of(
+          "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration",
+          "org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration",
+          "org.springframework.boot.data.jpa.autoconfigure.DataJpaRepositoriesAutoConfiguration",
+          "org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration");
 
   @Override
   public void postProcessEnvironment(

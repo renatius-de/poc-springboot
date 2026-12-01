@@ -54,7 +54,9 @@ class RepositoryIT extends AbstractPostgresMongoTestcontainersTest {
 
     List<Course> allCourses = courseRepository.findAll();
     assertThat(allCourses).hasSize(1);
-    assertThat(allCourses.getFirst().getProfessor()).extracting(Professor::getId).isEqualTo(professor.getId());
+    assertThat(allCourses.getFirst().getProfessor())
+        .extracting(Professor::getId)
+        .isEqualTo(professor.getId());
 
     List<Student> allStudents = studentRepository.findAll();
     assertThat(allStudents).hasSize(1);
@@ -70,16 +72,21 @@ class RepositoryIT extends AbstractPostgresMongoTestcontainersTest {
     assertThat(courseDto.professorId()).isEqualTo(professor.getId());
     assertThat(studentDto.id()).isEqualTo(student.getId());
 
-    final Course mappedCourse = Objects.requireNonNull(courseMapper.toEntity(courseDto), "Expected course mapping.");
+    final Course mappedCourse =
+        Objects.requireNonNull(courseMapper.toEntity(courseDto), "Expected course mapping.");
     final Professor mappedProfessor =
-        Objects.requireNonNull(professorMapper.toEntity(professorDto), "Expected professor mapping.");
+        Objects.requireNonNull(
+            professorMapper.toEntity(professorDto), "Expected professor mapping.");
     final Student mappedStudent =
         Objects.requireNonNull(studentMapper.toEntity(studentDto), "Expected student mapping.");
     final Course mappedCourseWithoutProfessor =
-        Objects.requireNonNull(courseMapper.toEntity(new CourseDto(null, "Algorithms", "B-202", null)),
+        Objects.requireNonNull(
+            courseMapper.toEntity(new CourseDto(null, "Algorithms", "B-202", null)),
             "Expected course mapping without a professor.");
     assertThat(mappedCourse.getProfessor()).isNotNull();
-    assertThat(mappedCourse.getProfessor()).extracting(Professor::getId).isEqualTo(courseDto.professorId());
+    assertThat(mappedCourse.getProfessor())
+        .extracting(Professor::getId)
+        .isEqualTo(courseDto.professorId());
     assertThat(mappedProfessor.getId()).isEqualTo(professorDto.id());
     assertThat(mappedProfessor.getFirstName()).isEqualTo(professorDto.firstName());
     assertThat(mappedStudent.getId()).isEqualTo(studentDto.id());
@@ -91,14 +98,14 @@ class RepositoryIT extends AbstractPostgresMongoTestcontainersTest {
   void shouldKeepProfessorCourseAssociationConsistentWhenReassigningAndClearing() {
     Professor firstProfessor =
         Professor.builder().title("Prof.").firstName("Grace").lastName("Hopper").build();
-    Professor secondProfessor =
-        Professor.builder().title("Dr.").firstName("Barbara").lastName("Liskov").build();
     Course course = Course.builder().name("Compilers").room("C-303").build();
 
     firstProfessor.addCourse(course);
     assertThat(course.getProfessor()).isEqualTo(firstProfessor);
     assertThat(firstProfessor.getCourses()).contains(course);
 
+    Professor secondProfessor =
+        Professor.builder().title("Dr.").firstName("Barbara").lastName("Liskov").build();
     secondProfessor.addCourse(course);
     assertThat(course.getProfessor()).isEqualTo(secondProfessor);
     assertThat(firstProfessor.getCourses()).doesNotContain(course);

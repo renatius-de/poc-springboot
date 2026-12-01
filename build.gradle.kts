@@ -1,4 +1,6 @@
 import org.gradle.api.plugins.JavaPluginExtension
+import org.gradle.api.plugins.quality.Checkstyle
+import org.gradle.api.plugins.quality.CheckstyleExtension
 import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.api.tasks.SourceSetContainer
@@ -38,10 +40,24 @@ subprojects {
     val springBootBom = catalog.findLibrary("spring-bom").get()
 
     apply(plugin = "java-library")
+    apply(plugin = "checkstyle")
     apply(plugin = "io.spring.dependency-management")
     apply(plugin = "info.solidsoft.pitest")
     apply(plugin = "net.ltgt.errorprone")
     apply(plugin = "jacoco")
+
+    extensions.configure<CheckstyleExtension> {
+        toolVersion = catalogVersion("checkstyle")
+        configFile = rootProject.file("checkstyle/google_checks.xml")
+    }
+
+    tasks.withType<Checkstyle>().configureEach {
+        isIgnoreFailures = false
+        maxErrors = 0
+        maxWarnings = 0
+        val generatedSourcesDirectory = layout.buildDirectory.dir("generated").get().asFile.toPath()
+        exclude { file -> file.file.toPath().startsWith(generatedSourcesDirectory) }
+    }
 
     dependencies {
         add("implementation", platform(springBootBom))
@@ -155,6 +171,7 @@ subprojects {
     }
 
     tasks.named("check") {
+        dependsOn(tasks.withType<Checkstyle>())
         dependsOn("pitest")
         dependsOn(integrationTestTask)
     }

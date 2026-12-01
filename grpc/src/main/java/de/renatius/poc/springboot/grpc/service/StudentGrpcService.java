@@ -7,6 +7,7 @@ import static de.renatius.poc.springboot.grpc.support.GrpcErrorSupport.requireTe
 import static de.renatius.poc.springboot.grpc.support.GrpcPagingSupport.toPageable;
 import static de.renatius.poc.springboot.grpc.support.GrpcSpecificationSupport.likeIgnoreCase;
 
+import com.google.protobuf.Empty;
 import de.renatius.poc.springboot.data.dto.StudentDto;
 import de.renatius.poc.springboot.data.entity.Student;
 import de.renatius.poc.springboot.data.mapper.StudentMapper;
@@ -19,17 +20,14 @@ import de.renatius.poc.springboot.grpc.v1.SearchStudentsRequest;
 import de.renatius.poc.springboot.grpc.v1.SearchStudentsResponse;
 import de.renatius.poc.springboot.grpc.v1.StudentServiceGrpc;
 import de.renatius.poc.springboot.grpc.v1.UpdateStudentRequest;
-
-import com.google.protobuf.Empty;
 import io.grpc.stub.StreamObserver;
 import io.opentelemetry.instrumentation.annotations.WithSpan;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.grpc.server.service.GrpcService;
-
-import java.util.UUID;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -43,7 +41,8 @@ public class StudentGrpcService extends StudentServiceGrpc.StudentServiceImplBas
 
   @WithSpan
   @Override
-  public void createStudent(final CreateStudentRequest request,
+  public void createStudent(
+      final CreateStudentRequest request,
       final StreamObserver<de.renatius.poc.springboot.grpc.v1.Student> responseObserver) {
     log.debug("gRPC createStudent invoked");
     execute(
@@ -62,21 +61,24 @@ public class StudentGrpcService extends StudentServiceGrpc.StudentServiceImplBas
 
   @WithSpan
   @Override
-  public void getStudent(final GetStudentRequest request,
+  public void getStudent(
+      final GetStudentRequest request,
       final StreamObserver<de.renatius.poc.springboot.grpc.v1.Student> responseObserver) {
     log.debug("gRPC getStudent invoked");
     execute(
         responseObserver,
         () -> {
           final UUID id = parseUuid(request.getId(), "id");
-          final Student student = studentRepository.findById(id).orElseThrow(() -> notFound("Student", id));
+          final Student student =
+              studentRepository.findById(id).orElseThrow(() -> notFound("Student", id));
           return grpcMapper.toProto(studentMapper.toDto(student));
         });
   }
 
   @WithSpan
   @Override
-  public void updateStudent(final UpdateStudentRequest request,
+  public void updateStudent(
+      final UpdateStudentRequest request,
       final StreamObserver<de.renatius.poc.springboot.grpc.v1.Student> responseObserver) {
     log.debug("gRPC updateStudent invoked");
     execute(
@@ -85,7 +87,8 @@ public class StudentGrpcService extends StudentServiceGrpc.StudentServiceImplBas
           final UUID id = parseUuid(request.getId(), "id");
           final String firstName = requireText(request.getFirstName(), "first_name");
           final String lastName = requireText(request.getLastName(), "last_name");
-          final Student student = studentRepository.findById(id).orElseThrow(() -> notFound("Student", id));
+          final Student student =
+              studentRepository.findById(id).orElseThrow(() -> notFound("Student", id));
           student.setFirstName(firstName);
           student.setLastName(lastName);
           final Student updated = studentRepository.save(student);
@@ -95,13 +98,15 @@ public class StudentGrpcService extends StudentServiceGrpc.StudentServiceImplBas
 
   @WithSpan
   @Override
-  public void deleteStudent(final DeleteStudentRequest request, final StreamObserver<Empty> responseObserver) {
+  public void deleteStudent(
+      final DeleteStudentRequest request, final StreamObserver<Empty> responseObserver) {
     log.debug("gRPC deleteStudent invoked");
     execute(
         responseObserver,
         () -> {
           final UUID id = parseUuid(request.getId(), "id");
-          final Student student = studentRepository.findById(id).orElseThrow(() -> notFound("Student", id));
+          final Student student =
+              studentRepository.findById(id).orElseThrow(() -> notFound("Student", id));
           studentRepository.delete(student);
           return Empty.getDefaultInstance();
         });
@@ -109,7 +114,8 @@ public class StudentGrpcService extends StudentServiceGrpc.StudentServiceImplBas
 
   @WithSpan
   @Override
-  public void searchStudents(final SearchStudentsRequest request,
+  public void searchStudents(
+      final SearchStudentsRequest request,
       final StreamObserver<SearchStudentsResponse> responseObserver) {
     log.debug("gRPC searchStudents invoked");
     execute(
@@ -124,8 +130,10 @@ public class StudentGrpcService extends StudentServiceGrpc.StudentServiceImplBas
           if (lastName != null && !lastName.isBlank()) {
             specification = specification.and(likeIgnoreCase("lastName", lastName));
           }
-          final var pageable = toPageable(request.hasPage() ? request.getPage() : null, "lastName", "firstName");
-          final var page = studentRepository.findAll(specification, pageable).map(studentMapper::toDto);
+          final var pageable =
+              toPageable(request.hasPage() ? request.getPage() : null, "lastName", "firstName");
+          final var page =
+              studentRepository.findAll(specification, pageable).map(studentMapper::toDto);
           return grpcMapper.toStudentSearchResponse(page);
         });
   }

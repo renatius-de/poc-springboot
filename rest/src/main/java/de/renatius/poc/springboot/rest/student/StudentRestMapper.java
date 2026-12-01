@@ -35,7 +35,8 @@ public interface StudentRestMapper {
   @Mapping(target = "firstName", source = "request.firstName")
   @Mapping(target = "lastName", source = "request.lastName")
   @Mapping(target = "courses", ignore = true)
-  default @Nullable Student toEntityForUpdate(final @Nullable UUID id, final @Nullable StudentDto request) {
+  default @Nullable Student toEntityForUpdate(
+      final @Nullable UUID id, final @Nullable StudentDto request) {
     if (request == null) {
       return null;
     }

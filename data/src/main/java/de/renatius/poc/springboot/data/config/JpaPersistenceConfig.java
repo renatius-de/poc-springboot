@@ -9,5 +9,4 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 @Profile("postgresql | (!mongodb & !postgresql)")
 @EntityScan(basePackages = "de.renatius.poc.springboot.data.entity")
 @EnableJpaRepositories(basePackages = "de.renatius.poc.springboot.data.repository")
-public class JpaPersistenceConfig {
-}
+public class JpaPersistenceConfig {}

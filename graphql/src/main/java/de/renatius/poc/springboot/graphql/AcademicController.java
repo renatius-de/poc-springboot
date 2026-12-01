@@ -13,9 +13,11 @@ import de.renatius.poc.springboot.data.repository.CourseRepository;
 import de.renatius.poc.springboot.data.repository.ProfessorRepository;
 import de.renatius.poc.springboot.data.repository.StudentRepository;
 import de.renatius.poc.springboot.data.specification.SearchSpecifications;
-
 import io.opentelemetry.instrumentation.annotations.WithSpan;
+import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -23,12 +25,8 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
-import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Controller;
 import org.springframework.util.StringUtils;
-
-import java.util.List;
-import java.util.UUID;
 
 @Controller
 @RequiredArgsConstructor
@@ -57,23 +55,29 @@ public class AcademicController {
       @Argument final @Nullable String lastName,
       @Argument final int page,
       @Argument final int size) {
-    Specification<Student> specification = (root, query, criteriaBuilder) -> criteriaBuilder.conjunction();
+    Specification<Student> specification =
+        (root, query, criteriaBuilder) -> criteriaBuilder.conjunction();
     if (firstName != null && !firstName.isBlank()) {
-      final Specification<Student> filter = SearchSpecifications.likeIgnoreCase("firstName", firstName);
+      final Specification<Student> filter =
+          SearchSpecifications.likeIgnoreCase("firstName", firstName);
       if (filter != null) {
         specification = specification.and(filter);
       }
     }
     if (lastName != null && !lastName.isBlank()) {
-      final Specification<Student> filter = SearchSpecifications.likeIgnoreCase("lastName", lastName);
+      final Specification<Student> filter =
+          SearchSpecifications.likeIgnoreCase("lastName", lastName);
       if (filter != null) {
         specification = specification.and(filter);
       }
     }
 
-    final Page<StudentDto> result = studentRepository
-        .findAll(specification, PageRequest.of(page, size, Sort.by("lastName", "firstName").ascending()))
-        .map(studentMapper::toDto);
+    final Page<StudentDto> result =
+        studentRepository
+            .findAll(
+                specification,
+                PageRequest.of(page, size, Sort.by("lastName", "firstName").ascending()))
+            .map(studentMapper::toDto);
 
     return new StudentPage(
         result.getContent(),
@@ -87,12 +91,12 @@ public class AcademicController {
   @MutationMapping
   public StudentDto createStudent(@Argument final StudentInput input) {
     validateStudent(input);
-    final Student student = studentMapper.toEntity(new StudentDto(null, input.firstName, input.lastName));
+    final Student student =
+        studentMapper.toEntity(new StudentDto(null, input.firstName, input.lastName));
     if (student == null) {
       throw new IllegalArgumentException("Student input could not be mapped");
     }
-    final Student saved = studentRepository
-        .save(student);
+    final Student saved = studentRepository.save(student);
 
     return studentMapper.toDto(saved);
   }
@@ -102,7 +106,8 @@ public class AcademicController {
   public StudentDto updateStudent(@Argument final String id, @Argument final StudentInput input) {
     final UUID uuid = parseUuid(id);
     validateStudent(input);
-    final Student existing = studentRepository.findById(uuid).orElseThrow(() -> notFound("Student", uuid));
+    final Student existing =
+        studentRepository.findById(uuid).orElseThrow(() -> notFound("Student", uuid));
     existing.setFirstName(input.firstName);
     existing.setLastName(input.lastName);
 
@@ -113,7 +118,8 @@ public class AcademicController {
   @MutationMapping
   public boolean deleteStudent(@Argument final String id) {
     final UUID uuid = parseUuid(id);
-    final Student existing = studentRepository.findById(uuid).orElseThrow(() -> notFound("Student", uuid));
+    final Student existing =
+        studentRepository.findById(uuid).orElseThrow(() -> notFound("Student", uuid));
     studentRepository.delete(existing);
 
     return true;
@@ -135,23 +141,29 @@ public class AcademicController {
       @Argument final @Nullable String lastName,
       @Argument final int page,
       @Argument final int size) {
-    Specification<Professor> specification = (root, query, criteriaBuilder) -> criteriaBuilder.conjunction();
+    Specification<Professor> specification =
+        (root, query, criteriaBuilder) -> criteriaBuilder.conjunction();
     if (firstName != null && !firstName.isBlank()) {
-      final Specification<Professor> filter = SearchSpecifications.likeIgnoreCase("firstName", firstName);
+      final Specification<Professor> filter =
+          SearchSpecifications.likeIgnoreCase("firstName", firstName);
       if (filter != null) {
         specification = specification.and(filter);
       }
     }
     if (lastName != null && !lastName.isBlank()) {
-      final Specification<Professor> filter = SearchSpecifications.likeIgnoreCase("lastName", lastName);
+      final Specification<Professor> filter =
+          SearchSpecifications.likeIgnoreCase("lastName", lastName);
       if (filter != null) {
         specification = specification.and(filter);
       }
     }
 
-    final Page<ProfessorDto> result = professorRepository
-        .findAll(specification, PageRequest.of(page, size, Sort.by("lastName", "firstName").ascending()))
-        .map(professorMapper::toDto);
+    final Page<ProfessorDto> result =
+        professorRepository
+            .findAll(
+                specification,
+                PageRequest.of(page, size, Sort.by("lastName", "firstName").ascending()))
+            .map(professorMapper::toDto);
 
     return new ProfessorPage(
         result.getContent(),
@@ -165,23 +177,25 @@ public class AcademicController {
   @MutationMapping
   public ProfessorDto createProfessor(@Argument final ProfessorInput input) {
     validateProfessor(input);
-    final Professor professor = professorMapper.toEntity(
-        new ProfessorDto(null, input.title, input.firstName, input.lastName));
+    final Professor professor =
+        professorMapper.toEntity(
+            new ProfessorDto(null, input.title, input.firstName, input.lastName));
     if (professor == null) {
       throw new IllegalArgumentException("Professor input could not be mapped");
     }
-    final Professor saved = professorRepository.save(
-        professor);
+    final Professor saved = professorRepository.save(professor);
 
     return professorMapper.toDto(saved);
   }
 
   @WithSpan
   @MutationMapping
-  public ProfessorDto updateProfessor(@Argument final String id, @Argument final ProfessorInput input) {
+  public ProfessorDto updateProfessor(
+      @Argument final String id, @Argument final ProfessorInput input) {
     final UUID uuid = parseUuid(id);
     validateProfessor(input);
-    final Professor existing = professorRepository.findById(uuid).orElseThrow(() -> notFound("Professor", uuid));
+    final Professor existing =
+        professorRepository.findById(uuid).orElseThrow(() -> notFound("Professor", uuid));
     existing.setTitle(input.title);
     existing.setFirstName(input.firstName);
     existing.setLastName(input.lastName);
@@ -193,7 +207,8 @@ public class AcademicController {
   @MutationMapping
   public boolean deleteProfessor(@Argument final String id) {
     final UUID uuid = parseUuid(id);
-    final Professor existing = professorRepository.findById(uuid).orElseThrow(() -> notFound("Professor", uuid));
+    final Professor existing =
+        professorRepository.findById(uuid).orElseThrow(() -> notFound("Professor", uuid));
     professorRepository.delete(existing);
 
     return true;
@@ -210,17 +225,20 @@ public class AcademicController {
 
   @WithSpan
   @QueryMapping
-  public CoursePage courses(@Argument final @Nullable String name, @Argument final int page, @Argument final int size) {
-    Specification<Course> specification = (root, query, criteriaBuilder) -> criteriaBuilder.conjunction();
+  public CoursePage courses(
+      @Argument final @Nullable String name, @Argument final int page, @Argument final int size) {
+    Specification<Course> specification =
+        (root, query, criteriaBuilder) -> criteriaBuilder.conjunction();
     if (name != null && !name.isBlank()) {
       final Specification<Course> filter = SearchSpecifications.likeIgnoreCase("name", name);
       if (filter != null) {
         specification = specification.and(filter);
       }
     }
-    final Page<CourseDto> result = courseRepository
-        .findAll(specification, PageRequest.of(page, size, Sort.by("name").ascending()))
-        .map(courseMapper::toDto);
+    final Page<CourseDto> result =
+        courseRepository
+            .findAll(specification, PageRequest.of(page, size, Sort.by("name").ascending()))
+            .map(courseMapper::toDto);
 
     return new CoursePage(
         result.getContent(),
@@ -234,11 +252,12 @@ public class AcademicController {
   @MutationMapping
   public CourseDto createCourse(@Argument final CourseInput input) {
     validateCourse(input);
-    final Course course = Course.builder()
-        .name(input.name)
-        .room(input.room)
-        .professor(professorRepository.getReferenceById(input.professorId))
-        .build();
+    final Course course =
+        Course.builder()
+            .name(input.name)
+            .room(input.room)
+            .professor(professorRepository.getReferenceById(input.professorId))
+            .build();
 
     return courseMapper.toDto(courseRepository.save(course));
   }
@@ -248,7 +267,8 @@ public class AcademicController {
   public CourseDto updateCourse(@Argument final String id, @Argument final CourseInput input) {
     final UUID uuid = parseUuid(id);
     validateCourse(input);
-    final Course existing = courseRepository.findById(uuid).orElseThrow(() -> notFound("Course", uuid));
+    final Course existing =
+        courseRepository.findById(uuid).orElseThrow(() -> notFound("Course", uuid));
     existing.setName(input.name);
     existing.setRoom(input.room);
     existing.setProfessor(professorRepository.getReferenceById(input.professorId));
@@ -260,7 +280,8 @@ public class AcademicController {
   @MutationMapping
   public boolean deleteCourse(@Argument final String id) {
     final UUID uuid = parseUuid(id);
-    final Course existing = courseRepository.findById(uuid).orElseThrow(() -> notFound("Course", uuid));
+    final Course existing =
+        courseRepository.findById(uuid).orElseThrow(() -> notFound("Course", uuid));
     courseRepository.delete(existing);
 
     return true;
@@ -295,47 +316,28 @@ public class AcademicController {
   }
 
   private void validateCourse(final CourseInput input) {
-    if (input == null
-        || !StringUtils.hasText(input.name)
-        || input.professorId == null) {
+    if (input == null || !StringUtils.hasText(input.name) || input.professorId == null) {
       throw new IllegalArgumentException("name must not be blank and professorId is required");
     }
 
     if (!professorRepository.existsById(input.professorId)) {
-      throw new IllegalArgumentException("professorId '%s' does not exist".formatted(input.professorId));
+      throw new IllegalArgumentException(
+          "professorId '%s' does not exist".formatted(input.professorId));
     }
   }
 
-  public record StudentInput(String firstName, String lastName) {
-  }
+  public record StudentInput(String firstName, String lastName) {}
 
-  public record ProfessorInput(String title, String firstName, String lastName) {
-  }
+  public record ProfessorInput(String title, String firstName, String lastName) {}
 
-  public record CourseInput(String name, String room, UUID professorId) {
-  }
+  public record CourseInput(String name, String room, UUID professorId) {}
 
   public record StudentPage(
-      List<StudentDto> content,
-      long totalElements,
-      int totalPages,
-      int page,
-      int size) {
-  }
+      List<StudentDto> content, long totalElements, int totalPages, int page, int size) {}
 
   public record ProfessorPage(
-      List<ProfessorDto> content,
-      long totalElements,
-      int totalPages,
-      int page,
-      int size) {
-  }
+      List<ProfessorDto> content, long totalElements, int totalPages, int page, int size) {}
 
   public record CoursePage(
-      List<CourseDto> content,
-      long totalElements,
-      int totalPages,
-      int page,
-      int size) {
-  }
+      List<CourseDto> content, long totalElements, int totalPages, int page, int size) {}
 }

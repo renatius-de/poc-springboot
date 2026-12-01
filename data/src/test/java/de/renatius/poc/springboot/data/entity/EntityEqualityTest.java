@@ -2,9 +2,8 @@ package de.renatius.poc.springboot.data.entity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import org.junit.jupiter.api.Test;
-
 import java.util.UUID;
+import org.junit.jupiter.api.Test;
 
 class EntityEqualityTest {
 
