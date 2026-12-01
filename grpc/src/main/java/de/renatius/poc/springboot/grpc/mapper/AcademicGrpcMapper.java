@@ -10,6 +10,7 @@ import de.renatius.poc.springboot.grpc.v1.SearchCoursesResponse;
 import de.renatius.poc.springboot.grpc.v1.SearchProfessorsResponse;
 import de.renatius.poc.springboot.grpc.v1.SearchStudentsResponse;
 import de.renatius.poc.springboot.grpc.v1.Student;
+
 import org.jspecify.annotations.Nullable;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;

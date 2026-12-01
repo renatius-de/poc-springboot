@@ -1,8 +1,9 @@
 package de.renatius.poc.springboot.restclient.assertions;
 
-import java.lang.reflect.Modifier;
 import org.assertj.core.api.AbstractAssert;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+import java.lang.reflect.Modifier;
 
 public class ApplicationClassAssert extends AbstractAssert<ApplicationClassAssert, Class<?>> {
 

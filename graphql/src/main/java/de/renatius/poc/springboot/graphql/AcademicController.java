@@ -13,9 +13,8 @@ import de.renatius.poc.springboot.data.repository.CourseRepository;
 import de.renatius.poc.springboot.data.repository.ProfessorRepository;
 import de.renatius.poc.springboot.data.repository.StudentRepository;
 import de.renatius.poc.springboot.data.specification.SearchSpecifications;
+
 import io.opentelemetry.instrumentation.annotations.WithSpan;
-import java.util.List;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
@@ -27,6 +26,9 @@ import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
 import org.springframework.stereotype.Controller;
 import org.springframework.util.StringUtils;
+
+import java.util.List;
+import java.util.UUID;
 
 @Controller
 @RequiredArgsConstructor

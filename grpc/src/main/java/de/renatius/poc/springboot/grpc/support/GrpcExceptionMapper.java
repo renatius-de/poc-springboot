@@ -3,9 +3,10 @@ package de.renatius.poc.springboot.grpc.support;
 import io.grpc.Metadata;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
+import org.slf4j.MDC;
+
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
-import org.slf4j.MDC;
 
 /** Maps arbitrary exceptions to standard gRPC statuses with a correlation trace id trailer. */
 public final class GrpcExceptionMapper {

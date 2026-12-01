@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import de.renatius.poc.springboot.grpc.v1.Student;
 import de.renatius.poc.springboot.grpc.v1.StudentServiceGrpc;
+
 import org.junit.jupiter.api.Test;
 
 class AcademicProtoGenerationTest {

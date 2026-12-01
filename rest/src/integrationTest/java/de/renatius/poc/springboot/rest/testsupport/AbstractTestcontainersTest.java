@@ -2,6 +2,7 @@ package de.renatius.poc.springboot.rest.testsupport;
 
 import de.renatius.poc.springboot.rest.RestApplication;
 import de.renatius.poc.springboot.testsupport.AbstractPostgresMongoTestcontainersTest;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

@@ -15,13 +15,15 @@ import de.renatius.poc.springboot.grpc.v1.GetCourseRequest;
 import de.renatius.poc.springboot.grpc.v1.SearchCoursesRequest;
 import de.renatius.poc.springboot.grpc.v1.SearchPageRequest;
 import de.renatius.poc.springboot.grpc.v1.UpdateCourseRequest;
+
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
-import java.util.Objects;
-import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+
+import java.util.Objects;
+import java.util.UUID;
 
 class CourseGrpcServiceIT extends AbstractTestcontainersTest {
 

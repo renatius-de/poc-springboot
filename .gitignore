@@ -26,6 +26,7 @@
 
 ### VS Code ###
 .vscode/*
+!.vscode/eclipse-formatter.xml
 !.vscode/settings.json
 !.vscode/extensions.json
 deployment/results/

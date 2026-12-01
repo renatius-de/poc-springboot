@@ -1,8 +1,9 @@
 package de.renatius.poc.springboot.data.specification;
 
-import java.util.Locale;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.jpa.domain.Specification;
+
+import java.util.Locale;
 
 public final class SearchSpecifications {
 

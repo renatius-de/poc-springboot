@@ -1,5 +1,7 @@
 package de.renatius.poc.springboot.data.mongodb;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import de.renatius.poc.springboot.data.TestDataApplication;
 import de.renatius.poc.springboot.data.mongodb.document.CourseDocument;
 import de.renatius.poc.springboot.data.mongodb.document.ProfessorDocument;
@@ -8,14 +10,15 @@ import de.renatius.poc.springboot.data.mongodb.repository.CourseMongoRepository;
 import de.renatius.poc.springboot.data.mongodb.repository.ProfessorMongoRepository;
 import de.renatius.poc.springboot.data.mongodb.repository.StudentMongoRepository;
 import de.renatius.poc.springboot.testsupport.AbstractPostgresMongoTestcontainersTest;
-import java.util.Set;
-import java.util.UUID;
-import static org.assertj.core.api.Assertions.assertThat;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+
+import java.util.Set;
+import java.util.UUID;
 
 @SpringBootTest(classes = TestDataApplication.class)
 @ActiveProfiles("mongodb")

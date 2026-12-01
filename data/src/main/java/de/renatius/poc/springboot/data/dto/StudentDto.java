@@ -1,9 +1,10 @@
 package de.renatius.poc.springboot.data.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import org.jspecify.annotations.Nullable;
+
 import java.util.Objects;
 import java.util.UUID;
-import org.jspecify.annotations.Nullable;
 
 @Schema(description = "A student enrolled at the university")
 public record StudentDto(

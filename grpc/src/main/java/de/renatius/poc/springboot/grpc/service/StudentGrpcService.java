@@ -7,7 +7,6 @@ import static de.renatius.poc.springboot.grpc.support.GrpcErrorSupport.requireTe
 import static de.renatius.poc.springboot.grpc.support.GrpcPagingSupport.toPageable;
 import static de.renatius.poc.springboot.grpc.support.GrpcSpecificationSupport.likeIgnoreCase;
 
-import com.google.protobuf.Empty;
 import de.renatius.poc.springboot.data.dto.StudentDto;
 import de.renatius.poc.springboot.data.entity.Student;
 import de.renatius.poc.springboot.data.mapper.StudentMapper;
@@ -20,14 +19,17 @@ import de.renatius.poc.springboot.grpc.v1.SearchStudentsRequest;
 import de.renatius.poc.springboot.grpc.v1.SearchStudentsResponse;
 import de.renatius.poc.springboot.grpc.v1.StudentServiceGrpc;
 import de.renatius.poc.springboot.grpc.v1.UpdateStudentRequest;
+
+import com.google.protobuf.Empty;
 import io.grpc.stub.StreamObserver;
 import io.opentelemetry.instrumentation.annotations.WithSpan;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.grpc.server.service.GrpcService;
+
+import java.util.UUID;
 
 @Slf4j
 @RequiredArgsConstructor

@@ -1,6 +1,7 @@
 {
   "editor.renderWhitespace": "all",
   "editor.rulers": [
+    100,
     120
   ],
   "files.watcherExclude": {
@@ -15,10 +16,11 @@
     "editor.codeActionsOnSave": {
       "source.organizeImports": "explicit"
     },
-    "editor.defaultFormatter": "ilkka.google-java-format",
+    "editor.defaultFormatter": "redhat.java",
     "editor.formatOnSave": true,
     "editor.insertSpaces": true,
     "editor.rulers": [
+      100,
       120
     ],
     "editor.tabSize": 2
@@ -37,11 +39,7 @@
     "java.util.stream.Collectors.*",
     "org.assertj.core.api.Assertions.*"
   ],
-  "java.completion.guessMethodArguments": true,
-  "java.completion.importOrder": [
-    "#",
-    ""
-  ],
+  "java.completion.guessMethodArguments": "insertBestGuessedArguments",
   "java.configuration.updateBuildConfiguration": "automatic",
   "java.diagnostic.filter": [
     "**/build/generated*/**",
@@ -50,6 +48,22 @@
   "java.format.comments.enabled": true,
   "java.format.enabled": true,
   "java.format.onType.enabled": true,
+  "java.format.settings.profile": "Checkstyle120",
+  "java.format.settings.url": ".vscode/eclipse-formatter.xml",
   "java.import.gradle.wrapper.enabled": true,
-  "java.import.maven.enabled": false
+  "java.import.maven.enabled": false,
+  "java.completion.importOrder": [
+    "#de.renatius",
+    "#de",
+    "#",
+    "#jakarta",
+    "#javax",
+    "#java",
+    "de.renatius",
+    "de",
+    "",
+    "jakarta",
+    "javax",
+    "java"
+  ]
 }

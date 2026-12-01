@@ -3,8 +3,9 @@ package de.renatius.poc.springboot.grpc.support;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.grpc.Status;
-import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
+
+import java.nio.charset.StandardCharsets;
 
 class GrpcExceptionMapperTest {
 

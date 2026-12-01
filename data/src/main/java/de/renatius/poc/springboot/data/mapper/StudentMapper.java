@@ -3,6 +3,7 @@ package de.renatius.poc.springboot.data.mapper;
 import de.renatius.poc.springboot.data.config.CentralMapperConfig;
 import de.renatius.poc.springboot.data.dto.StudentDto;
 import de.renatius.poc.springboot.data.entity.Student;
+
 import org.jspecify.annotations.Nullable;
 import org.mapstruct.Mapper;
 
