@@ -51,7 +51,10 @@ public class StudentGrpcService extends StudentServiceGrpc.StudentServiceImplBas
         () -> {
           final String firstName = requireText(request.getFirstName(), "first_name");
           final String lastName = requireText(request.getLastName(), "last_name");
-          final Student toCreate = studentMapper.toEntity(new StudentDto(null, firstName, lastName));
+          final var toCreate = studentMapper.toEntity(new StudentDto(null, firstName, lastName));
+          if (toCreate == null) {
+            throw new IllegalArgumentException("Student input could not be mapped");
+          }
           final Student saved = studentRepository.save(toCreate);
           return grpcMapper.toProto(studentMapper.toDto(saved));
         });

@@ -53,7 +53,10 @@ public class ProfessorGrpcService extends ProfessorServiceGrpc.ProfessorServiceI
           final String title = requireText(request.getTitle(), "title");
           final String firstName = requireText(request.getFirstName(), "first_name");
           final String lastName = requireText(request.getLastName(), "last_name");
-          final Professor toCreate = professorMapper.toEntity(new ProfessorDto(null, title, firstName, lastName));
+          final var toCreate = professorMapper.toEntity(new ProfessorDto(null, title, firstName, lastName));
+          if (toCreate == null) {
+            throw new IllegalArgumentException("Professor input could not be mapped");
+          }
           final Professor saved = professorRepository.save(toCreate);
           return grpcMapper.toProto(professorMapper.toDto(saved));
         });

@@ -209,6 +209,11 @@ class AcademicControllerIT extends AbstractTestcontainersTest {
                 .firstName("Barbara")
                 .lastName("Liskov")
                 .build());
+    final UUID professorId = professor.getId();
+    assertThat(professorId).isNotNull();
+    if (professorId == null) {
+      return;
+    }
     final String courseName = "Type Systems-" + UUID.randomUUID();
 
     final String id = graphQlTester
@@ -222,7 +227,7 @@ class AcademicControllerIT extends AbstractTestcontainersTest {
             Map.of(
                 "name", courseName,
                 "room", "A-101",
-                "professorId", professor.getId().toString()))
+                "professorId", professorId.toString()))
         .execute()
         .path("createCourse.id")
         .entity(String.class)
@@ -230,7 +235,7 @@ class AcademicControllerIT extends AbstractTestcontainersTest {
 
     final UUID courseId = UUID.fromString(id);
     final Course course = courseRepository.findById(courseId).orElseThrow();
-    assertThat(course.getProfessor().getId()).isEqualTo(professor.getId());
+    assertThat(course.getProfessor()).extracting(Professor::getId).isEqualTo(professorId);
 
     graphQlTester
         .document("query ($id: ID!) { course(id: $id) { id name room professorId } }")
@@ -238,7 +243,7 @@ class AcademicControllerIT extends AbstractTestcontainersTest {
         .execute()
         .path("course.professorId")
         .entity(String.class)
-        .isEqualTo(professor.getId().toString());
+        .isEqualTo(professorId.toString());
 
     graphQlTester
         .document("""
@@ -269,7 +274,7 @@ class AcademicControllerIT extends AbstractTestcontainersTest {
             Map.of(
                 "name", "Advanced " + courseName,
                 "room", "B-202",
-                "professorId", professor.getId().toString()))
+                "professorId", professorId.toString()))
         .execute()
         .path("updateCourse.name")
         .entity(String.class)

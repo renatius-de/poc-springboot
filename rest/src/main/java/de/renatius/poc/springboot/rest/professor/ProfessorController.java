@@ -34,6 +34,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.jspecify.annotations.Nullable;
 
 import java.net.URI;
 import java.util.UUID;
@@ -60,7 +61,11 @@ public class ProfessorController {
   public ResponseEntity<ProfessorDto> create(@RequestBody final ProfessorDto request) {
     log.debug("ProfessorController.create invoked");
     validate(request);
-    final Professor saved = repository.save(mapper.toEntityForCreate(request));
+    final var toCreate = mapper.toEntityForCreate(request);
+    if (toCreate == null) {
+      throw new IllegalArgumentException("Professor input could not be mapped");
+    }
+    final Professor saved = repository.save(toCreate);
     return ResponseEntity.created(URI.create("/api/professors/%s".formatted(saved.getId())))
         .body(mapper.toDto(saved));
   }
@@ -125,16 +130,22 @@ public class ProfessorController {
   @WithSpan
   @GetMapping("/search")
   public Page<ProfessorDto> search(
-      @RequestParam(name = "first_name", required = false) final String firstName,
-      @RequestParam(name = "last_name", required = false) final String lastName,
+      @RequestParam(name = "first_name", required = false) final @Nullable String firstName,
+      @RequestParam(name = "last_name", required = false) final @Nullable String lastName,
       @PageableDefault(sort = { "lastName", "firstName" }, direction = Sort.Direction.ASC) final Pageable pageable) {
     log.debug("ProfessorController.search invoked");
     Specification<Professor> specification = alwaysTrue();
     if (firstName != null && !firstName.isBlank()) {
-      specification = specification.and(SearchSpecifications.likeIgnoreCase("firstName", firstName));
+      final Specification<Professor> filter = SearchSpecifications.likeIgnoreCase("firstName", firstName);
+      if (filter != null) {
+        specification = specification.and(filter);
+      }
     }
     if (lastName != null && !lastName.isBlank()) {
-      specification = specification.and(SearchSpecifications.likeIgnoreCase("lastName", lastName));
+      final Specification<Professor> filter = SearchSpecifications.likeIgnoreCase("lastName", lastName);
+      if (filter != null) {
+        specification = specification.and(filter);
+      }
     }
     return repository.findAll(specification, pageable).map(mapper::toDto);
   }

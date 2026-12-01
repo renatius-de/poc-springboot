@@ -17,6 +17,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
+import org.jspecify.annotations.Nullable;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -35,7 +36,7 @@ public class Student {
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
   @ToString.Include
-  private UUID id;
+  private @Nullable UUID id;
 
   @Column(name = "first_name", nullable = false)
   @ToString.Include

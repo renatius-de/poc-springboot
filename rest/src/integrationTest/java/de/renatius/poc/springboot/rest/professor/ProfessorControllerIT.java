@@ -46,6 +46,9 @@ class ProfessorControllerIT extends AbstractTestcontainersTest {
 
     final String location = createResult.getResponse().getHeader("Location");
     assertThat(location).isNotBlank();
+    if (location == null) {
+      return;
+    }
     final UUID id = UUID.fromString(location.substring(location.lastIndexOf('/') + 1));
 
     mockMvc
@@ -61,16 +64,21 @@ class ProfessorControllerIT extends AbstractTestcontainersTest {
   void shouldUpdateProfessor() throws Exception {
     final Professor existing = professorRepository.save(
         Professor.builder().title("Dr.").firstName("Alan").lastName("Turing").build());
+    final UUID existingId = existing.getId();
+    assertThat(existingId).isNotNull();
+    if (existingId == null) {
+      return;
+    }
 
-    final ProfessorDto update = new ProfessorDto(existing.getId(), "Prof.", "Alan Mathison", "Turing");
+    final ProfessorDto update = new ProfessorDto(existingId, "Prof.", "Alan Mathison", "Turing");
 
     mockMvc
         .perform(
-            put("/api/professors/{id}", existing.getId())
+            put("/api/professors/{id}", existingId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(update)))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.id").value(existing.getId().toString()))
+        .andExpect(jsonPath("$.id").value(existingId.toString()))
         .andExpect(jsonPath("$.title").value("Prof."))
         .andExpect(jsonPath("$.firstName").value("Alan Mathison"))
         .andExpect(jsonPath("$.lastName").value("Turing"));
@@ -96,10 +104,15 @@ class ProfessorControllerIT extends AbstractTestcontainersTest {
   void shouldDeleteProfessor() throws Exception {
     final Professor existing = professorRepository.save(
         Professor.builder().title("Prof.").firstName("Grace").lastName("Hopper").build());
+    final UUID existingId = existing.getId();
+    assertThat(existingId).isNotNull();
+    if (existingId == null) {
+      return;
+    }
 
-    mockMvc.perform(delete("/api/professors/{id}", existing.getId())).andExpect(status().isNoContent());
+    mockMvc.perform(delete("/api/professors/{id}", existingId)).andExpect(status().isNoContent());
 
-    assertThat(professorRepository.findById(existing.getId())).isEmpty();
+    assertThat(professorRepository.findById(existingId)).isEmpty();
   }
 
   @Test

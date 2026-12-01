@@ -52,21 +52,31 @@ class StudentGrpcServiceIT extends AbstractTestcontainersTest {
   @Test
   void shouldUpdateStudent() {
     final Student existing = studentRepository.save(Student.builder().firstName("Alan").lastName("Turing").build());
+    final UUID existingId = existing.getId();
+    assertThat(existingId).isNotNull();
+    if (existingId == null) {
+      return;
+    }
 
-    final var updated = client.updateStudent(UpdateStudentRequest.newBuilder().setId(existing.getId().toString())
+    final var updated = client.updateStudent(UpdateStudentRequest.newBuilder().setId(existingId.toString())
         .setFirstName("Alan Mathison").setLastName("Turing").build());
 
-    assertThat(updated.getId()).isEqualTo(existing.getId().toString());
+    assertThat(updated.getId()).isEqualTo(existingId.toString());
     assertThat(updated.getFirstName()).isEqualTo("Alan Mathison");
   }
 
   @Test
   void shouldDeleteStudent() {
     final Student existing = studentRepository.save(Student.builder().firstName("Grace").lastName("Hopper").build());
+    final UUID existingId = existing.getId();
+    assertThat(existingId).isNotNull();
+    if (existingId == null) {
+      return;
+    }
 
-    client.deleteStudent(DeleteStudentRequest.newBuilder().setId(existing.getId().toString()).build());
+    client.deleteStudent(DeleteStudentRequest.newBuilder().setId(existingId.toString()).build());
 
-    assertThat(studentRepository.findById(existing.getId())).isEmpty();
+    assertThat(studentRepository.findById(existingId)).isEmpty();
   }
 
   @Test

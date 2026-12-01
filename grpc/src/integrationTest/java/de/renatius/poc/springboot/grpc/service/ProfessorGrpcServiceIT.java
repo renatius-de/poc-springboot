@@ -51,8 +51,13 @@ class ProfessorGrpcServiceIT extends AbstractTestcontainersTest {
   void shouldUpdateProfessor() {
     final Professor existing = professorRepository
         .save(Professor.builder().title("Dr.").firstName("Barbara").lastName("Liskov").build());
+    final UUID existingId = existing.getId();
+    assertThat(existingId).isNotNull();
+    if (existingId == null) {
+      return;
+    }
 
-    final var updated = client.updateProfessor(UpdateProfessorRequest.newBuilder().setId(existing.getId().toString())
+    final var updated = client.updateProfessor(UpdateProfessorRequest.newBuilder().setId(existingId.toString())
         .setTitle("Prof.").setFirstName("Barbara").setLastName("Liskov").build());
 
     assertThat(updated.getTitle()).isEqualTo("Prof.");
@@ -62,10 +67,15 @@ class ProfessorGrpcServiceIT extends AbstractTestcontainersTest {
   void shouldDeleteProfessor() {
     final Professor existing = professorRepository
         .save(Professor.builder().title("Dr.").firstName("Grace").lastName("Hopper").build());
+    final UUID existingId = existing.getId();
+    assertThat(existingId).isNotNull();
+    if (existingId == null) {
+      return;
+    }
 
-    client.deleteProfessor(DeleteProfessorRequest.newBuilder().setId(existing.getId().toString()).build());
+    client.deleteProfessor(DeleteProfessorRequest.newBuilder().setId(existingId.toString()).build());
 
-    assertThat(professorRepository.findById(existing.getId())).isEmpty();
+    assertThat(professorRepository.findById(existingId)).isEmpty();
   }
 
   @Test

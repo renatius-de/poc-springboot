@@ -36,7 +36,12 @@ class CourseControllerIT extends AbstractTestcontainersTest {
   void shouldCreateAndGetCourse() throws Exception {
     final Professor professor = professorRepository.save(
         Professor.builder().title("Dr.").firstName("Ada").lastName("Lovelace").build());
-    final CourseDto request = new CourseDto(null, "Distributed Systems", "A-101", professor.getId());
+    final UUID professorId = professor.getId();
+    assertThat(professorId).isNotNull();
+    if (professorId == null) {
+      return;
+    }
+    final CourseDto request = new CourseDto(null, "Distributed Systems", "A-101", professorId);
 
     final MvcResult createResult = mockMvc
         .perform(
@@ -47,11 +52,14 @@ class CourseControllerIT extends AbstractTestcontainersTest {
         .andExpect(header().string("Location", org.hamcrest.Matchers.matchesPattern(".*/api/courses/.+")))
         .andExpect(jsonPath("$.name").value("Distributed Systems"))
         .andExpect(jsonPath("$.room").value("A-101"))
-        .andExpect(jsonPath("$.professorId").value(professor.getId().toString()))
+        .andExpect(jsonPath("$.professorId").value(professorId.toString()))
         .andReturn();
 
     final String location = createResult.getResponse().getHeader("Location");
     assertThat(location).isNotBlank();
+    if (location == null) {
+      return;
+    }
     final UUID id = UUID.fromString(location.substring(location.lastIndexOf('/') + 1));
 
     mockMvc
@@ -60,7 +68,7 @@ class CourseControllerIT extends AbstractTestcontainersTest {
         .andExpect(jsonPath("$.id").value(id.toString()))
         .andExpect(jsonPath("$.name").value("Distributed Systems"))
         .andExpect(jsonPath("$.room").value("A-101"))
-        .andExpect(jsonPath("$.professorId").value(professor.getId().toString()));
+        .andExpect(jsonPath("$.professorId").value(professorId.toString()));
   }
 
   @Test
@@ -70,19 +78,26 @@ class CourseControllerIT extends AbstractTestcontainersTest {
     Course existing = courseRepository.save(Course.builder().name("Algorithms").room("B-202").build());
     existing.setProfessor(professor);
     existing = courseRepository.save(existing);
+    final UUID existingId = existing.getId();
+    final UUID professorId = professor.getId();
+    assertThat(existingId).isNotNull();
+    assertThat(professorId).isNotNull();
+    if (existingId == null || professorId == null) {
+      return;
+    }
 
-    final CourseDto update = new CourseDto(existing.getId(), "Advanced Algorithms", "C-303", professor.getId());
+    final CourseDto update = new CourseDto(existingId, "Advanced Algorithms", "C-303", professorId);
 
     mockMvc
         .perform(
-            put("/api/courses/{id}", existing.getId())
+            put("/api/courses/{id}", existingId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(update)))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.id").value(existing.getId().toString()))
+        .andExpect(jsonPath("$.id").value(existingId.toString()))
         .andExpect(jsonPath("$.name").value("Advanced Algorithms"))
         .andExpect(jsonPath("$.room").value("C-303"))
-        .andExpect(jsonPath("$.professorId").value(professor.getId().toString()));
+        .andExpect(jsonPath("$.professorId").value(professorId.toString()));
   }
 
   @Test
@@ -105,10 +120,15 @@ class CourseControllerIT extends AbstractTestcontainersTest {
   @Test
   void shouldDeleteCourse() throws Exception {
     final Course existing = courseRepository.save(Course.builder().name("Compilers").room("D-404").build());
+    final UUID existingId = existing.getId();
+    assertThat(existingId).isNotNull();
+    if (existingId == null) {
+      return;
+    }
 
-    mockMvc.perform(delete("/api/courses/{id}", existing.getId())).andExpect(status().isNoContent());
+    mockMvc.perform(delete("/api/courses/{id}", existingId)).andExpect(status().isNoContent());
 
-    assertThat(courseRepository.findById(existing.getId())).isEmpty();
+    assertThat(courseRepository.findById(existingId)).isEmpty();
   }
 
   @Test

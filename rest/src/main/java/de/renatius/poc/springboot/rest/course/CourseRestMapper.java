@@ -4,41 +4,59 @@ import de.renatius.poc.springboot.data.config.CentralMapperConfig;
 import de.renatius.poc.springboot.data.dto.CourseDto;
 import de.renatius.poc.springboot.data.entity.Course;
 import de.renatius.poc.springboot.data.entity.Professor;
-
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
+import org.mapstruct.Mapper;
 
 @Mapper(config = CentralMapperConfig.class)
 public interface CourseRestMapper {
 
-  @Mapping(target = "id", source = "id")
-  @Mapping(target = "name", source = "name")
-  @Mapping(target = "room", source = "room")
-  @Mapping(target = "professorId", source = "professor.id")
-  CourseDto toDto(Course course);
+  default CourseDto toDto(final @Nullable Course course) {
+    if (course == null) {
+      return new CourseDto(null, "", null, null);
+    }
+    return new CourseDto(
+        course.getId(),
+        course.getName() == null ? "" : course.getName(),
+        course.getRoom(),
+        mapProfessorId(course.getProfessor()));
+  }
 
-  @Mapping(target = "id", ignore = true)
-  @Mapping(target = "name", source = "name")
-  @Mapping(target = "room", source = "room")
-  @Mapping(target = "students", ignore = true)
-  @Mapping(target = "professor", source = "professorId")
-  Course toEntityForCreate(CourseDto request);
+  default @Nullable Course toEntityForCreate(final @Nullable CourseDto request) {
+    if (request == null) {
+      return null;
+    }
+    final Course course = new Course();
+    course.setName(request.name());
+    course.setRoom(request.room());
+    course.setProfessor(mapProfessor(request.professorId()));
+    return course;
+  }
 
-  @Mapping(target = "id", source = "id")
-  @Mapping(target = "name", source = "request.name")
-  @Mapping(target = "room", source = "request.room")
-  @Mapping(target = "students", ignore = true)
-  @Mapping(target = "professor", source = "request.professorId")
-  Course toEntityForUpdate(UUID id, CourseDto request);
+  default @Nullable Course toEntityForUpdate(final @Nullable UUID id, final @Nullable CourseDto request) {
+    if (request == null) {
+      return null;
+    }
+    final Course course = new Course();
+    if (id != null) {
+      course.setId(id);
+    }
+    course.setName(request.name());
+    course.setRoom(request.room());
+    course.setProfessor(mapProfessor(request.professorId()));
+    return course;
+  }
 
-  default Professor mapProfessor(final UUID professorId) {
+  default @Nullable Professor mapProfessor(final @Nullable UUID professorId) {
     if (professorId == null) {
       return null;
     }
     final Professor professor = new Professor();
     professor.setId(professorId);
     return professor;
+  }
+
+  default @Nullable UUID mapProfessorId(final @Nullable Professor professor) {
+    return professor == null ? null : professor.getId();
   }
 }

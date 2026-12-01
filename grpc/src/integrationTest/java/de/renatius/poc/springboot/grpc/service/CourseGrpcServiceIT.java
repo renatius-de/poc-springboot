@@ -42,12 +42,17 @@ class CourseGrpcServiceIT extends AbstractTestcontainersTest {
   void shouldCreateAndGetCourse() {
     final Professor professor = professorRepository
         .save(Professor.builder().title("Dr.").firstName("Ada").lastName("Lovelace").build());
+    final UUID professorId = professor.getId();
+    assertThat(professorId).isNotNull();
+    if (professorId == null) {
+      return;
+    }
 
     final var created = client.createCourse(CreateCourseRequest.newBuilder().setName("Distributed Systems")
-        .setRoom("A-101").setProfessorId(professor.getId().toString()).build());
+        .setRoom("A-101").setProfessorId(professorId.toString()).build());
 
     assertThat(created.getId()).isNotBlank();
-    assertThat(created.getProfessorId()).isEqualTo(professor.getId().toString());
+    assertThat(created.getProfessorId()).isEqualTo(professorId.toString());
 
     final var loaded = client.getCourse(GetCourseRequest.newBuilder().setId(created.getId()).build());
     assertThat(loaded.getName()).isEqualTo("Distributed Systems");
@@ -57,11 +62,18 @@ class CourseGrpcServiceIT extends AbstractTestcontainersTest {
   void shouldUpdateCourse() {
     final Professor professor = professorRepository
         .save(Professor.builder().title("Dr.").firstName("Grace").lastName("Hopper").build());
+    final UUID professorId = professor.getId();
+    assertThat(professorId).isNotNull();
     final Course course = courseRepository
         .save(Course.builder().name("Compilers").room("C-303").professor(professor).build());
+    final UUID courseId = course.getId();
+    assertThat(courseId).isNotNull();
+    if (professorId == null || courseId == null) {
+      return;
+    }
 
-    final var updated = client.updateCourse(UpdateCourseRequest.newBuilder().setId(course.getId().toString())
-        .setName("Advanced Compilers").setRoom("C-304").setProfessorId(professor.getId().toString()).build());
+    final var updated = client.updateCourse(UpdateCourseRequest.newBuilder().setId(courseId.toString())
+        .setName("Advanced Compilers").setRoom("C-304").setProfessorId(professorId.toString()).build());
 
     assertThat(updated.getName()).isEqualTo("Advanced Compilers");
     assertThat(updated.getRoom()).isEqualTo("C-304");
@@ -71,12 +83,19 @@ class CourseGrpcServiceIT extends AbstractTestcontainersTest {
   void shouldDeleteCourse() {
     final Professor professor = professorRepository
         .save(Professor.builder().title("Dr.").firstName("Barbara").lastName("Liskov").build());
+    final UUID professorId = professor.getId();
     final Course course = courseRepository
         .save(Course.builder().name("Algorithms").room("B-202").professor(professor).build());
+    final UUID courseId = course.getId();
+    assertThat(professorId).isNotNull();
+    assertThat(courseId).isNotNull();
+    if (courseId == null) {
+      return;
+    }
 
-    client.deleteCourse(DeleteCourseRequest.newBuilder().setId(course.getId().toString()).build());
+    client.deleteCourse(DeleteCourseRequest.newBuilder().setId(courseId.toString()).build());
 
-    assertThat(courseRepository.findById(course.getId())).isEmpty();
+    assertThat(courseRepository.findById(courseId)).isEmpty();
   }
 
   @Test

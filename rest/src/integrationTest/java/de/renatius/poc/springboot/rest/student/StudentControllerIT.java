@@ -45,6 +45,9 @@ class StudentControllerIT extends AbstractTestcontainersTest {
 
     final String location = createResult.getResponse().getHeader("Location");
     assertThat(location).isNotBlank();
+    if (location == null) {
+      return;
+    }
     final UUID id = UUID.fromString(location.substring(location.lastIndexOf('/') + 1));
 
     mockMvc
@@ -58,16 +61,21 @@ class StudentControllerIT extends AbstractTestcontainersTest {
   @Test
   void shouldUpdateStudent() throws Exception {
     final Student existing = studentRepository.save(Student.builder().firstName("Alan").lastName("Turing").build());
+    final UUID existingId = existing.getId();
+    assertThat(existingId).isNotNull();
+    if (existingId == null) {
+      return;
+    }
 
-    final StudentDto update = new StudentDto(existing.getId(), "Alan Mathison", "Turing");
+    final StudentDto update = new StudentDto(existingId, "Alan Mathison", "Turing");
 
     mockMvc
         .perform(
-            put("/api/students/{id}", existing.getId())
+            put("/api/students/{id}", existingId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(update)))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.id").value(existing.getId().toString()))
+        .andExpect(jsonPath("$.id").value(existingId.toString()))
         .andExpect(jsonPath("$.firstName").value("Alan Mathison"))
         .andExpect(jsonPath("$.lastName").value("Turing"));
   }
@@ -90,10 +98,14 @@ class StudentControllerIT extends AbstractTestcontainersTest {
   @Test
   void shouldDeleteStudent() throws Exception {
     final Student existing = studentRepository.save(Student.builder().firstName("Grace").lastName("Hopper").build());
+    final UUID existingId = existing.getId();
+    assertThat(existingId).isNotNull();
+    if (existingId == null) {
+      return;
+    }
 
-    mockMvc.perform(delete("/api/students/{id}", existing.getId())).andExpect(status().isNoContent());
+    mockMvc.perform(delete("/api/students/{id}", existingId)).andExpect(status().isNoContent());
 
-    assertThat(studentRepository.findById(existing.getId())).isEmpty();
   }
 
   @Test

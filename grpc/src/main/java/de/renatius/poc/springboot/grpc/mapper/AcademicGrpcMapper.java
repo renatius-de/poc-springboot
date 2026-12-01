@@ -10,31 +10,60 @@ import de.renatius.poc.springboot.grpc.v1.SearchCoursesResponse;
 import de.renatius.poc.springboot.grpc.v1.SearchProfessorsResponse;
 import de.renatius.poc.springboot.grpc.v1.SearchStudentsResponse;
 import de.renatius.poc.springboot.grpc.v1.Student;
-
+import org.jspecify.annotations.Nullable;
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
 import org.springframework.data.domain.Page;
 
 @Mapper(config = CentralMapperConfig.class, unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface AcademicGrpcMapper {
 
-  @Mapping(target = "id", source = "id")
-  @Mapping(target = "firstName", source = "firstName")
-  @Mapping(target = "lastName", source = "lastName")
-  Student toProto(StudentDto dto);
+  default @Nullable Student toProto(final @Nullable StudentDto dto) {
+    if (dto == null) {
+      return null;
+    }
+    final Student.Builder builder = Student.newBuilder()
+        .setFirstName(dto.firstName())
+        .setLastName(dto.lastName());
+    if (dto.id() != null) {
+      builder.setId(dto.id().toString());
+    }
+    return builder.build();
+  }
 
-  @Mapping(target = "id", source = "id")
-  @Mapping(target = "title", source = "title", defaultValue = "")
-  @Mapping(target = "firstName", source = "firstName")
-  @Mapping(target = "lastName", source = "lastName")
-  Professor toProto(ProfessorDto dto);
+  default @Nullable Professor toProto(final @Nullable ProfessorDto dto) {
+    if (dto == null) {
+      return null;
+    }
+    final Professor.Builder builder = Professor.newBuilder()
+        .setFirstName(dto.firstName())
+        .setLastName(dto.lastName());
+    if (dto.id() != null) {
+      builder.setId(dto.id().toString());
+    }
+    if (dto.title() != null) {
+      builder.setTitle(dto.title());
+    }
+    return builder.build();
+  }
 
-  @Mapping(target = "id", source = "id")
-  @Mapping(target = "name", source = "name")
-  @Mapping(target = "room", source = "room", defaultValue = "")
-  @Mapping(target = "professorId", source = "professorId")
-  Course toProto(CourseDto dto);
+  default @Nullable Course toProto(final @Nullable CourseDto dto) {
+    if (dto == null) {
+      return null;
+    }
+    final Course.Builder builder = Course.newBuilder()
+        .setName(dto.name());
+    if (dto.id() != null) {
+      builder.setId(dto.id().toString());
+    }
+    if (dto.room() != null) {
+      builder.setRoom(dto.room());
+    }
+    if (dto.professorId() != null) {
+      builder.setProfessorId(dto.professorId().toString());
+    }
+    return builder.build();
+  }
 
   default SearchStudentsResponse toStudentSearchResponse(final Page<StudentDto> page) {
     final SearchStudentsResponse.Builder builder = SearchStudentsResponse.newBuilder()
@@ -42,7 +71,12 @@ public interface AcademicGrpcMapper {
         .setTotalPages(page.getTotalPages())
         .setPage(page.getNumber())
         .setSize(page.getSize());
-    page.forEach(dto -> builder.addStudents(toProto(dto)));
+    page.forEach(dto -> {
+      final Student proto = toProto(dto);
+      if (proto != null) {
+        builder.addStudents(proto);
+      }
+    });
     return builder.build();
   }
 
@@ -52,7 +86,12 @@ public interface AcademicGrpcMapper {
         .setTotalPages(page.getTotalPages())
         .setPage(page.getNumber())
         .setSize(page.getSize());
-    page.forEach(dto -> builder.addProfessors(toProto(dto)));
+    page.forEach(dto -> {
+      final Professor proto = toProto(dto);
+      if (proto != null) {
+        builder.addProfessors(proto);
+      }
+    });
     return builder.build();
   }
 
@@ -62,7 +101,12 @@ public interface AcademicGrpcMapper {
         .setTotalPages(page.getTotalPages())
         .setPage(page.getNumber())
         .setSize(page.getSize());
-    page.forEach(dto -> builder.addCourses(toProto(dto)));
+    page.forEach(dto -> {
+      final Course proto = toProto(dto);
+      if (proto != null) {
+        builder.addCourses(proto);
+      }
+    });
     return builder.build();
   }
 }

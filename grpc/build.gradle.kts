@@ -1,4 +1,5 @@
 import com.google.protobuf.gradle.*
+import org.gradle.api.artifacts.VersionCatalogsExtension
 
 plugins {
     id("org.springframework.boot")
@@ -30,12 +31,13 @@ dependencies {
 }
 
 protobuf {
+    val catalog = rootProject.extensions.getByType<VersionCatalogsExtension>().named("libs")
     protoc {
-        artifact = "com.google.protobuf:protoc:4.36.2"
+        artifact = "com.google.protobuf:protoc:${catalog.findVersion("google-protobuf").get().requiredVersion}"
     }
     plugins {
         id("grpc") {
-            artifact = "io.grpc:protoc-gen-grpc-java:1.86.0"
+            artifact = "io.grpc:protoc-gen-grpc-java:${catalog.findVersion("grpc-java").get().requiredVersion}"
         }
     }
 }

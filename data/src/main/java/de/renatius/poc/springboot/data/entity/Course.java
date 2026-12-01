@@ -18,6 +18,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import org.jspecify.annotations.Nullable;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -36,26 +37,26 @@ public class Course {
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
   @ToString.Include
-  private UUID id;
+  private @Nullable UUID id;
 
   @Column(name = "name", nullable = false)
   @ToString.Include
   private String name;
 
   @Column(name = "room")
-  private String room;
+  private @Nullable String room;
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "professor_id")
-  private Professor professor;
+  private @Nullable Professor professor;
 
   @Builder.Default
   @ManyToMany(mappedBy = "courses")
   @Setter(AccessLevel.NONE)
   private final Set<Student> students = new HashSet<>();
 
-  public void setProfessor(final Professor professor) {
-    if (this.professor == professor) {
+  public void setProfessor(final @Nullable Professor professor) {
+    if (java.util.Objects.equals(this.professor, professor)) {
       return;
     }
 

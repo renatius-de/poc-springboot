@@ -60,7 +60,7 @@ class ApiKeyServletFilterTest {
 
   @Test
   void shouldBypassApiKeyForOptionsAndActuatorRequests() throws Exception {
-    final var filter = new ApiKeySecurityConfiguration.ApiKeyServletFilter(new ApiKeyProperties(null, List.of()));
+    final var filter = new ApiKeySecurityConfiguration.ApiKeyServletFilter(new ApiKeyProperties("", List.of()));
     final var optionsRequest = new MockHttpServletRequest("OPTIONS", "/api/students");
     final var optionsResponse = new MockHttpServletResponse();
     final var optionsChain = new MockFilterChain();

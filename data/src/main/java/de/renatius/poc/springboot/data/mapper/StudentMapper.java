@@ -3,20 +3,30 @@ package de.renatius.poc.springboot.data.mapper;
 import de.renatius.poc.springboot.data.config.CentralMapperConfig;
 import de.renatius.poc.springboot.data.dto.StudentDto;
 import de.renatius.poc.springboot.data.entity.Student;
-
-import org.mapstruct.InheritInverseConfiguration;
+import org.jspecify.annotations.Nullable;
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 
 @Mapper(config = CentralMapperConfig.class)
 public interface StudentMapper {
 
-  @Mapping(target = "id", source = "id")
-  @Mapping(target = "firstName", source = "firstName")
-  @Mapping(target = "lastName", source = "lastName")
-  StudentDto toDto(Student student);
+  default StudentDto toDto(final @Nullable Student student) {
+    if (student == null) {
+      return new StudentDto(null, "", "");
+    }
+    return new StudentDto(
+        student.getId(),
+        student.getFirstName() == null ? "" : student.getFirstName(),
+        student.getLastName() == null ? "" : student.getLastName());
+  }
 
-  @InheritInverseConfiguration
-  @Mapping(target = "courses", ignore = true)
-  Student toEntity(StudentDto studentDto);
+  default @Nullable Student toEntity(final @Nullable StudentDto studentDto) {
+    if (studentDto == null) {
+      return null;
+    }
+    final Student student = new Student();
+    student.setId(studentDto.id());
+    student.setFirstName(studentDto.firstName());
+    student.setLastName(studentDto.lastName());
+    return student;
+  }
 }

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
+import org.jspecify.annotations.Nullable;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -29,7 +30,8 @@ public class GlobalRestExceptionHandler extends ResponseEntityExceptionHandler {
   @ExceptionHandler(ResourceNotFoundException.class)
   public ProblemDetail handleNotFound(final ResourceNotFoundException exception, final HttpServletRequest request) {
     log.warn("Resource not found: {}", exception.getMessage());
-    return problem(HttpStatus.NOT_FOUND, "Resource not found", "not-found", exception.getMessage(),
+    return problem(HttpStatus.NOT_FOUND, "Resource not found", "not-found",
+        exception.getMessage() == null ? "Resource not found" : exception.getMessage(),
         request.getRequestURI());
   }
 
@@ -48,14 +50,16 @@ public class GlobalRestExceptionHandler extends ResponseEntityExceptionHandler {
   @ExceptionHandler(UnauthorizedException.class)
   public ProblemDetail handleUnauthorized(final UnauthorizedException exception, final HttpServletRequest request) {
     log.warn("Unauthorized: {}", exception.getMessage());
-    return problem(HttpStatus.UNAUTHORIZED, "Unauthorized", "unauthorized", exception.getMessage(),
+    return problem(HttpStatus.UNAUTHORIZED, "Unauthorized", "unauthorized",
+        exception.getMessage() == null ? "Unauthorized" : exception.getMessage(),
         request.getRequestURI());
   }
 
   @ExceptionHandler(ForbiddenException.class)
   public ProblemDetail handleForbidden(final ForbiddenException exception, final HttpServletRequest request) {
     log.warn("Forbidden: {}", exception.getMessage());
-    return problem(HttpStatus.FORBIDDEN, "Forbidden", "forbidden", exception.getMessage(), request.getRequestURI());
+    return problem(HttpStatus.FORBIDDEN, "Forbidden", "forbidden",
+        exception.getMessage() == null ? "Forbidden" : exception.getMessage(), request.getRequestURI());
   }
 
   @ExceptionHandler(Exception.class)
@@ -68,7 +72,7 @@ public class GlobalRestExceptionHandler extends ResponseEntityExceptionHandler {
   @Override
   protected ResponseEntity<Object> handleExceptionInternal(
       final Exception exception,
-      final Object body,
+      final @Nullable Object body,
       final HttpHeaders headers,
       final HttpStatusCode statusCode,
       final WebRequest request) {

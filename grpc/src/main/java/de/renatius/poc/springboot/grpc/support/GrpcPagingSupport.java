@@ -6,6 +6,7 @@ import de.renatius.poc.springboot.grpc.v1.SortDirection;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.jspecify.annotations.Nullable;
 
 public final class GrpcPagingSupport {
 
@@ -15,7 +16,7 @@ public final class GrpcPagingSupport {
   private GrpcPagingSupport() {
   }
 
-  public static Pageable toPageable(final SearchPageRequest pageRequest, final String... defaultSortProperties) {
+  public static Pageable toPageable(final @Nullable SearchPageRequest pageRequest, final String... defaultSortProperties) {
     if (pageRequest == null) {
       return PageRequest.of(DEFAULT_PAGE, DEFAULT_SIZE, Sort.by(Sort.Direction.ASC, defaultSortProperties));
     }
@@ -27,7 +28,7 @@ public final class GrpcPagingSupport {
         : Sort.Direction.ASC;
 
     final String sortBy = pageRequest.getSortBy();
-    if (sortBy == null || sortBy.isBlank()) {
+    if (sortBy.isBlank()) {
       return PageRequest.of(page, size, Sort.by(direction, defaultSortProperties));
     }
 

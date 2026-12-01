@@ -16,6 +16,7 @@ import de.renatius.poc.springboot.testsupport.AbstractPostgresMongoTestcontainer
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.jspecify.annotations.Nullable;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -53,7 +54,7 @@ class RepositoryIT extends AbstractPostgresMongoTestcontainersTest {
 
     List<Course> allCourses = courseRepository.findAll();
     assertThat(allCourses).hasSize(1);
-    assertThat(allCourses.getFirst().getProfessor().getId()).isEqualTo(professor.getId());
+    assertThat(allCourses.getFirst().getProfessor()).extracting(Professor::getId).isEqualTo(professor.getId());
 
     List<Student> allStudents = studentRepository.findAll();
     assertThat(allStudents).hasSize(1);
@@ -69,13 +70,21 @@ class RepositoryIT extends AbstractPostgresMongoTestcontainersTest {
     assertThat(courseDto.professorId()).isEqualTo(professor.getId());
     assertThat(studentDto.id()).isEqualTo(student.getId());
 
-    Course mappedCourse = courseMapper.toEntity(courseDto);
-    Professor mappedProfessor = professorMapper.toEntity(professorDto);
-    Student mappedStudent = studentMapper.toEntity(studentDto);
-    Course mappedCourseWithoutProfessor = courseMapper.toEntity(new CourseDto(null, "Algorithms", "B-202", null));
+    final @Nullable Course mappedCourse = courseMapper.toEntity(courseDto);
+    final @Nullable Professor mappedProfessor = professorMapper.toEntity(professorDto);
+    final @Nullable Student mappedStudent = studentMapper.toEntity(studentDto);
+    final @Nullable Course mappedCourseWithoutProfessor =
+        courseMapper.toEntity(new CourseDto(null, "Algorithms", "B-202", null));
 
+    assertThat(mappedCourse).isNotNull();
+    assertThat(mappedProfessor).isNotNull();
+    assertThat(mappedStudent).isNotNull();
+    assertThat(mappedCourseWithoutProfessor).isNotNull();
+    if (mappedCourse == null || mappedProfessor == null || mappedStudent == null || mappedCourseWithoutProfessor == null) {
+      return;
+    }
     assertThat(mappedCourse.getProfessor()).isNotNull();
-    assertThat(mappedCourse.getProfessor().getId()).isEqualTo(courseDto.professorId());
+    assertThat(mappedCourse.getProfessor()).extracting(Professor::getId).isEqualTo(courseDto.professorId());
     assertThat(mappedProfessor.getId()).isEqualTo(professorDto.id());
     assertThat(mappedProfessor.getFirstName()).isEqualTo(professorDto.firstName());
     assertThat(mappedStudent.getId()).isEqualTo(studentDto.id());

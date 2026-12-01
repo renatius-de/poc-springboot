@@ -5,13 +5,17 @@ import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.testing.Test
 import io.spring.gradle.dependencymanagement.dsl.DependencyManagementExtension
 import info.solidsoft.gradle.pitest.PitestPluginExtension
+import org.gradle.api.artifacts.VersionCatalogsExtension
+import net.ltgt.gradle.errorprone.ErrorProneOptions
+import net.ltgt.gradle.errorprone.CheckSeverity
+import net.ltgt.gradle.errorprone.errorprone
 
 plugins {
-    id("org.springframework.boot") version "4.2.0" apply false
-    id("io.spring.dependency-management") version "1.1.7" apply false
-    id("com.google.protobuf") version "0.10.1" apply false
-    id("info.solidsoft.pitest") version "1.19.0" apply false
-    id("net.ltgt.errorprone") version "1.1.1" apply false
+    alias(libs.plugins.spring.boot) apply false
+    alias(libs.plugins.dependency.management) apply false
+    alias(libs.plugins.protobuf) apply false
+    alias(libs.plugins.pitest) apply false
+    alias(libs.plugins.errorprone) apply false
     id("jacoco")
 }
 
@@ -29,36 +33,37 @@ dependencyLocking {
 }
 
 subprojects {
+    val catalog = rootProject.extensions.getByType<VersionCatalogsExtension>().named("libs")
+    fun catalogVersion(name: String): String = catalog.findVersion(name).get().requiredVersion
+
     apply(plugin = "java-library")
     apply(plugin = "io.spring.dependency-management")
     apply(plugin = "info.solidsoft.pitest")
+    apply(plugin = "net.ltgt.errorprone")
     apply(plugin = "jacoco")
 
     extensions.configure<DependencyManagementExtension> {
         imports {
-            mavenBom("com.fasterxml.jackson:jackson-bom:2.23.0")
-            mavenBom("tools.jackson:jackson-bom:3.3.0")
-            mavenBom("org.springframework.boot:spring-boot-dependencies:4.2.0")
-            mavenBom("org.springframework.cloud:spring-cloud-dependencies:2026.0.0")
-            mavenBom("org.springframework.grpc:spring-grpc-dependencies:1.1.2")
+            mavenBom("com.fasterxml.jackson:jackson-bom:${catalogVersion("jackson2")}")
+            mavenBom("tools.jackson:jackson-bom:${catalogVersion("jackson3")}")
+            mavenBom("org.springframework.boot:spring-boot-dependencies:${catalogVersion("spring-bom")}")
+            mavenBom("org.springframework.cloud:spring-cloud-dependencies:${catalogVersion("spring-cloud")}")
+            mavenBom("org.springframework.grpc:spring-grpc-dependencies:${catalogVersion("spring-grpc")}")
         }
         dependencies {
-            dependency("org.testcontainers:testcontainers-junit-jupiter:2.0.5")
-            dependency("org.testcontainers:testcontainers-postgresql:2.0.5")
-            dependency("org.testcontainers:testcontainers-mongodb:2.0.5")
-            dependency("io.opentelemetry.instrumentation:opentelemetry-instrumentation-annotations:2.34.0")
-            dependency("com.google.code.findbugs:jsr305:3.0.2")
-            dependency("org.mapstruct:mapstruct:1.6.3")
-            dependency("org.mapstruct:mapstruct-processor:1.6.3")
-            dependency("org.projectlombok:lombok-mapstruct-binding:0.2.0")
-            dependency("com.tngtech.archunit:archunit-junit5:1.5.1")
-            dependency("com.google.protobuf:protobuf-java:4.36.2")
-            dependency("com.google.protobuf:protobuf-java-util:4.36.2")
-            dependency("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
-            dependency("org.springdoc:springdoc-openapi-starter-common:3.2.1")
-            dependency("io.swagger.core.v3:swagger-annotations-jakarta:2.2.56")
-            dependency("org.springdoc:springdoc-openapi-starter-webmvc-api:3.2.1")
-            dependency("org.jspecify:jspecify:1.0.1")
+            dependency("org.testcontainers:testcontainers-junit-jupiter:${catalogVersion("testcontainers")}")
+            dependency("org.testcontainers:testcontainers-postgresql:${catalogVersion("testcontainers")}")
+            dependency("org.testcontainers:testcontainers-mongodb:${catalogVersion("testcontainers")}")
+            dependency("io.opentelemetry.instrumentation:opentelemetry-instrumentation-annotations:${catalogVersion("opentelemetry-instrumentation")}")
+            dependency("com.google.code.findbugs:jsr305:${catalogVersion("findbugs-jsr305")}")
+            dependency("org.mapstruct:mapstruct:${catalogVersion("mapstruct")}")
+            dependency("org.mapstruct:mapstruct-processor:${catalogVersion("mapstruct")}")
+            dependency("org.projectlombok:lombok-mapstruct-binding:${catalogVersion("lombok-mapstruct-binding")}")
+            dependency("com.tngtech.archunit:archunit-junit5:${catalogVersion("archunit")}")
+            dependency("org.springdoc:springdoc-openapi-starter-webmvc-ui:${catalogVersion("springdoc")}")
+            dependency("org.springdoc:springdoc-openapi-starter-common:${catalogVersion("springdoc")}")
+            dependency("io.swagger.core.v3:swagger-annotations-jakarta:${catalogVersion("swagger")}")
+            dependency("org.springdoc:springdoc-openapi-starter-webmvc-api:${catalogVersion("springdoc")}")
         }
     }
 
@@ -68,8 +73,12 @@ subprojects {
         add("annotationProcessor", "org.projectlombok:lombok")
         add("annotationProcessor", "org.projectlombok:lombok-mapstruct-binding")
         add("annotationProcessor", "org.mapstruct:mapstruct-processor")
+        add("annotationProcessor", "com.google.errorprone:error_prone_core:${catalogVersion("errorprone")}")
+        add("annotationProcessor", "com.uber.nullaway:nullaway:${catalogVersion("nullaway")}")
         add("testCompileOnly", "org.projectlombok:lombok")
         add("testAnnotationProcessor", "org.projectlombok:lombok")
+        add("testAnnotationProcessor", "com.google.errorprone:error_prone_core:${catalogVersion("errorprone")}")
+        add("testAnnotationProcessor", "com.uber.nullaway:nullaway:${catalogVersion("nullaway")}")
         add("testRuntimeOnly", "org.junit.platform:junit-platform-launcher")
     }
 
@@ -77,6 +86,29 @@ subprojects {
         options.release.set(25)
         options.encoding = "UTF-8"
         options.compilerArgs.add("-parameters")
+        options.compilerArgs.add("-XDshould-stop.ifError=FLOW")
+        options.isFork = true
+        options.forkOptions.jvmArgs = listOf(
+                "--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED",
+                "--add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED",
+                "--add-exports=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED",
+                "--add-exports=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED",
+                "--add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED",
+                "--add-exports=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED",
+                "--add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED",
+                "--add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED",
+                "--add-exports=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED",
+                "--add-exports=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED",
+                "--add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED"
+        )
+        options.errorprone {
+            check("NullAway", CheckSeverity.ERROR)
+            option("NullAway:JSpecifyMode", "true")
+            option("NullAway:AnnotatedPackages", "de.renatius")
+            option("NullAway:ExcludedClasses", "de\\.renatius\\.poc\\.springboot\\.grpc\\.v1\\..*")
+            option("NullAway:UnannotatedSubPackages", "de.renatius.poc.springboot.grpc.v1")
+            disableWarningsInGeneratedCode.set(true)
+        }
     }
 
     tasks.withType<Test>().configureEach {
@@ -94,6 +126,10 @@ subprojects {
     )
     configurations["testCompileOnly"].extendsFrom(configurations["compileOnlyApi"])
     configurations["integrationTestCompileOnly"].extendsFrom(configurations["compileOnlyApi"])
+    configurations["integrationTestAnnotationProcessor"].extendsFrom(
+        configurations["annotationProcessor"],
+        configurations["testAnnotationProcessor"]
+    )
     configurations["integrationTestRuntimeOnly"].extendsFrom(
         configurations["runtimeOnly"],
         configurations["testRuntimeOnly"]
@@ -122,8 +158,8 @@ subprojects {
     }
 
     extensions.configure<PitestPluginExtension> {
-        pitestVersion.set("1.30.2")
-        junit5PluginVersion.set("1.2.3")
+        pitestVersion.set(catalogVersion("pitest"))
+        junit5PluginVersion.set(catalogVersion("pitest-junit5"))
         addJUnitPlatformLauncher.set(false)
         threads.set(4)
         targetClasses.set(setOf("${project.group}.*"))
