@@ -50,7 +50,7 @@ class ProfessorGrpcServiceTest {
   private ProfessorGrpcService service;
 
   @BeforeEach
-  public void setUp() {
+  void setUp() {
     service =
         new ProfessorGrpcService(
             repository,
