@@ -35,6 +35,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.jspecify.annotations.Nullable;
 
 import java.net.URI;
 import java.util.UUID;
@@ -62,7 +63,11 @@ public class CourseController {
   public ResponseEntity<CourseDto> create(@RequestBody final CourseDto request) {
     log.debug("CourseController.create invoked");
     validate(request);
-    final Course saved = courseRepository.save(mapper.toEntityForCreate(request));
+    final var toCreate = mapper.toEntityForCreate(request);
+    if (toCreate == null) {
+      throw new IllegalArgumentException("Course input could not be mapped");
+    }
+    final Course saved = courseRepository.save(toCreate);
     return ResponseEntity.created(URI.create("/api/courses/%s".formatted(saved.getId())))
         .body(mapper.toDto(saved));
   }
@@ -98,7 +103,11 @@ public class CourseController {
         .orElseThrow(() -> new ResourceNotFoundException("Course", id));
     existing.setName(request.name());
     existing.setRoom(request.room());
-    existing.setProfessor(professorRepository.getReferenceById(request.professorId()));
+    if (request.professorId() == null) {
+      existing.setProfessor(null);
+    } else {
+      existing.setProfessor(professorRepository.getReferenceById(request.professorId()));
+    }
     final Course updated = courseRepository.save(existing);
     return mapper.toDto(updated);
   }
@@ -126,10 +135,11 @@ public class CourseController {
   @WithSpan
   @GetMapping("/search")
   public Page<CourseDto> search(
-      @RequestParam(name = "name", required = false) final String name,
+      @RequestParam(name = "name", required = false) final @Nullable String name,
       @PageableDefault(sort = "name", direction = Sort.Direction.ASC) final Pageable pageable) {
     log.debug("CourseController.search invoked");
-    final Specification<Course> specification = Specification.where(SearchSpecifications.likeIgnoreCase("name", name));
+    final Specification<Course> filter = SearchSpecifications.likeIgnoreCase("name", name);
+    final Specification<Course> specification = filter == null ? Specification.where((root, query, cb) -> cb.conjunction()) : Specification.where(filter);
     return courseRepository.findAll(specification, pageable).map(mapper::toDto);
   }
 

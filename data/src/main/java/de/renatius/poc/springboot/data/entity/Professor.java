@@ -15,6 +15,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,10 +34,10 @@ public class Professor {
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
   @ToString.Include
-  private UUID id;
+  private @Nullable UUID id;
 
   @Column(name = "title")
-  private String title;
+  private @Nullable String title;
 
   @Column(name = "first_name", nullable = false)
   @ToString.Include
@@ -63,7 +64,7 @@ public class Professor {
       return;
     }
     courses.remove(course);
-    if (course.getProfessor() == this) {
+    if (java.util.Objects.equals(course.getProfessor(), this)) {
       course.setProfessor(null);
     }
   }

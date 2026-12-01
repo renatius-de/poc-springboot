@@ -22,11 +22,13 @@ import io.swagger.v3.oas.models.parameters.RequestBody;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.responses.ApiResponses;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import org.jspecify.annotations.Nullable;
 import io.swagger.v3.oas.models.tags.Tag;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -59,7 +61,7 @@ public class OpenApiConfig {
                         .bearerFormat("JWT")));
   }
 
-  private record FieldDoc(String description, Object example) {
+  private record FieldDoc(String description, @Nullable Object example) {
   }
 
   private static final Map<String, FieldDoc> FIELD_DOCS = Map.ofEntries(
@@ -113,7 +115,7 @@ public class OpenApiConfig {
                     new Tag()
                         .name(service.getName())
                         .description(
-                            "gRPC service %s: manage %ss".formatted(service.getFullName(), entity.toLowerCase())));
+                            "gRPC service %s: manage %ss".formatted(service.getFullName(), entity.toLowerCase(Locale.ROOT))));
                 service.getMethods().forEach(method -> addOperation(openApi, service.getName(), entity, method));
               });
     };

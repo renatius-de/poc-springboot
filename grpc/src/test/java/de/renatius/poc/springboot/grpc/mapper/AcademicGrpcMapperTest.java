@@ -13,6 +13,7 @@ import de.renatius.poc.springboot.grpc.v1.SearchStudentsResponse;
 import de.renatius.poc.springboot.grpc.v1.Student;
 
 import org.junit.jupiter.api.Test;
+import org.jspecify.annotations.Nullable;
 import org.mapstruct.factory.Mappers;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -28,7 +29,11 @@ class AcademicGrpcMapperTest {
   @Test
   void mapsStudent() {
     final UUID id = UUID.randomUUID();
-    final Student proto = mapper.toProto(new StudentDto(id, "Ada", "Lovelace"));
+    final @Nullable Student proto = mapper.toProto(new StudentDto(id, "Ada", "Lovelace"));
+    assertThat(proto).isNotNull();
+    if (proto == null) {
+      return;
+    }
     assertThat(proto.getId()).isEqualTo(id.toString());
     assertThat(proto.getFirstName()).isEqualTo("Ada");
     assertThat(proto.getLastName()).isEqualTo("Lovelace");
@@ -44,25 +49,41 @@ class AcademicGrpcMapperTest {
   @Test
   void mapsProfessorWithAndWithoutTitle() {
     final UUID id = UUID.randomUUID();
-    final Professor withTitle = mapper.toProto(new ProfessorDto(id, "Dr.", "Alan", "Turing"));
+    final @Nullable Professor withTitle = mapper.toProto(new ProfessorDto(id, "Dr.", "Alan", "Turing"));
+    assertThat(withTitle).isNotNull();
+    if (withTitle == null) {
+      return;
+    }
     assertThat(withTitle.getId()).isEqualTo(id.toString());
     assertThat(withTitle.getTitle()).isEqualTo("Dr.");
     assertThat(withTitle.getFirstName()).isEqualTo("Alan");
     assertThat(withTitle.getLastName()).isEqualTo("Turing");
-    assertThat(mapper.toProto(new ProfessorDto(id, null, "Alan", "Turing")).getTitle()).isEmpty();
+    final @Nullable Professor withoutTitle = mapper.toProto(new ProfessorDto(id, null, "Alan", "Turing"));
+    assertThat(withoutTitle).isNotNull();
+    if (withoutTitle != null) {
+      assertThat(withoutTitle.getTitle()).isEmpty();
+    }
   }
 
   @Test
   void mapsCourseWithAndWithoutOptionalFields() {
     final UUID id = UUID.randomUUID();
     final UUID professorId = UUID.randomUUID();
-    final Course full = mapper.toProto(new CourseDto(id, "Math", "A1", professorId));
+    final @Nullable Course full = mapper.toProto(new CourseDto(id, "Math", "A1", professorId));
+    assertThat(full).isNotNull();
+    if (full == null) {
+      return;
+    }
     assertThat(full.getId()).isEqualTo(id.toString());
     assertThat(full.getName()).isEqualTo("Math");
     assertThat(full.getRoom()).isEqualTo("A1");
     assertThat(full.getProfessorId()).isEqualTo(professorId.toString());
 
-    final Course minimal = mapper.toProto(new CourseDto(id, "Math", null, null));
+    final @Nullable Course minimal = mapper.toProto(new CourseDto(id, "Math", null, null));
+    assertThat(minimal).isNotNull();
+    if (minimal == null) {
+      return;
+    }
     assertThat(minimal.getRoom()).isEmpty();
     assertThat(minimal.getProfessorId()).isEmpty();
   }

@@ -1,6 +1,7 @@
 package de.renatius.poc.springboot.data.specification;
 
 import org.springframework.data.jpa.domain.Specification;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Locale;
 
@@ -9,7 +10,7 @@ public final class SearchSpecifications {
   private SearchSpecifications() {
   }
 
-  public static <T> Specification<T> likeIgnoreCase(final String field, final String value) {
+  public static <T> @Nullable Specification<T> likeIgnoreCase(final String field, final @Nullable String value) {
     if (value == null || value.isBlank()) {
       return null;
     }

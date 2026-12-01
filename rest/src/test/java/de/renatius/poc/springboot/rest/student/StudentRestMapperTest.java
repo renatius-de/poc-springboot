@@ -7,6 +7,7 @@ import de.renatius.poc.springboot.data.entity.Student;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
+import org.jspecify.annotations.Nullable;
 
 class StudentRestMapperTest {
 
@@ -17,12 +18,16 @@ class StudentRestMapperTest {
     UUID id = UUID.randomUUID();
     Student entity = Student.builder().id(id).firstName("Ada").lastName("L").build();
     assertThat(mapper.toDto(entity)).isEqualTo(new StudentDto(id, "Ada", "L"));
-    assertThat(mapper.toDto(null)).isNull();
+    assertThat(mapper.toDto(null)).isEqualTo(new StudentDto(null, "", ""));
   }
 
   @Test
   void toEntityForCreateIgnoresId() {
-    Student entity = mapper.toEntityForCreate(new StudentDto(UUID.randomUUID(), "Ada", "L"));
+    final @Nullable Student entity = mapper.toEntityForCreate(new StudentDto(UUID.randomUUID(), "Ada", "L"));
+    assertThat(entity).isNotNull();
+    if (entity == null) {
+      return;
+    }
     assertThat(entity.getId()).isNull();
     assertThat(entity.getFirstName()).isEqualTo("Ada");
     assertThat(entity.getLastName()).isEqualTo("L");
@@ -33,7 +38,11 @@ class StudentRestMapperTest {
   @Test
   void toEntityForUpdateUsesPathId() {
     UUID id = UUID.randomUUID();
-    Student entity = mapper.toEntityForUpdate(id, new StudentDto(UUID.randomUUID(), "Ada", "L"));
+    final @Nullable Student entity = mapper.toEntityForUpdate(id, new StudentDto(UUID.randomUUID(), "Ada", "L"));
+    assertThat(entity).isNotNull();
+    if (entity == null) {
+      return;
+    }
     assertThat(entity.getId()).isEqualTo(id);
     assertThat(entity.getFirstName()).isEqualTo("Ada");
     assertThat(entity.getLastName()).isEqualTo("L");

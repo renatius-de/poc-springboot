@@ -1,12 +1,14 @@
 package de.renatius.poc.springboot.security;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
 @ConfigurationProperties(prefix = "app.security")
-public record ApiKeyProperties(String apiKey, List<String> corsAllowedOrigins) {
+public record ApiKeyProperties(String apiKey, @Nullable List<String> corsAllowedOrigins) {
   public ApiKeyProperties {
+    java.util.Objects.requireNonNull(apiKey, "apiKey must not be null");
     corsAllowedOrigins = corsAllowedOrigins == null ? List.of() : List.copyOf(corsAllowedOrigins);
   }
 }

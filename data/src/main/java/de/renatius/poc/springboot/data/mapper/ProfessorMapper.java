@@ -3,21 +3,32 @@ package de.renatius.poc.springboot.data.mapper;
 import de.renatius.poc.springboot.data.config.CentralMapperConfig;
 import de.renatius.poc.springboot.data.dto.ProfessorDto;
 import de.renatius.poc.springboot.data.entity.Professor;
-
-import org.mapstruct.InheritInverseConfiguration;
+import org.jspecify.annotations.Nullable;
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 
 @Mapper(config = CentralMapperConfig.class)
 public interface ProfessorMapper {
 
-  @Mapping(target = "id", source = "id")
-  @Mapping(target = "title", source = "title")
-  @Mapping(target = "firstName", source = "firstName")
-  @Mapping(target = "lastName", source = "lastName")
-  ProfessorDto toDto(Professor professor);
+  default ProfessorDto toDto(final @Nullable Professor professor) {
+    if (professor == null) {
+      return new ProfessorDto(null, null, "", "");
+    }
+    return new ProfessorDto(
+        professor.getId(),
+        professor.getTitle(),
+        professor.getFirstName() == null ? "" : professor.getFirstName(),
+        professor.getLastName() == null ? "" : professor.getLastName());
+  }
 
-  @InheritInverseConfiguration
-  @Mapping(target = "courses", ignore = true)
-  Professor toEntity(ProfessorDto professorDto);
+  default @Nullable Professor toEntity(final @Nullable ProfessorDto professorDto) {
+    if (professorDto == null) {
+      return null;
+    }
+    final Professor professor = new Professor();
+    professor.setId(professorDto.id());
+    professor.setTitle(professorDto.title());
+    professor.setFirstName(professorDto.firstName());
+    professor.setLastName(professorDto.lastName());
+    return professor;
+  }
 }

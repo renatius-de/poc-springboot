@@ -7,6 +7,7 @@ import de.renatius.poc.springboot.data.entity.Course;
 import de.renatius.poc.springboot.data.entity.Professor;
 
 import org.junit.jupiter.api.Test;
+import org.jspecify.annotations.Nullable;
 import org.mapstruct.factory.Mappers;
 
 import java.util.UUID;
@@ -23,7 +24,7 @@ class CourseMapperTest {
         .professor(Professor.builder().id(professorId).build()).build();
 
     assertThat(mapper.toDto(entity)).isEqualTo(new CourseDto(id, "Algorithms", "B-204", professorId));
-    assertThat(mapper.toDto(null)).isNull();
+    assertThat(mapper.toDto(null)).isEqualTo(new CourseDto(null, "", null, null));
   }
 
   @Test
@@ -37,14 +38,17 @@ class CourseMapperTest {
   void toEntityMapsAllFieldsAndIgnoresStudents() {
     final UUID id = UUID.randomUUID();
     final UUID professorId = UUID.randomUUID();
-    final Course entity = mapper.toEntity(new CourseDto(id, "History", "C-3", professorId));
+    final @Nullable Course entity = mapper.toEntity(new CourseDto(id, "History", "C-3", professorId));
 
     assertThat(entity).isNotNull();
+    if (entity == null) {
+      return;
+    }
     assertThat(entity.getId()).isEqualTo(id);
     assertThat(entity.getName()).isEqualTo("History");
     assertThat(entity.getRoom()).isEqualTo("C-3");
     assertThat(entity.getProfessor()).isNotNull();
-    assertThat(entity.getProfessor().getId()).isEqualTo(professorId);
+    assertThat(entity.getProfessor()).extracting(Professor::getId).isEqualTo(professorId);
     assertThat(entity.getStudents()).isEmpty();
     assertThat(mapper.toEntity(null)).isNull();
   }
@@ -61,23 +65,30 @@ class CourseMapperTest {
         .build();
 
     final CourseDto dto = mapper.toDto(source);
-    final Course roundTrip = mapper.toEntity(dto);
+    final @Nullable Course roundTrip = mapper.toEntity(dto);
+    assertThat(roundTrip).isNotNull();
+    if (roundTrip == null) {
+      return;
+    }
 
     assertThat(roundTrip.getId()).isEqualTo(id);
     assertThat(roundTrip.getName()).isEqualTo("Biology");
     assertThat(roundTrip.getRoom()).isEqualTo("D-4");
     assertThat(roundTrip.getProfessor()).isNotNull();
-    assertThat(roundTrip.getProfessor().getId()).isEqualTo(professorId);
+    assertThat(roundTrip.getProfessor()).extracting(Professor::getId).isEqualTo(professorId);
     assertThat(roundTrip.getStudents()).isEmpty();
   }
 
   @Test
   void toEntityHandlesNullValues() {
-    final Course entity = mapper.toEntity(new CourseDto(null, null, null, null));
+    final @Nullable Course entity = mapper.toEntity(new CourseDto(null, "", null, null));
 
     assertThat(entity).isNotNull();
+    if (entity == null) {
+      return;
+    }
     assertThat(entity.getId()).isNull();
-    assertThat(entity.getName()).isNull();
+    assertThat(entity.getName()).isEqualTo("");
     assertThat(entity.getRoom()).isNull();
     assertThat(entity.getProfessor()).isNull();
     assertThat(entity.getStudents()).isEmpty();
@@ -87,8 +98,11 @@ class CourseMapperTest {
   void mapProfessorHandlesNullAndNonNull() {
     assertThat(mapper.mapProfessor(null)).isNull();
     final UUID professorId = UUID.randomUUID();
-    final Professor professor = mapper.mapProfessor(professorId);
+    final @Nullable Professor professor = mapper.mapProfessor(professorId);
     assertThat(professor).isNotNull();
+    if (professor == null) {
+      return;
+    }
     assertThat(professor.getId()).isEqualTo(professorId);
   }
 }

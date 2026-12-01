@@ -23,6 +23,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Controller;
 import org.springframework.util.StringUtils;
 
@@ -51,16 +52,22 @@ public class AcademicController {
   @WithSpan
   @QueryMapping
   public StudentPage students(
-      @Argument final String firstName,
-      @Argument final String lastName,
+      @Argument final @Nullable String firstName,
+      @Argument final @Nullable String lastName,
       @Argument final int page,
       @Argument final int size) {
     Specification<Student> specification = (root, query, criteriaBuilder) -> criteriaBuilder.conjunction();
     if (firstName != null && !firstName.isBlank()) {
-      specification = specification.and(SearchSpecifications.likeIgnoreCase("firstName", firstName));
+      final Specification<Student> filter = SearchSpecifications.likeIgnoreCase("firstName", firstName);
+      if (filter != null) {
+        specification = specification.and(filter);
+      }
     }
     if (lastName != null && !lastName.isBlank()) {
-      specification = specification.and(SearchSpecifications.likeIgnoreCase("lastName", lastName));
+      final Specification<Student> filter = SearchSpecifications.likeIgnoreCase("lastName", lastName);
+      if (filter != null) {
+        specification = specification.and(filter);
+      }
     }
 
     final Page<StudentDto> result = studentRepository
@@ -79,8 +86,12 @@ public class AcademicController {
   @MutationMapping
   public StudentDto createStudent(@Argument final StudentInput input) {
     validateStudent(input);
+    final Student student = studentMapper.toEntity(new StudentDto(null, input.firstName, input.lastName));
+    if (student == null) {
+      throw new IllegalArgumentException("Student input could not be mapped");
+    }
     final Student saved = studentRepository
-        .save(studentMapper.toEntity(new StudentDto(null, input.firstName, input.lastName)));
+        .save(student);
 
     return studentMapper.toDto(saved);
   }
@@ -119,16 +130,22 @@ public class AcademicController {
   @WithSpan
   @QueryMapping
   public ProfessorPage professors(
-      @Argument final String firstName,
-      @Argument final String lastName,
+      @Argument final @Nullable String firstName,
+      @Argument final @Nullable String lastName,
       @Argument final int page,
       @Argument final int size) {
     Specification<Professor> specification = (root, query, criteriaBuilder) -> criteriaBuilder.conjunction();
     if (firstName != null && !firstName.isBlank()) {
-      specification = specification.and(SearchSpecifications.likeIgnoreCase("firstName", firstName));
+      final Specification<Professor> filter = SearchSpecifications.likeIgnoreCase("firstName", firstName);
+      if (filter != null) {
+        specification = specification.and(filter);
+      }
     }
     if (lastName != null && !lastName.isBlank()) {
-      specification = specification.and(SearchSpecifications.likeIgnoreCase("lastName", lastName));
+      final Specification<Professor> filter = SearchSpecifications.likeIgnoreCase("lastName", lastName);
+      if (filter != null) {
+        specification = specification.and(filter);
+      }
     }
 
     final Page<ProfessorDto> result = professorRepository
@@ -147,8 +164,12 @@ public class AcademicController {
   @MutationMapping
   public ProfessorDto createProfessor(@Argument final ProfessorInput input) {
     validateProfessor(input);
+    final Professor professor = professorMapper.toEntity(new ProfessorDto(null, input.title, input.firstName, input.lastName));
+    if (professor == null) {
+      throw new IllegalArgumentException("Professor input could not be mapped");
+    }
     final Professor saved = professorRepository.save(
-        professorMapper.toEntity(new ProfessorDto(null, input.title, input.firstName, input.lastName)));
+        professor);
 
     return professorMapper.toDto(saved);
   }
@@ -187,10 +208,13 @@ public class AcademicController {
 
   @WithSpan
   @QueryMapping
-  public CoursePage courses(@Argument final String name, @Argument final int page, @Argument final int size) {
+  public CoursePage courses(@Argument final @Nullable String name, @Argument final int page, @Argument final int size) {
     Specification<Course> specification = (root, query, criteriaBuilder) -> criteriaBuilder.conjunction();
     if (name != null && !name.isBlank()) {
-      specification = specification.and(SearchSpecifications.likeIgnoreCase("name", name));
+      final Specification<Course> filter = SearchSpecifications.likeIgnoreCase("name", name);
+      if (filter != null) {
+        specification = specification.and(filter);
+      }
     }
     final Page<CourseDto> result = courseRepository
         .findAll(specification, PageRequest.of(page, size, Sort.by("name").ascending()))
