@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import de.renatius.poc.springboot.data.entity.Course;
 import de.renatius.poc.springboot.data.entity.Professor;
+import de.renatius.poc.springboot.data.entity.Student;
 import de.renatius.poc.springboot.data.repository.CourseRepository;
 import de.renatius.poc.springboot.data.repository.ProfessorRepository;
 import de.renatius.poc.springboot.data.repository.StudentRepository;
@@ -310,6 +311,55 @@ class AcademicControllerIT extends AbstractTestcontainersTest {
             .document("query ($id: ID!) { student(id: $id) { id } }")
             .variable("id", "not-a-uuid")
             .execute());
+  }
+
+  @Test
+  void shouldSearchStudentsAndProfessorsByLastName() {
+    final String lastName = "Lovelace-" + UUID.randomUUID();
+    final var student =
+        studentRepository.save(
+            Student.builder().firstName("Ada").lastName(lastName).build());
+    final var professor =
+        professorRepository.save(
+            Professor.builder().firstName("Grace").lastName(lastName).build());
+
+    graphQlTester
+        .document(
+            """
+            query ($lastName: String!, $page: Int!, $size: Int!) {
+                students(lastName: $lastName, page: $page, size: $size) {
+                    content { id lastName }
+                }
+            }
+            """)
+        .variable("lastName", lastName)
+        .variable("page", 0)
+        .variable("size", 5)
+        .execute()
+        .path("students.content[0].id")
+        .entity(String.class)
+        .isEqualTo(
+            Objects.requireNonNull(student.getId(), "Expected saved student to have an ID.")
+                .toString());
+
+    graphQlTester
+        .document(
+            """
+            query ($lastName: String!, $page: Int!, $size: Int!) {
+                professors(lastName: $lastName, page: $page, size: $size) {
+                    content { id lastName }
+                }
+            }
+            """)
+        .variable("lastName", lastName)
+        .variable("page", 0)
+        .variable("size", 5)
+        .execute()
+        .path("professors.content[0].id")
+        .entity(String.class)
+        .isEqualTo(
+            Objects.requireNonNull(professor.getId(), "Expected saved professor to have an ID.")
+                .toString());
   }
 
   private static void assertSingleGraphQlError(final GraphQlTester.Response response) {

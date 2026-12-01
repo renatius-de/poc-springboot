@@ -41,4 +41,39 @@ class EntityEqualityTest {
     assertThat(Course.builder().id(id).build()).isEqualTo(Course.builder().id(id).build());
     assertThat(Professor.builder().id(id).build()).isEqualTo(Professor.builder().id(id).build());
   }
+
+  @Test
+  void keepsProfessorCourseAndStudentCourseAssociationsBidirectional() {
+    final Professor firstProfessor =
+        Professor.builder().firstName("Ada").lastName("Lovelace").build();
+    final Professor secondProfessor =
+        Professor.builder().firstName("Grace").lastName("Hopper").build();
+    final Course course = Course.builder().name("Compilers").build();
+    final Student student = Student.builder().firstName("Alan").lastName("Turing").build();
+
+    firstProfessor.addCourse(null);
+    firstProfessor.addCourse(course);
+    firstProfessor.addCourse(course);
+    assertThat(course.getProfessor()).isSameAs(firstProfessor);
+    assertThat(firstProfessor.getCourses()).containsExactly(course);
+
+    secondProfessor.addCourse(course);
+    assertThat(firstProfessor.getCourses()).isEmpty();
+    assertThat(secondProfessor.getCourses()).containsExactly(course);
+
+    secondProfessor.removeCourse(null);
+    secondProfessor.removeCourse(course);
+    assertThat(course.getProfessor()).isNull();
+    assertThat(secondProfessor.getCourses()).isEmpty();
+
+    student.addCourse(null);
+    student.addCourse(course);
+    student.addCourse(course);
+    assertThat(course.getStudents()).containsExactly(student);
+
+    student.removeCourse(null);
+    student.removeCourse(course);
+    assertThat(student.getCourses()).isEmpty();
+    assertThat(course.getStudents()).isEmpty();
+  }
 }
