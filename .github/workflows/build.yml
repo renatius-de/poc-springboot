@@ -64,6 +64,7 @@ jobs:
           args: >
             -Dsonar.organization=renatius-de
             -Dsonar.projectKey=renatius-de_poc-springboot
+            -Dsonar.coverage.jacoco.xmlReportPaths=build/reports/jacoco/aggregate/combined/jacocoAggregateReport.xml
 
       - name: Upload Gradle build output
         uses: actions/upload-artifact@v7
