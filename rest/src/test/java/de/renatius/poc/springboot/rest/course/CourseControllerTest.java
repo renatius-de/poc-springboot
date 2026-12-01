@@ -64,6 +64,7 @@ class CourseControllerTest {
         .isEqualTo(new CourseDto(courseId, "Algorithms", "A-1", professorId));
   }
 
+  @SuppressWarnings("unchecked")
   @Test
   void readsAndSearchesCourses() {
     final UUID id = UUID.randomUUID();
