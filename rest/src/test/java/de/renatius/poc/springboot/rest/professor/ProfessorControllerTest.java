@@ -38,7 +38,7 @@ class ProfessorControllerTest {
   private ProfessorController controller;
 
   @BeforeEach
-  public void setUp() {
+  void setUp() {
     controller = new ProfessorController(repository, mapper);
   }
 
@@ -107,7 +107,9 @@ class ProfessorControllerTest {
     assertThatThrownBy(() -> controller.create(null))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessage("Request body must not be null");
-    assertThatThrownBy(() -> controller.create(new ProfessorDto(null, null, "", "Lovelace")))
+    
+    final var request = new ProfessorDto(null, null, "", "Lovelace");
+    assertThatThrownBy(() -> controller.create(request))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessage("firstName must not be blank");
 

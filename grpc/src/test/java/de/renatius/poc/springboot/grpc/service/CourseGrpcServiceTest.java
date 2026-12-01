@@ -51,7 +51,7 @@ class CourseGrpcServiceTest {
   private CourseGrpcService service;
 
   @BeforeEach
-  public void setUp() {
+  void setUp() {
     service =
         new CourseGrpcService(
             courseRepository,

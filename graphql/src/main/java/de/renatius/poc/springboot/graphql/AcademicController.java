@@ -14,8 +14,8 @@ import de.renatius.poc.springboot.data.repository.ProfessorRepository;
 import de.renatius.poc.springboot.data.repository.StudentRepository;
 import de.renatius.poc.springboot.data.specification.SearchSpecifications;
 
-import io.opentelemetry.instrumentation.annotations.WithSpan;
 import lombok.RequiredArgsConstructor;
+
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -27,12 +27,22 @@ import org.springframework.graphql.data.method.annotation.QueryMapping;
 import org.springframework.stereotype.Controller;
 import org.springframework.util.StringUtils;
 
+import io.opentelemetry.instrumentation.annotations.WithSpan;
+
 import java.util.List;
 import java.util.UUID;
 
 @Controller
 @RequiredArgsConstructor
 public class AcademicController {
+
+  private static final String RESOURCE_STUDENT = "Student";
+  private static final String RESOURCE_PROFESSOR = "Professor";
+  private static final String RESOURCE_COURSE = "Course";
+
+  private static final String NAME = "name";
+  private static final String LAST_NAME = "lastName";
+  private static final String FIRST_NAME = "firstName";
 
   private final StudentRepository studentRepository;
   private final ProfessorRepository professorRepository;
@@ -47,7 +57,7 @@ public class AcademicController {
     final UUID uuid = parseUuid(id);
 
     return studentMapper.toDto(
-        studentRepository.findById(uuid).orElseThrow(() -> notFound("Student", uuid)));
+        studentRepository.findById(uuid).orElseThrow(() -> notFound(RESOURCE_STUDENT, uuid)));
   }
 
   @WithSpan
@@ -61,14 +71,14 @@ public class AcademicController {
         (root, query, criteriaBuilder) -> criteriaBuilder.conjunction();
     if (firstName != null && !firstName.isBlank()) {
       final Specification<Student> filter =
-          SearchSpecifications.likeIgnoreCase("firstName", firstName);
+          SearchSpecifications.likeIgnoreCase(FIRST_NAME, firstName);
       if (filter != null) {
         specification = specification.and(filter);
       }
     }
     if (lastName != null && !lastName.isBlank()) {
       final Specification<Student> filter =
-          SearchSpecifications.likeIgnoreCase("lastName", lastName);
+          SearchSpecifications.likeIgnoreCase(LAST_NAME, lastName);
       if (filter != null) {
         specification = specification.and(filter);
       }
@@ -78,7 +88,7 @@ public class AcademicController {
         studentRepository
             .findAll(
                 specification,
-                PageRequest.of(page, size, Sort.by("lastName", "firstName").ascending()))
+                PageRequest.of(page, size, Sort.by(LAST_NAME, FIRST_NAME).ascending()))
             .map(studentMapper::toDto);
 
     return new StudentPage(
@@ -109,7 +119,7 @@ public class AcademicController {
     final UUID uuid = parseUuid(id);
     validateStudent(input);
     final Student existing =
-        studentRepository.findById(uuid).orElseThrow(() -> notFound("Student", uuid));
+        studentRepository.findById(uuid).orElseThrow(() -> notFound(RESOURCE_STUDENT, uuid));
     existing.setFirstName(input.firstName);
     existing.setLastName(input.lastName);
 
@@ -121,7 +131,7 @@ public class AcademicController {
   public boolean deleteStudent(@Argument final String id) {
     final UUID uuid = parseUuid(id);
     final Student existing =
-        studentRepository.findById(uuid).orElseThrow(() -> notFound("Student", uuid));
+        studentRepository.findById(uuid).orElseThrow(() -> notFound(RESOURCE_STUDENT, uuid));
     studentRepository.delete(existing);
 
     return true;
@@ -133,7 +143,7 @@ public class AcademicController {
     final UUID uuid = parseUuid(id);
 
     return professorMapper.toDto(
-        professorRepository.findById(uuid).orElseThrow(() -> notFound("Professor", uuid)));
+        professorRepository.findById(uuid).orElseThrow(() -> notFound(RESOURCE_PROFESSOR, uuid)));
   }
 
   @WithSpan
@@ -147,14 +157,14 @@ public class AcademicController {
         (root, query, criteriaBuilder) -> criteriaBuilder.conjunction();
     if (firstName != null && !firstName.isBlank()) {
       final Specification<Professor> filter =
-          SearchSpecifications.likeIgnoreCase("firstName", firstName);
+          SearchSpecifications.likeIgnoreCase(FIRST_NAME, firstName);
       if (filter != null) {
         specification = specification.and(filter);
       }
     }
     if (lastName != null && !lastName.isBlank()) {
       final Specification<Professor> filter =
-          SearchSpecifications.likeIgnoreCase("lastName", lastName);
+          SearchSpecifications.likeIgnoreCase(LAST_NAME, lastName);
       if (filter != null) {
         specification = specification.and(filter);
       }
@@ -164,7 +174,7 @@ public class AcademicController {
         professorRepository
             .findAll(
                 specification,
-                PageRequest.of(page, size, Sort.by("lastName", "firstName").ascending()))
+                PageRequest.of(page, size, Sort.by(LAST_NAME, FIRST_NAME).ascending()))
             .map(professorMapper::toDto);
 
     return new ProfessorPage(
@@ -197,7 +207,7 @@ public class AcademicController {
     final UUID uuid = parseUuid(id);
     validateProfessor(input);
     final Professor existing =
-        professorRepository.findById(uuid).orElseThrow(() -> notFound("Professor", uuid));
+        professorRepository.findById(uuid).orElseThrow(() -> notFound(RESOURCE_PROFESSOR, uuid));
     existing.setTitle(input.title);
     existing.setFirstName(input.firstName);
     existing.setLastName(input.lastName);
@@ -210,7 +220,7 @@ public class AcademicController {
   public boolean deleteProfessor(@Argument final String id) {
     final UUID uuid = parseUuid(id);
     final Professor existing =
-        professorRepository.findById(uuid).orElseThrow(() -> notFound("Professor", uuid));
+        professorRepository.findById(uuid).orElseThrow(() -> notFound(RESOURCE_PROFESSOR, uuid));
     professorRepository.delete(existing);
 
     return true;
@@ -222,7 +232,7 @@ public class AcademicController {
     final UUID uuid = parseUuid(id);
 
     return courseMapper.toDto(
-        courseRepository.findById(uuid).orElseThrow(() -> notFound("Course", uuid)));
+        courseRepository.findById(uuid).orElseThrow(() -> notFound(RESOURCE_COURSE, uuid)));
   }
 
   @WithSpan
@@ -232,14 +242,14 @@ public class AcademicController {
     Specification<Course> specification =
         (root, query, criteriaBuilder) -> criteriaBuilder.conjunction();
     if (name != null && !name.isBlank()) {
-      final Specification<Course> filter = SearchSpecifications.likeIgnoreCase("name", name);
+      final Specification<Course> filter = SearchSpecifications.likeIgnoreCase(NAME, name);
       if (filter != null) {
         specification = specification.and(filter);
       }
     }
     final Page<CourseDto> result =
         courseRepository
-            .findAll(specification, PageRequest.of(page, size, Sort.by("name").ascending()))
+            .findAll(specification, PageRequest.of(page, size, Sort.by(NAME).ascending()))
             .map(courseMapper::toDto);
 
     return new CoursePage(
@@ -270,7 +280,7 @@ public class AcademicController {
     final UUID uuid = parseUuid(id);
     validateCourse(input);
     final Course existing =
-        courseRepository.findById(uuid).orElseThrow(() -> notFound("Course", uuid));
+        courseRepository.findById(uuid).orElseThrow(() -> notFound(RESOURCE_COURSE, uuid));
     existing.setName(input.name);
     existing.setRoom(input.room);
     existing.setProfessor(professorRepository.getReferenceById(input.professorId));
@@ -283,7 +293,7 @@ public class AcademicController {
   public boolean deleteCourse(@Argument final String id) {
     final UUID uuid = parseUuid(id);
     final Course existing =
-        courseRepository.findById(uuid).orElseThrow(() -> notFound("Course", uuid));
+        courseRepository.findById(uuid).orElseThrow(() -> notFound(RESOURCE_COURSE, uuid));
     courseRepository.delete(existing);
 
     return true;

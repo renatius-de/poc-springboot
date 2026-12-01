@@ -48,7 +48,7 @@ class StudentGrpcServiceTest {
   private StudentGrpcService service;
 
   @BeforeEach
-  public void setUp() {
+  void setUp() {
     service =
         new StudentGrpcService(
             repository,
