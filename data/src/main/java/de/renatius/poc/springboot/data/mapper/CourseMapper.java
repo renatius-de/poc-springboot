@@ -4,9 +4,11 @@ import de.renatius.poc.springboot.data.config.CentralMapperConfig;
 import de.renatius.poc.springboot.data.dto.CourseDto;
 import de.renatius.poc.springboot.data.entity.Course;
 import de.renatius.poc.springboot.data.entity.Professor;
-import java.util.UUID;
+
 import org.jspecify.annotations.Nullable;
 import org.mapstruct.Mapper;
+
+import java.util.UUID;
 
 @Mapper(config = CentralMapperConfig.class)
 public interface CourseMapper {

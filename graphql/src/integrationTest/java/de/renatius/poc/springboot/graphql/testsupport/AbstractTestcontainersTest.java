@@ -2,6 +2,7 @@ package de.renatius.poc.springboot.graphql.testsupport;
 
 import de.renatius.poc.springboot.graphql.GraphqlApplication;
 import de.renatius.poc.springboot.testsupport.AbstractPostgresMongoTestcontainersTest;
+
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;

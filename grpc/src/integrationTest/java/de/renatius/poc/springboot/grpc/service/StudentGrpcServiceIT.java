@@ -13,13 +13,15 @@ import de.renatius.poc.springboot.grpc.v1.SearchPageRequest;
 import de.renatius.poc.springboot.grpc.v1.SearchStudentsRequest;
 import de.renatius.poc.springboot.grpc.v1.StudentServiceGrpc;
 import de.renatius.poc.springboot.grpc.v1.UpdateStudentRequest;
+
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
-import java.util.Objects;
-import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+
+import java.util.Objects;
+import java.util.UUID;
 
 class StudentGrpcServiceIT extends AbstractTestcontainersTest {
 

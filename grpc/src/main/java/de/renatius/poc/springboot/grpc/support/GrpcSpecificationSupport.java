@@ -1,6 +1,7 @@
 package de.renatius.poc.springboot.grpc.support;
 
 import de.renatius.poc.springboot.data.specification.SearchSpecifications;
+
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.jpa.domain.Specification;
 

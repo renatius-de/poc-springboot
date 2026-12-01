@@ -1,7 +1,6 @@
 {
   "recommendations": [
     "editorconfig.editorconfig",
-    "ilkka.google-java-format",
     "redhat.java",
     "vmware.vscode-spring-boot",
     "vscjava.vscode-gradle",

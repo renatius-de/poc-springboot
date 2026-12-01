@@ -2,11 +2,13 @@ package de.renatius.poc.springboot.rest.exception;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import jakarta.validation.ConstraintViolationException;
-import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.mock.web.MockHttpServletRequest;
+
+import jakarta.validation.ConstraintViolationException;
+
+import java.util.Set;
 
 class GlobalRestExceptionHandlerTest {
 
