@@ -64,6 +64,7 @@ class ProfessorControllerTest {
     assertThat(response.getBody()).isEqualTo(new ProfessorDto(id, "Dr.", "Ada", "Lovelace"));
   }
 
+  @SuppressWarnings("unchecked")
   @Test
   void readsAndSearchesProfessors() {
     final UUID id = UUID.randomUUID();

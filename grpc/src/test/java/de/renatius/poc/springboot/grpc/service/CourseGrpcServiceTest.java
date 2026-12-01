@@ -20,8 +20,7 @@ import de.renatius.poc.springboot.grpc.v1.SearchPageRequest;
 import de.renatius.poc.springboot.grpc.v1.UpdateCourseRequest;
 
 import com.google.protobuf.Empty;
-import io.grpc.Status;
-import io.grpc.StatusRuntimeException;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -34,6 +33,9 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+
+import io.grpc.Status;
+import io.grpc.StatusRuntimeException;
 
 import java.util.List;
 import java.util.Optional;
@@ -120,6 +122,7 @@ class CourseGrpcServiceTest {
     verify(courseRepository).delete(course);
   }
 
+  @SuppressWarnings("unchecked")
   @Test
   void searchesCoursesWithPageableResults() {
     final Course course = Course.builder().name("Algorithms").room("A-1").build();
