@@ -19,4 +19,10 @@ public final class GrpcSpecificationSupport {
         ? (root, query, criteriaBuilder) -> criteriaBuilder.conjunction()
         : specification;
   }
+
+  public static <T> Specification<T> personNameLike(
+      final @Nullable String firstName, final @Nullable String lastName) {
+    return GrpcSpecificationSupport.<T>likeIgnoreCase("firstName", firstName)
+        .and(likeIgnoreCase("lastName", lastName));
+  }
 }

@@ -4,7 +4,9 @@ import org.gradle.api.plugins.quality.CheckstyleExtension
 import org.gradle.api.plugins.quality.Pmd
 import org.gradle.api.plugins.quality.PmdExtension
 import org.gradle.api.Project
+import org.gradle.process.CommandLineArgumentProvider
 import org.gradle.api.file.FileTree
+import org.gradle.api.tasks.JavaExec
 import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.api.tasks.SourceSetContainer
@@ -194,6 +196,33 @@ subprojects {
         ruleSetFiles = files(rootProject.file("pmd/pmd-test-ruleset.xml"))
     }
 
+    val cpd = configurations.create("cpd") {
+        isCanBeConsumed = false
+        isCanBeResolved = true
+    }
+    dependencies.add(cpd.name, catalog.findLibrary("pmd-cli").get())
+    dependencies.add(cpd.name, catalog.findLibrary("pmd-java").get())
+
+    val cpdReport = layout.buildDirectory.file("reports/cpd/cpdMain.xml")
+    val cpdCheck = tasks.register<JavaExec>("cpdCheck") {
+        group = "verification"
+        description = "Detects copy-pasted code in main sources with PMD CPD"
+        val mainJava = sourceSets.getByName("main").java.srcDirs.filter {
+            it.isDirectory && !it.toPath().startsWith(generatedSourcesDirectory)
+        }
+        onlyIf { mainJava.isNotEmpty() }
+        inputs.files(mainJava)
+        outputs.file(cpdReport)
+        classpath = cpd
+        mainClass.set("net.sourceforge.pmd.cli.PmdCli")
+        argumentProviders.add(CommandLineArgumentProvider {
+            listOf("cpd", "--language", "java", "--minimum-tokens", "100", "--format", "xml",
+                "--report-file", cpdReport.get().asFile.absolutePath) +
+                mainJava.flatMap { listOf("--dir", it.absolutePath) }
+        })
+        doFirst { cpdReport.get().asFile.parentFile.mkdirs() }
+    }
+
     tasks.withType<SpotBugsTask>().configureEach {
         ignoreFailures = false
         excludeFilter.set(rootProject.layout.projectDirectory.file("spotbugs/spotbugs-exclude.xml"))
@@ -282,6 +311,7 @@ subprojects {
     tasks.named("check") {
         dependsOn(tasks.withType<Checkstyle>())
         dependsOn(tasks.withType<Pmd>())
+        dependsOn(cpdCheck)
         dependsOn(tasks.withType<SpotBugsTask>())
         dependsOn("pitest")
         dependsOn(integrationTestTask)
