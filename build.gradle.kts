@@ -22,6 +22,7 @@ plugins {
     alias(libs.plugins.protobuf) apply false
     alias(libs.plugins.pitest) apply false
     alias(libs.plugins.errorprone) apply false
+    alias(libs.plugins.sonarqube)
     id("jacoco")
 }
 
@@ -451,6 +452,48 @@ val jacocoAggregateCoverageVerification =
             }
         }
     }
+
+val aggregateJaCoCoReportPath =
+    layout.buildDirectory.file(
+        "reports/jacoco/aggregate/combined/jacocoAggregateReport.xml"
+    ).get().asFile.absolutePath
+
+sonar {
+    properties {
+        property("sonar.organization", "renatius-de")
+        property("sonar.projectKey", "renatius-de_poc-springboot")
+        property("sonar.coverage.jacoco.xmlReportPaths", aggregateJaCoCoReportPath)
+        property("sonar.qualitygate.wait", "true")
+        property("sonar.qualitygate.timeout", "300")
+    }
+}
+
+subprojects {
+    val sourceSets = extensions.getByType<SourceSetContainer>()
+    val testSourceDirectories = listOf("test", "integrationTest")
+        .flatMap { sourceSetName -> sourceSets.getByName(sourceSetName).allSource.srcDirs }
+        .filter { it.isDirectory }
+        .toSet()
+
+    sonar {
+        properties {
+            property("sonar.tests", testSourceDirectories)
+            property("sonar.coverage.jacoco.xmlReportPaths", aggregateJaCoCoReportPath)
+            if (project.name == "test-utils") {
+                property("sonar.sources", emptyList<File>())
+                property(
+                    "sonar.java.test.binaries",
+                    sourceSets.getByName("main").output.classesDirs.files +
+                        sourceSets.getByName("test").output.classesDirs.files
+                )
+            }
+        }
+    }
+}
+
+tasks.named("sonar") {
+    dependsOn(jacocoAggregateReport)
+}
 
 subprojects {
     tasks.named("check") {

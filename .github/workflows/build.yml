@@ -54,7 +54,12 @@ jobs:
       - name: Build and verify with Gradle Wrapper
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew --no-daemon clean build jacocoAggregateReport
+        run: ./gradlew --no-daemon clean build
+
+      - name: SonarQube Scan
+        run: ./gradlew --no-daemon jacocoAggregateReport sonar
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
       - name: Upload Gradle build output
         uses: actions/upload-artifact@v7
@@ -63,15 +68,3 @@ jobs:
           path: "**/build/"
           if-no-files-found: error
           retention-days: 7
-
-      - name: SonarQube Scan
-        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        with:
-          args: >
-            -Dsonar.organization=renatius-de
-            -Dsonar.projectKey=renatius-de_poc-springboot
-            -Dsonar.coverage.jacoco.xmlReportPaths=${{ github.workspace }}/build/reports/jacoco/aggregate/combined/jacocoAggregateReport.xml
-            -Dsonar.qualitygate.wait=true
-            -Dsonar.qualitygate.timeout=300
