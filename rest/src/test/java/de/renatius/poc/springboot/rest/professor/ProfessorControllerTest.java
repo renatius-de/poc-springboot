@@ -107,7 +107,7 @@ class ProfessorControllerTest {
     assertThatThrownBy(() -> controller.create(null))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessage("Request body must not be null");
-    
+
     final var request = new ProfessorDto(null, null, "", "Lovelace");
     assertThatThrownBy(() -> controller.create(request))
         .isInstanceOf(IllegalArgumentException.class)

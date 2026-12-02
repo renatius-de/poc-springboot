@@ -54,7 +54,15 @@ jobs:
       - name: Build and verify with Gradle Wrapper
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew --no-daemon clean build
+        run: ./gradlew --no-daemon clean build jacocoAggregateReport
+
+      - name: Verify aggregated JaCoCo report
+        run: |
+          report="build/reports/jacoco/aggregate/combined/jacocoAggregateReport.xml"
+          if [[ ! -s "$report" ]]; then
+            echo "::error::Aggregated JaCoCo XML report is missing or empty: $report"
+            exit 1
+          fi
 
       - name: SonarQube Scan
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
