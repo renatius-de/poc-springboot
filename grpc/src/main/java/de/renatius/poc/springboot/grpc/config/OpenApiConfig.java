@@ -162,7 +162,7 @@ public class OpenApiConfig {
     final String description =
         OPERATION_DOCS
             .getOrDefault(verb, "gRPC call " + method.getName())
-            .formatted(entity.toLowerCase());
+            .formatted(entity.toLowerCase(Locale.ROOT));
     final Operation operation =
         new Operation()
             .addTagsItem(serviceName)

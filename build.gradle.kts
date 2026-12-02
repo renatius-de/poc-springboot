@@ -179,7 +179,6 @@ subprojects {
     )
 
     tasks.withType<Pmd>().configureEach {
-        enabled = false
         ignoreFailures = false
         maxFailures = 0
         exclude { file -> file.file.toPath().startsWith(generatedSourcesDirectory) }
@@ -188,6 +187,11 @@ subprojects {
             html.required.set(false)
             xml.outputLocation.set(layout.buildDirectory.file("reports/pmd/${name}.xml"))
         }
+    }
+
+    tasks.withType<Pmd>().matching { it.name != "pmdMain" }.configureEach {
+        ruleSets = emptyList()
+        ruleSetFiles = files(rootProject.file("pmd/pmd-test-ruleset.xml"))
     }
 
     tasks.withType<SpotBugsTask>().configureEach {

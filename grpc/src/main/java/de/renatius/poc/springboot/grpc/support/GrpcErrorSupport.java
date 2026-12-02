@@ -44,7 +44,7 @@ public final class GrpcErrorSupport {
       final T response = supplier.get();
       observer.onNext(response);
       observer.onCompleted();
-    } catch (final Exception exception) {
+    } catch (final Exception exception) { // NOPMD - gRPC boundary must map every failure to a status
       final Status status = GrpcExceptionMapper.toStatus(exception);
       if (status.getCode() == Status.Code.INTERNAL) {
         log.error("Unexpected error while handling gRPC call", exception);

@@ -23,6 +23,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -71,7 +72,7 @@ public class StudentController {
               + " JSON, or constraint violation",
       content =
           @Content(
-              mediaType = "application/problem+json",
+              mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
               schema = @Schema(implementation = ProblemDetail.class)))
   @WithSpan
   @PostMapping
@@ -102,7 +103,7 @@ public class StudentController {
       description = "No student exists with the given id",
       content =
           @Content(
-              mediaType = "application/problem+json",
+              mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
               schema = @Schema(implementation = ProblemDetail.class)))
   @WithSpan
   @GetMapping("/{id:[0-9a-fA-F\\-]{36}}")
@@ -131,14 +132,14 @@ public class StudentController {
               + " JSON, or constraint violation",
       content =
           @Content(
-              mediaType = "application/problem+json",
+              mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
               schema = @Schema(implementation = ProblemDetail.class)))
   @ApiResponse(
       responseCode = "404",
       description = "No student exists with the given id",
       content =
           @Content(
-              mediaType = "application/problem+json",
+              mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
               schema = @Schema(implementation = ProblemDetail.class)))
   @WithSpan
   @PutMapping("/{id}")
@@ -168,7 +169,7 @@ public class StudentController {
       description = "No student exists with the given id",
       content =
           @Content(
-              mediaType = "application/problem+json",
+              mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
               schema = @Schema(implementation = ProblemDetail.class)))
   @WithSpan
   @DeleteMapping("/{id}")
@@ -194,7 +195,7 @@ public class StudentController {
               + " JSON, or constraint violation",
       content =
           @Content(
-              mediaType = "application/problem+json",
+              mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
               schema = @Schema(implementation = ProblemDetail.class)))
   @WithSpan
   @GetMapping("/search")
