@@ -8,39 +8,42 @@ applyTo: "**/*.java,**/pom.xml,**/build.gradle,**/build.gradle.kts,**/applicatio
 
 ## Scope and priorities
 
-- Apply these rules to Java source, tests, build files, and Spring Boot or Quarkus configuration.
-- Preserve the existing public contract, repository conventions, and supported runtime unless the task explicitly changes them.
-- Prefer the simplest design that is correct, observable, secure, and easy to maintain.
-- Verify the project's actual Java, framework, JUnit, Mockito, and Testcontainers versions before using version-specific APIs.
-- Resolve conflicts in this order: explicit user requirements, repository conventions, these standards, then general style preferences.
-- This rule covers Java implementation and testing only. It does not define OpenAPI authoring, README approval, or documentation language rules.
+Apply to Java source/tests, build files, and Spring Boot/Quarkus configuration. Preserve public contracts, repository conventions, and supported runtime unless explicitly changed; prefer the simplest correct, observable, secure, maintainable design. Verify actual Java/framework/JUnit/Mockito/Testcontainers versions before using version-specific APIs. Resolve conflicts by priority: user requirements, repository conventions, these standards, general style. This rule covers Java implementation/testing, not OpenAPI, README approval, or documentation language.
 
 ## Architecture & coding standards
 
-- Use records consistently for immutable DTOs and value objects. Use a class only when identity, mutability, inheritance, or framework requirements require it.
-- Use pattern matching for `instanceof` and `switch`, as well as switch expressions, when this removes casts, flag fields, or nested conditions.
-- Use sealed interfaces or classes for closed domain hierarchies and ensure switch expressions cover every permitted variant.
-- Use virtual threads by default for I/O-bound workloads and blocking tasks. Define timeouts, cancellation, and failure semantics; do not use them as a substitute for CPU scaling and avoid pinning through long `synchronized` blocks or native calls.
-- Use structured concurrency when dependent tasks must be started, completed, or cancelled as a unit and the project version supports it.
-- Keep methods small, use guard clauses, and separate validation, orchestration, persistence, and presentation.
-- Use constructor injection exclusively and stateless components by default. Make state, lifecycle, and thread-safety requirements explicit when state is necessary.
-- Prefer standard Java and framework facilities. Use Lombok or MapStruct only when established by repository convention or when they clearly reduce repetitive code.
-- Do not introduce speculative abstractions, global mutable state, unnecessary reflection, or blocking calls into reactive flows.
+- Use records for immutable DTOs/value objects unless identity, mutability, inheritance, or framework needs require classes. Use `instanceof`/`switch` pattern matching and switch expressions to remove casts, flags, or nesting; use sealed types for closed hierarchies and exhaustively handle variants.
+- Default to virtual threads for I/O-bound/blocking work; define timeout, cancellation, and failure behavior; never use them for CPU scaling or pin them with long `synchronized`/native calls. Use structured concurrency for dependent task groups when supported.
+- Keep methods small, use guards, and separate validation, orchestration, persistence, and presentation. Use constructor injection and stateless components by default; make necessary state/lifecycle/thread-safety explicit.
+- Prefer standard facilities; use Lombok/MapStruct only when established or clearly reducing repetition. Avoid speculative abstractions, global mutable state, needless reflection, and blocking in reactive flows.
+
+## Stream API standards
+
+- Prefer the Stream API for declarative, non-mutating data transformation and query pipelines, especially filtering, mapping, grouping, sorting, aggregation, and short-circuit searches. Prefer traditional loops when mutation, complex control flow, early stateful decisions, or measured primitive-loop performance makes a loop clearer or materially more efficient.
+- Use `java.util.stream.Gatherers` for custom intermediate operations instead of implementing comparable stateful behavior with side-effecting lambdas or terminal collectors. Use built-in gatherers when they express the operation directly, and prefer reusable named gatherer implementations for custom windowing, folding, scanning, or filtering behavior.
+- Keep gatherers and all lambda expressions passed to stream pipelines free of externally visible side effects. Do not mutate collections, fields, atomics, counters, I/O resources, logs, or other shared state from `map`, `filter`, `flatMap`, `peek`, `forEach`, or custom gatherer operations. Preserve encounter order unless a documented operation explicitly requires unordered processing.
+- Treat a stream pipeline as a lazy, functional transformation. Prefer terminal collectors or `Optional`/primitive-stream results over lambda-driven mutation. Use `forEach` only at an explicit external boundary such as rendering, notification, or persistence, and make each side effect deliberate and isolated.
+- Keep pipelines allocation-conscious: avoid unnecessary `map`/`boxed` steps, prefer `IntStream`, `LongStream`, or `DoubleStream` for primitive-heavy transformations, and use primitive reductions or specialized collectors instead of repeatedly boxing values. Do not create intermediate collections as accidental implementation detail when lazy operations or a single terminal collector can express the result directly.
+- Do not enable parallel streams by default. Parallelize only after confirming sufficient, independent work, splittability, ordered semantics, thread safety, and measurable benefit. Use virtual threads or structured concurrency for blocking I/O rather than `parallelStream()`; never pass blocking or shared-mutable operations to a parallel stream.
+- Before adding or retaining a stream pipeline, verify its data volume and cost when performance is measurable or sensitive. Benchmark representative inputs and avoid assumptions based on micro-benchmarks, stream syntax, or parallelism.
+- Require stream sources to be non-null before creating a pipeline. Fail fast with `Objects.requireNonNull(...)` for method parameters or dependencies that must exist; use `Stream.empty()`, `Optional.empty()`, or `Collections::empty...` for legitimate absent data rather than `null` sources.
+- Handle null elements explicitly: use `Stream.ofNullable(...)` for a known optional element or `filter(Objects::nonNull)` only when absent elements are intentionally permitted and not representable as `Optional`. Do not silently include `null` elements in maps or collections, and do not assume downstream framework code can safely process them.
+- Keep null handling explicit at every intermediate boundary. Validate or normalize inputs before `map`/`flatMap`, prefer `Optional` at a genuine absence boundary, and avoid `Optional.map` chains that hide malformed or duplicate data. If a custom gatherer or collector is designed to accept null elements, document that contract and validate it with tests.
+- Define terminal-result nullability explicitly. Prefer immutable collection results such as `toList()`, an empty primitive/container result, or `Optional` for zero-or-one results; never rely on a terminal result being `null` when absence can be expressed structurally. Do not use `Optional.get()` without prior presence validation or map a terminal absence to `null` without an explicit API contract.
 
 ## Spring Boot 4+ patterns
 
-- Use current Spring Boot 4+ or Quarkus conventions supported by the repository; do not upgrade frameworks as part of an unrelated change.
-- Use constructor injection exclusively. Avoid field-level `@Autowired` and setter injection.
-- Define configuration with `@ConfigurationProperties` and validated immutable records instead of mutable beans or scattered `@Value` fields.
-- Keep web, application, domain, and infrastructure boundaries visible. Use ports or interfaces at real external boundaries, not for every class.
-- Use Spring Data repositories for persistence and Flyway or Liquibase for versioned database migrations. Do not change schemas implicitly through automatic DDL generation in production.
-- Disable Open-Session-in-View and load required data within explicit transaction boundaries. Avoid lazy loading in the REST response path.
+- Follow repository-supported Spring Boot 4+/Quarkus conventions; do not upgrade frameworks as unrelated work.
+- Use constructor injection only, never field `@Autowired` or setter injection. Define validated immutable-record configuration with `@ConfigurationProperties`, not mutable beans or scattered `@Value`.
+- Keep web, application, domain, and infrastructure boundaries visible; use ports/interfaces at actual external boundaries, not everywhere.
+- Use Spring Data repositories and versioned Flyway/Liquibase migrations; never rely on automatic production DDL generation.
+- Disable Open-Session-in-View; load needed data within explicit transactions and avoid lazy loading in REST response paths.
 - Use declarative HTTP clients through `@HttpExchange` for external REST communication. Define timeouts, error mapping, idempotency, and retry policies explicitly.
-- Handle REST errors centrally with `@RestControllerAdvice` and `ProblemDetail` following RFC 7807. Do not leak internal stack traces, credentials, or sensitive payloads.
+- Handle REST errors centrally with `@RestControllerAdvice` and RFC 7807 `ProblemDetail`; never leak stack traces, credentials, or sensitive payloads.
 - Validate OAuth2/OIDC tokens with issuer, signature, audience, expiry, and clock-skew checks. Map roles and claims explicitly and authorize according to least privilege.
 - Instrument relevant business and infrastructure boundaries with Micrometer Observability. Use consistent metric names, tracing context, and structured logs without secrets or personal data.
 - Account for AOT and GraalVM Native Image compatibility: prefer static configuration and register required reflection, proxy, or resource hints explicitly.
-- Deny by default for protected endpoints. Do not disable TLS verification, CSRF protection, token validation, or authorization to simplify tests or local development.
+- Deny protected endpoints by default. Never disable TLS verification, CSRF, token validation, or authorization for tests or local development.
 
 ## Testing standards: AssertJ, Mockito, JUnit 6+, and Testcontainers
 
@@ -108,6 +111,8 @@ applyTo: "**/*.java,**/pom.xml,**/build.gradle,**/build.gradle.kts,**/applicatio
 
 ## Code style & guardrails
 
+- Always follow and strictly adhere to the existing coding style of the target project.
+- Always use explicit class/package imports instead of fully qualified domain names (FQDN) in code blocks.
 - Preserve public contracts, repository conventions, and supported runtimes unless the task explicitly changes them.
 - Manage dependency versions through existing BOMs, version catalogs, or parent builds. Do not suppress compiler, static analysis, or test failures without a documented reason and clear scope.
 - Run the narrowest relevant test first, then the module suite, and finally the usual verification task when practical.
