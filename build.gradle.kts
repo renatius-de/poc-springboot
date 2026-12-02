@@ -362,6 +362,7 @@ subprojects {
         properties {
             property("sonar.tests", testSourceDirectories)
             property("sonar.coverage.jacoco.xmlReportPaths", aggregateJaCoCoReportPath)
+            property("sonar.coverage.exclusions", "**/grpc/v1/**,**/test-utils/**,**/*Test.java")
             if (project.name == "test-utils") {
                 property("sonar.sources", emptyList<File>())
                 property(
