@@ -265,11 +265,11 @@ class AcademicControllerTest {
     when(professorRepository.existsById(professorId)).thenReturn(false);
 
     final var courseInput = new AcademicController.CourseInput(ALGORITHMS, ROOM_A1, professorId);
-    assertThatThrownBy(() ->controller.createCourse(courseInput))
+    assertThatThrownBy(() -> controller.createCourse(courseInput))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("does not exist");
 
-    final var professorInput = new AcademicController.ProfessorInput(null, "", ""); 
+    final var professorInput = new AcademicController.ProfessorInput(null, "", "");
     assertThatThrownBy(() -> controller.createProfessor(professorInput))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessage("firstName and lastName must not be blank");
