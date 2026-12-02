@@ -311,13 +311,16 @@ subprojects {
         .filter { it.isDirectory }
         .toSet()
     val sonarSourceDirectories =
-        if (project.name == "test-utils") emptySet() else mainSourceDirectories
+        if (project.name == "test-utils") setOf(projectDir) else mainSourceDirectories
 
     sonar {
         properties {
             property("sonar.sources", sonarSourceDirectories)
             property("sonar.tests", testSourceDirectories)
             if (project.name == "test-utils") {
+                // Sources fall back to the module basedir, so exclude everything that is indexed as tests
+                // or is not code; this keeps main and test file sets disjoint.
+                property("sonar.exclusions", "src/test/**,build/**,**/*.kts")
                 property(
                     "sonar.java.test.binaries",
                     sourceSets.getByName("main").output.classesDirs.files +
