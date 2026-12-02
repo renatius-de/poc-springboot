@@ -149,7 +149,8 @@ public class CourseController {
       @SpanAttribute("id") @PathVariable final UUID id, @RequestBody final CourseDto request) {
     log.debug("CourseController.update invoked");
     validate(request);
-    if (request.id() != null && !request.id().equals(id)) {
+    final UUID bodyId = request.id();
+    if (bodyId != null && !bodyId.equals(id)) {
       throw new IllegalArgumentException("Body id must match path id");
     }
     final Course existing =

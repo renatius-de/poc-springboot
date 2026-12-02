@@ -195,7 +195,6 @@ subprojects {
     }
 
     tasks.withType<SpotBugsTask>().configureEach {
-        enabled = false
         ignoreFailures = false
         excludeFilter.set(rootProject.layout.projectDirectory.file("spotbugs/spotbugs-exclude.xml"))
         val sourceSetName = name.removePrefix("spotbugs").replaceFirstChar { it.lowercase() }

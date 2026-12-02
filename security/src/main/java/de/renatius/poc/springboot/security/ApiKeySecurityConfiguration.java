@@ -87,7 +87,7 @@ public class ApiKeySecurityConfiguration {
             .write(
                 """
                 {"type":"https://poc.renatius.de/problems/unauthorized","title":"Unauthorized","status":401,\
-                "detail":"A valid X-API-Key is required","instance":"%s","timestamp":"%s"}
+                "detail":"A valid X-API-Key is required","instance":"%s","timestamp":"%s"}\
                 """
                     .formatted(request.getRequestURI(), Instant.now()));
         return;
