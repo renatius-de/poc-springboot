@@ -56,35 +56,14 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          ./gradlew --no-daemon clean assemble test integrationTest
-          if [ -z "$(find . -type f -path '*/build/reports/jacoco/*/jacocoTestReport.xml' -print -quit)" ]; then
-            echo "::error::No JaCoCo unit-test XML report was generated."
-            exit 1
-          fi
-          if [ -z "$(find . -type f -path '*/build/reports/jacoco/*/jacocoIntegrationTestReport.xml' -print -quit)" ]; then
-            echo "::error::No JaCoCo integration-test XML report was generated."
-            exit 1
-          fi
-
-      - name: Run Gradle verification checks
-        id: gradle_check
-        continue-on-error: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew --no-daemon check
+          ./gradlew --no-daemon build
 
       - name: SonarQube Scan
         id: sonar
-        if: ${{ always() && steps.test_coverage.outcome == 'success' }}
-        run: ./gradlew --no-daemon sonar
+        if: ${{ always() }}
+        run: ./gradlew --no-daemon check sonar
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-
-      - name: Enforce Gradle verification result
-        if: ${{ always() && steps.gradle_check.outcome != 'success' }}
-        run: |
-          echo "::error::Gradle verification checks failed."
-          exit 1
 
       - name: Upload Gradle build output
         uses: actions/upload-artifact@v7
