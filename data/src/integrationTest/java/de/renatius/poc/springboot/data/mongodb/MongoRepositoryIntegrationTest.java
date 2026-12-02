@@ -13,7 +13,6 @@ import de.renatius.poc.springboot.testsupport.AbstractPostgresMongoTestcontainer
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
@@ -24,9 +23,18 @@ import java.util.UUID;
 @ActiveProfiles("mongodb")
 class MongoRepositoryIntegrationTest extends AbstractPostgresMongoTestcontainersTest {
 
-  @Autowired private ProfessorMongoRepository professorRepository;
-  @Autowired private CourseMongoRepository courseRepository;
-  @Autowired private StudentMongoRepository studentRepository;
+  private final ProfessorMongoRepository professorRepository;
+  private final CourseMongoRepository courseRepository;
+  private final StudentMongoRepository studentRepository;
+
+  MongoRepositoryIntegrationTest(
+      final ProfessorMongoRepository professorRepository,
+      final CourseMongoRepository courseRepository,
+      final StudentMongoRepository studentRepository) {
+    this.professorRepository = professorRepository;
+    this.courseRepository = courseRepository;
+    this.studentRepository = studentRepository;
+  }
 
   @BeforeEach
   public void clearRepositories() {

@@ -16,21 +16,31 @@ import de.renatius.poc.springboot.grpc.v1.SearchCoursesRequest;
 import de.renatius.poc.springboot.grpc.v1.SearchPageRequest;
 import de.renatius.poc.springboot.grpc.v1.UpdateCourseRequest;
 
+import io.grpc.BindableService;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
 class CourseGrpcServiceIntegrationTest extends AbstractTestcontainersTest {
 
-  @Autowired private CourseRepository courseRepository;
-  @Autowired private ProfessorRepository professorRepository;
+  private final CourseRepository courseRepository;
+  private final ProfessorRepository professorRepository;
 
   private CourseServiceGrpc.CourseServiceBlockingStub client;
+
+  CourseGrpcServiceIntegrationTest(
+      final List<BindableService> bindableServices,
+      final CourseRepository courseRepository,
+      final ProfessorRepository professorRepository) {
+    super(bindableServices);
+    this.courseRepository = courseRepository;
+    this.professorRepository = professorRepository;
+  }
 
   @BeforeEach
   public void setUpClient() {

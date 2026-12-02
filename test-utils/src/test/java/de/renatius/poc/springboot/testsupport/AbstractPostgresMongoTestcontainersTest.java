@@ -2,9 +2,12 @@ package de.renatius.poc.springboot.testsupport;
 
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.TestConstructor;
+import org.springframework.test.context.TestConstructor.AutowireMode;
 import org.testcontainers.mongodb.MongoDBContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
+@TestConstructor(autowireMode = AutowireMode.ALL)
 public abstract class AbstractPostgresMongoTestcontainersTest {
 
   protected static final PostgreSQLContainer POSTGRESQL =

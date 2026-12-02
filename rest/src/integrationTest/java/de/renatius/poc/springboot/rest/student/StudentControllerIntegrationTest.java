@@ -17,9 +17,9 @@ import de.renatius.poc.springboot.rest.testsupport.AbstractTestcontainersTest;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.web.context.WebApplicationContext;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -27,7 +27,14 @@ import java.util.UUID;
 class StudentControllerIntegrationTest extends AbstractTestcontainersTest {
 
   private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
-  @Autowired private StudentRepository studentRepository;
+  private final StudentRepository studentRepository;
+
+  StudentControllerIntegrationTest(
+      final WebApplicationContext webApplicationContext,
+      final StudentRepository studentRepository) {
+    super(webApplicationContext);
+    this.studentRepository = studentRepository;
+  }
 
   @Test
   void shouldCreateAndGetStudent() throws Exception {

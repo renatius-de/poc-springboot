@@ -14,20 +14,27 @@ import de.renatius.poc.springboot.grpc.v1.SearchPageRequest;
 import de.renatius.poc.springboot.grpc.v1.SearchProfessorsRequest;
 import de.renatius.poc.springboot.grpc.v1.UpdateProfessorRequest;
 
+import io.grpc.BindableService;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
 class ProfessorGrpcServiceIntegrationTest extends AbstractTestcontainersTest {
 
-  @Autowired private ProfessorRepository professorRepository;
+  private final ProfessorRepository professorRepository;
 
   private ProfessorServiceGrpc.ProfessorServiceBlockingStub client;
+
+  ProfessorGrpcServiceIntegrationTest(
+      final List<BindableService> bindableServices, final ProfessorRepository professorRepository) {
+    super(bindableServices);
+    this.professorRepository = professorRepository;
+  }
 
   @BeforeEach
   public void setUpClient() {

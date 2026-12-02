@@ -3,7 +3,6 @@ package de.renatius.poc.springboot.graphql.testsupport;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.graphql.ExecutionGraphQlService;
@@ -12,7 +11,11 @@ import java.io.IOException;
 
 class GraphqlApplicationIntegrationTest extends AbstractTestcontainersTest {
 
-  @Autowired private ApplicationContext applicationContext;
+  private final ApplicationContext applicationContext;
+
+  GraphqlApplicationIntegrationTest(final ApplicationContext applicationContext) {
+    this.applicationContext = applicationContext;
+  }
 
   @Test
   void shouldLoadGraphqlApplicationContext() throws IOException {

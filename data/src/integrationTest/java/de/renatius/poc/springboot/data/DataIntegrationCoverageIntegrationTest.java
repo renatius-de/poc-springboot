@@ -27,7 +27,6 @@ import io.opentelemetry.instrumentation.annotations.WithSpan;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.support.StaticListableBeanFactory;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -47,10 +46,21 @@ class DataIntegrationCoverageIntegrationTest extends AbstractPostgresMongoTestco
   private static final String DR = "Dr.";
   private static final String AUTOCONFIGURE_EXCLUDE = "spring.autoconfigure.exclude";
 
-  @Autowired private StudentRepository studentRepository;
-  @Autowired private CourseMapper courseMapper;
-  @Autowired private ProfessorMapper professorMapper;
-  @Autowired private StudentMapper studentMapper;
+  private final StudentRepository studentRepository;
+  private final CourseMapper courseMapper;
+  private final ProfessorMapper professorMapper;
+  private final StudentMapper studentMapper;
+
+  DataIntegrationCoverageIntegrationTest(
+      final StudentRepository studentRepository,
+      final CourseMapper courseMapper,
+      final ProfessorMapper professorMapper,
+      final StudentMapper studentMapper) {
+    this.studentRepository = studentRepository;
+    this.courseMapper = courseMapper;
+    this.professorMapper = professorMapper;
+    this.studentMapper = studentMapper;
+  }
 
   @Test
   void searchesPersistedStudentsUsingEscapedCaseInsensitivePatterns() {

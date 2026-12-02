@@ -37,7 +37,7 @@ public class ApplicationClassAssert extends AbstractAssert<ApplicationClassAsser
       if (!Void.TYPE.equals(mainMethod.getReturnType())) {
         failWithMessage("Expected class <%s> main(String[]) to return void", actual.getName());
       }
-    } catch (final NoSuchMethodException e) {
+    } catch (final NoSuchMethodException _) {
       failWithMessage("Expected class <%s> to define a main(String[]) method", actual.getName());
     }
     return this;

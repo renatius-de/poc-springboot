@@ -15,7 +15,6 @@ import de.renatius.poc.springboot.data.mapper.StudentMapper;
 import de.renatius.poc.springboot.testsupport.AbstractPostgresMongoTestcontainersTest;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,13 +25,28 @@ import java.util.Objects;
 @Transactional
 class RepositoryIntegrationTest extends AbstractPostgresMongoTestcontainersTest {
 
-  @Autowired private ProfessorRepository professorRepository;
-  @Autowired private CourseRepository courseRepository;
-  @Autowired private StudentRepository studentRepository;
+  private final ProfessorRepository professorRepository;
+  private final CourseRepository courseRepository;
+  private final StudentRepository studentRepository;
 
-  @Autowired private ProfessorMapper professorMapper;
-  @Autowired private CourseMapper courseMapper;
-  @Autowired private StudentMapper studentMapper;
+  private final ProfessorMapper professorMapper;
+  private final CourseMapper courseMapper;
+  private final StudentMapper studentMapper;
+
+  RepositoryIntegrationTest(
+      final ProfessorRepository professorRepository,
+      final CourseRepository courseRepository,
+      final StudentRepository studentRepository,
+      final ProfessorMapper professorMapper,
+      final CourseMapper courseMapper,
+      final StudentMapper studentMapper) {
+    this.professorRepository = professorRepository;
+    this.courseRepository = courseRepository;
+    this.studentRepository = studentRepository;
+    this.professorMapper = professorMapper;
+    this.courseMapper = courseMapper;
+    this.studentMapper = studentMapper;
+  }
 
   @Test
   void shouldPersistAndReadEntitiesWithRelationshipsAndUuidIds() {

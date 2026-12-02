@@ -4,7 +4,6 @@ import de.renatius.poc.springboot.rest.RestApplication;
 import de.renatius.poc.springboot.testsupport.AbstractPostgresMongoTestcontainersTest;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -27,7 +26,11 @@ public abstract class AbstractTestcontainersTest extends AbstractPostgresMongoTe
 
   protected MockMvc mockMvc;
 
-  @Autowired private WebApplicationContext webApplicationContext;
+  private final WebApplicationContext webApplicationContext;
+
+  protected AbstractTestcontainersTest(final WebApplicationContext webApplicationContext) {
+    this.webApplicationContext = webApplicationContext;
+  }
 
   @DynamicPropertySource
   protected static void registerApplicationProperties(final DynamicPropertyRegistry registry) {

@@ -14,20 +14,27 @@ import de.renatius.poc.springboot.grpc.v1.SearchStudentsRequest;
 import de.renatius.poc.springboot.grpc.v1.StudentServiceGrpc;
 import de.renatius.poc.springboot.grpc.v1.UpdateStudentRequest;
 
+import io.grpc.BindableService;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
 class StudentGrpcServiceIntegrationTest extends AbstractTestcontainersTest {
 
-  @Autowired private StudentRepository studentRepository;
+  private final StudentRepository studentRepository;
 
   private StudentServiceGrpc.StudentServiceBlockingStub client;
+
+  StudentGrpcServiceIntegrationTest(
+      final List<BindableService> bindableServices, final StudentRepository studentRepository) {
+    super(bindableServices);
+    this.studentRepository = studentRepository;
+  }
 
   @BeforeEach
   public void setUpClient() {
