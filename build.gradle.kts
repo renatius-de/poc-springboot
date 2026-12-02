@@ -225,7 +225,6 @@ subprojects {
         dependsOn(tasks.withType<Checkstyle>())
         dependsOn("pitest")
         dependsOn(integrationTestTask)
-        dependsOn(jacocoIntegrationTestReport)
 }
     tasks.withType<JacocoReport>().configureEach {
         reports {
