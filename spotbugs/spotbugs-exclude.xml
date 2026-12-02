@@ -1,0 +1,8 @@
+<FindBugsFilter>
+    <Match>
+        <Class name="~de\.renatius\.poc\.springboot\.grpc\.v1\..*"/>
+    </Match>
+    <Match>
+        <Class name="~.*MapperImpl"/>
+    </Match>
+</FindBugsFilter>
