@@ -25,7 +25,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 @Transactional
-class AcademicControllerIT extends AbstractTestcontainersTest {
+class AcademicControllerIntegrationTest extends AbstractTestcontainersTest {
 
   @Autowired private WebApplicationContext webApplicationContext;
   @Autowired private StudentRepository studentRepository;

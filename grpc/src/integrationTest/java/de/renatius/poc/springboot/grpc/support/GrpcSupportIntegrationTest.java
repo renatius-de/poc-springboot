@@ -33,7 +33,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.UUID;
 
-class GrpcSupportIT extends AbstractTestcontainersTest {
+class GrpcSupportIntegrationTest extends AbstractTestcontainersTest {
 
   @Test
   void mapsExceptionsToStatusesAndProblemDetails() {

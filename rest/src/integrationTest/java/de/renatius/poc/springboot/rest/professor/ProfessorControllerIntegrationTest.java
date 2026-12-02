@@ -1,4 +1,4 @@
-package de.renatius.poc.springboot.rest.student;
+package de.renatius.poc.springboot.rest.professor;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -9,9 +9,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import de.renatius.poc.springboot.data.dto.StudentDto;
-import de.renatius.poc.springboot.data.entity.Student;
-import de.renatius.poc.springboot.data.repository.StudentRepository;
+import de.renatius.poc.springboot.data.dto.ProfessorDto;
+import de.renatius.poc.springboot.data.entity.Professor;
+import de.renatius.poc.springboot.data.repository.ProfessorRepository;
 import de.renatius.poc.springboot.rest.testsupport.AbstractTestcontainersTest;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -24,23 +24,23 @@ import org.springframework.test.web.servlet.MvcResult;
 import java.util.Objects;
 import java.util.UUID;
 
-class StudentControllerIT extends AbstractTestcontainersTest {
+class ProfessorControllerIntegrationTest extends AbstractTestcontainersTest {
 
   private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
-  @Autowired private StudentRepository studentRepository;
+  @Autowired private ProfessorRepository professorRepository;
 
   @Test
-  void shouldCreateAndGetStudent() throws Exception {
-    final StudentDto request = new StudentDto(null, "Ada", "Lovelace");
+  void shouldCreateAndGetProfessor() throws Exception {
+    final ProfessorDto request = new ProfessorDto(null, "Dr.", "Ada", "Lovelace");
 
     final MvcResult createResult =
         mockMvc
             .perform(
-                post("/api/students")
+                post("/api/professors")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(objectMapper.writeValueAsString(request)))
             .andExpect(status().isCreated())
-            .andExpect(header().string("Location", Matchers.matchesPattern(".*/api/students/.+")))
+            .andExpect(header().string("Location", Matchers.matchesPattern(".*/api/professors/.+")))
             .andExpect(jsonPath("$.firstName").value("Ada"))
             .andExpect(jsonPath("$.lastName").value("Lovelace"))
             .andReturn();
@@ -53,42 +53,46 @@ class StudentControllerIT extends AbstractTestcontainersTest {
     final UUID id = UUID.fromString(location.substring(location.lastIndexOf('/') + 1));
 
     mockMvc
-        .perform(get("/api/students/{id}", id))
+        .perform(get("/api/professors/{id}", id))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.id").value(id.toString()))
+        .andExpect(jsonPath("$.title").value("Dr."))
         .andExpect(jsonPath("$.firstName").value("Ada"))
         .andExpect(jsonPath("$.lastName").value("Lovelace"));
   }
 
   @Test
-  void shouldUpdateStudent() throws Exception {
-    final Student existing =
-        studentRepository.save(Student.builder().firstName("Alan").lastName("Turing").build());
+  void shouldUpdateProfessor() throws Exception {
+    final Professor existing =
+        professorRepository.save(
+            Professor.builder().title("Dr.").firstName("Alan").lastName("Turing").build());
     final UUID existingId =
-        Objects.requireNonNull(existing.getId(), "Expected saved student to have an ID.");
+        Objects.requireNonNull(existing.getId(), "Expected saved professor to have an ID.");
 
-    final StudentDto update = new StudentDto(existingId, "Alan Mathison", "Turing");
+    final ProfessorDto update = new ProfessorDto(existingId, "Prof.", "Alan Mathison", "Turing");
 
     mockMvc
         .perform(
-            put("/api/students/{id}", existingId)
+            put("/api/professors/{id}", existingId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(update)))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.id").value(existingId.toString()))
+        .andExpect(jsonPath("$.title").value("Prof."))
         .andExpect(jsonPath("$.firstName").value("Alan Mathison"))
         .andExpect(jsonPath("$.lastName").value("Turing"));
   }
 
   @Test
   void shouldReturnBadRequestWhenUpdateBodyIdMismatchesPathId() throws Exception {
-    final Student existing =
-        studentRepository.save(Student.builder().firstName("Alan").lastName("Turing").build());
-    final StudentDto update = new StudentDto(UUID.randomUUID(), "Alan", "Turing");
+    final Professor existing =
+        professorRepository.save(
+            Professor.builder().title("Dr.").firstName("Alan").lastName("Turing").build());
+    final ProfessorDto update = new ProfessorDto(UUID.randomUUID(), "Dr.", "Alan", "Turing");
 
     mockMvc
         .perform(
-            put("/api/students/{id}", existing.getId())
+            put("/api/professors/{id}", existing.getId())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(update)))
         .andExpect(status().isBadRequest())
@@ -97,24 +101,29 @@ class StudentControllerIT extends AbstractTestcontainersTest {
   }
 
   @Test
-  void shouldDeleteStudent() throws Exception {
-    final Student existing =
-        studentRepository.save(Student.builder().firstName("Grace").lastName("Hopper").build());
+  void shouldDeleteProfessor() throws Exception {
+    final Professor existing =
+        professorRepository.save(
+            Professor.builder().title("Prof.").firstName("Grace").lastName("Hopper").build());
     final UUID existingId =
-        Objects.requireNonNull(existing.getId(), "Expected saved student to have an ID.");
+        Objects.requireNonNull(existing.getId(), "Expected saved professor to have an ID.");
 
-    mockMvc.perform(delete("/api/students/{id}", existingId)).andExpect(status().isNoContent());
+    mockMvc.perform(delete("/api/professors/{id}", existingId)).andExpect(status().isNoContent());
+
+    assertThat(professorRepository.findById(existingId)).isEmpty();
   }
 
   @Test
-  void shouldSearchStudentsWithPaging() throws Exception {
-    studentRepository.save(Student.builder().firstName("Ada").lastName("Lovelace").build());
-    studentRepository.save(Student.builder().firstName("Alan").lastName("Turing").build());
+  void shouldSearchProfessorsWithPaging() throws Exception {
+    professorRepository.save(
+        Professor.builder().title("Dr.").firstName("Ada").lastName("Lovelace").build());
+    professorRepository.save(
+        Professor.builder().title("Dr.").firstName("Alan").lastName("Turing").build());
 
     mockMvc
         .perform(
-            get("/api/students/search")
-                .param("first_name", "al")
+            get("/api/professors/search")
+                .param("last_name", "tur")
                 .param("page", "0")
                 .param("size", "10"))
         .andExpect(status().isOk())
@@ -126,11 +135,11 @@ class StudentControllerIT extends AbstractTestcontainersTest {
 
   @Test
   void shouldReturnProblemDetailForBadRequestAndNotFound() throws Exception {
-    final StudentDto invalid = new StudentDto(null, "", "Lovelace");
+    final ProfessorDto invalid = new ProfessorDto(null, "Dr.", "", "Lovelace");
 
     mockMvc
         .perform(
-            post("/api/students")
+            post("/api/professors")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(invalid)))
         .andExpect(status().isBadRequest())
@@ -138,7 +147,7 @@ class StudentControllerIT extends AbstractTestcontainersTest {
         .andExpect(jsonPath("$.detail").exists());
 
     mockMvc
-        .perform(get("/api/students/{id}", UUID.randomUUID()))
+        .perform(get("/api/professors/{id}", UUID.randomUUID()))
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.status").value(404))
         .andExpect(jsonPath("$.detail").exists());

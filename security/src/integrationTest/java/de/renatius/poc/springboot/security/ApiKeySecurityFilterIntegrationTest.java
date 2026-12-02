@@ -19,7 +19,7 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.web.filter.CorsFilter;
 
-class ApiKeySecurityFilterIT {
+class ApiKeySecurityFilterIntegrationTest {
 
   @Test
   void applicationFilterAllowsMatchingKeysAndRejectsMismatches() throws Exception {

@@ -26,7 +26,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import java.util.Objects;
 import java.util.UUID;
 
-class CourseControllerIT extends AbstractTestcontainersTest {
+class CourseControllerIntegrationTest extends AbstractTestcontainersTest {
 
   private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
   @Autowired private CourseRepository courseRepository;

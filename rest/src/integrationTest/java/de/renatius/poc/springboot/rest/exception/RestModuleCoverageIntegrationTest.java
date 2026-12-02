@@ -30,7 +30,7 @@ import jakarta.validation.ConstraintViolationException;
 import java.util.Set;
 import java.util.UUID;
 
-class RestModuleCoverageIT extends AbstractTestcontainersTest {
+class RestModuleCoverageIntegrationTest extends AbstractTestcontainersTest {
 
   @Autowired private CourseRestMapper courseMapper;
   @Autowired private ProfessorRestMapper professorMapper;

@@ -178,12 +178,12 @@ subprojects {
     )
 
     val integrationTestTask = tasks.register<Test>("integrationTest") {
-        description = "Runs integration tests with the *IT naming convention"
+        description = "Runs integration tests with the *IntegrationTest naming convention"
         group = "verification"
         testClassesDirs = integrationTest.output.classesDirs
         classpath = integrationTest.runtimeClasspath
         useJUnitPlatform()
-        include("**/*IT.class")
+        include("**/*IntegrationTest.class")
     }
 
     tasks.named<Test>("test") {

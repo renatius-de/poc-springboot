@@ -24,7 +24,7 @@ import java.util.Objects;
 
 @SpringBootTest(classes = TestDataApplication.class)
 @Transactional
-class RepositoryIT extends AbstractPostgresMongoTestcontainersTest {
+class RepositoryIntegrationTest extends AbstractPostgresMongoTestcontainersTest {
 
   @Autowired private ProfessorRepository professorRepository;
   @Autowired private CourseRepository courseRepository;
