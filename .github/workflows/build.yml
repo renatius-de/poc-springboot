@@ -52,16 +52,14 @@ jobs:
           restore-keys: ${{ runner.os }}-gradle
 
       - name: Build, test, and generate coverage reports
-        id: test_coverage
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           ./gradlew --no-daemon build
 
       - name: SonarQube Scan
-        id: sonar
-        if: ${{ always() }}
-        run: ./gradlew --no-daemon check sonar
+        if: always()
+        run: ./gradlew --no-daemon sonar
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
