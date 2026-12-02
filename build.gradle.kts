@@ -307,16 +307,21 @@ subprojects {
         toolchain.languageVersion.set(JavaLanguageVersion.of(25))
     }
 
+    val mainSourceDirectories = sourceSets.getByName("main").allSource.srcDirs
+        .filter { it.isDirectory }
+        .toSet()
     val testSourceDirectories = listOf("test", "integrationTest")
         .flatMap { sourceSetName -> sourceSets.getByName(sourceSetName).allSource.srcDirs }
         .filter { it.isDirectory }
         .toSet()
+    val sonarSourceDirectories =
+        if (project.name == "test-utils") emptySet() else mainSourceDirectories
 
     sonar {
         properties {
+            property("sonar.sources", sonarSourceDirectories)
             property("sonar.tests", testSourceDirectories)
             if (project.name == "test-utils") {
-                property("sonar.sources", emptyList<File>())
                 property(
                     "sonar.java.test.binaries",
                     sourceSets.getByName("main").output.classesDirs.files +
