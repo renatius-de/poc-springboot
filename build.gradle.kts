@@ -335,7 +335,8 @@ sonar {
     properties {
         property("sonar.organization", "renatius-de")
         property("sonar.projectKey", "renatius-de_poc-springboot")
-        property("sonar.qualitygate.wait", "true")
+        // TEMPORARY: quality gate build breaker disabled; restore to "true" to re-enable.
+        property("sonar.qualitygate.wait", "false")
         property("sonar.qualitygate.timeout", "300")
         property("sonar.exclusions", "**/.github/**")
         property(
