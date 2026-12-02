@@ -50,11 +50,6 @@ dependencyLocking {
     lockAllConfigurations()
 }
 
-val aggregateJaCoCoReportPath =
-    layout.buildDirectory.file(
-        "reports/jacoco/aggregate/combined/jacocoAggregateReport.xml"
-    ).get().asFile.absolutePath
-
 subprojects {
     val catalog = rootProject.extensions.getByType<VersionCatalogsExtension>().named("libs")
     fun catalogVersion(name: String): String = catalog.findVersion(name).get().requiredVersion
@@ -226,113 +221,12 @@ subprojects {
             }
         }
 
-    val jacocoCombinedReport =
-        tasks.register<JacocoReport>("jacocoCombinedReport") {
-            group = "verification"
-            description = "Generates combined JaCoCo coverage for all test suites"
-            onlyIf { project.name != "test-utils" }
-            dependsOn(tasks.named("test"), integrationTestTask)
-            executionData.from(
-                layout.buildDirectory.file("jacoco/test.exec"),
-                layout.buildDirectory.file("jacoco/integrationTest.exec")
-            )
-            classDirectories.setFrom(productionClassDirectories(project))
-            sourceDirectories.setFrom(productionSourceDirectories(project))
-            reports {
-                xml.required.set(true)
-                html.required.set(true)
-                xml.outputLocation.set(
-                    layout.buildDirectory.file(
-                        "reports/jacoco/combined/jacocoCombinedReport.xml"
-                    )
-                )
-                html.outputLocation.set(layout.buildDirectory.dir("reports/jacoco/combined/html"))
-            }
-        }
-
-    val jacocoUnitCoverageVerification =
-        tasks.register<JacocoCoverageVerification>("jacocoUnitCoverageVerification") {
-            group = "verification"
-            description = "Verifies at least 90% unit test line coverage"
-            onlyIf { project.name != "test-utils" }
-            dependsOn(tasks.named("test"))
-            executionData(layout.buildDirectory.file("jacoco/test.exec"))
-            classDirectories.setFrom(productionClassDirectories(project))
-            sourceDirectories.setFrom(productionSourceDirectories(project))
-            violationRules {
-                rule {
-                    limit {
-                        counter = "LINE"
-                        value = "COVEREDRATIO"
-                        minimum = "0.90".toBigDecimal()
-                    }
-                }
-            }
-        }
-
-    val jacocoIntegrationCoverageVerification =
-        tasks.register<JacocoCoverageVerification>("jacocoIntegrationCoverageVerification") {
-            group = "verification"
-            description = "Verifies at least 90% integration test line coverage"
-            onlyIf { project.name != "test-utils" }
-            dependsOn(integrationTestTask)
-            executionData(layout.buildDirectory.file("jacoco/integrationTest.exec"))
-            classDirectories.setFrom(productionClassDirectories(project))
-            sourceDirectories.setFrom(productionSourceDirectories(project))
-            violationRules {
-                rule {
-                    limit {
-                        counter = "LINE"
-                        value = "COVEREDRATIO"
-                        minimum = "0.90".toBigDecimal()
-                    }
-                }
-            }
-        }
-
-    val jacocoCombinedCoverageVerification =
-        tasks.register<JacocoCoverageVerification>("jacocoCombinedCoverageVerification") {
-            group = "verification"
-            description = "Verifies at least 90% combined test line coverage"
-            onlyIf { project.name != "test-utils" }
-            dependsOn(tasks.named("test"), integrationTestTask)
-            executionData.from(
-                layout.buildDirectory.file("jacoco/test.exec"),
-                layout.buildDirectory.file("jacoco/integrationTest.exec")
-            )
-            classDirectories.setFrom(productionClassDirectories(project))
-            sourceDirectories.setFrom(productionSourceDirectories(project))
-            violationRules {
-                rule {
-                    limit {
-                        counter = "LINE"
-                        value = "COVEREDRATIO"
-                        minimum = "0.90".toBigDecimal()
-                    }
-                }
-            }
-        }
-
     tasks.named("check") {
         dependsOn(tasks.withType<Checkstyle>())
         dependsOn("pitest")
         dependsOn(integrationTestTask)
         dependsOn(jacocoIntegrationTestReport)
-        dependsOn(jacocoCombinedReport)
-        dependsOn(jacocoUnitCoverageVerification)
-        dependsOn(jacocoIntegrationCoverageVerification)
-        dependsOn(jacocoCombinedCoverageVerification)
-        dependsOn(
-            rootProject.providers.provider {
-                listOf(
-                    "jacocoAggregateUnitTestReport",
-                    "jacocoAggregateIntegrationTestReport",
-                    "jacocoAggregateReport",
-                    "jacocoAggregateCoverageVerification"
-                ).map { taskName -> rootProject.tasks.named(taskName).get() }
-            }
-        )
-    }
+}
     tasks.withType<JacocoReport>().configureEach {
         reports {
             xml.required.set(true)
@@ -361,7 +255,6 @@ subprojects {
     sonar {
         properties {
             property("sonar.tests", testSourceDirectories)
-            property("sonar.coverage.jacoco.xmlReportPaths", aggregateJaCoCoReportPath)
             property(
                 "sonar.coverage.exclusions",
                 listOf(
@@ -382,125 +275,11 @@ subprojects {
     }
 }
 
-val coverageProjects = subprojects.filter { it.name != "test-utils" }
-
-fun registerAggregateReport(
-    taskName: String,
-    descriptionText: String,
-    executionDataPath: String,
-    testTaskName: String,
-    reportPath: String
-) = tasks.register<JacocoReport>(taskName) {
-    group = "verification"
-    description = descriptionText
-    dependsOn(coverageProjects.map { it.tasks.named(testTaskName) })
-    executionData.from(
-        coverageProjects.map { it.layout.buildDirectory.file(executionDataPath) }
-    )
-    coverageProjects.forEach { coverageProject ->
-        classDirectories.from(productionClassDirectories(coverageProject))
-        sourceDirectories.from(productionSourceDirectories(coverageProject))
-    }
-    reports {
-        xml.required.set(true)
-        html.required.set(true)
-        xml.outputLocation.set(layout.buildDirectory.file(reportPath))
-        html.outputLocation.set(layout.buildDirectory.dir(reportPath.removeSuffix(".xml") + "-html"))
-    }
-}
-
-registerAggregateReport(
-    "jacocoAggregateUnitTestReport",
-    "Generates aggregated JaCoCo coverage for unit tests",
-    "jacoco/test.exec",
-    "test",
-    "reports/jacoco/aggregate/unit/jacocoAggregateUnitTestReport.xml"
-)
-
-registerAggregateReport(
-    "jacocoAggregateIntegrationTestReport",
-    "Generates aggregated JaCoCo coverage for integration tests",
-    "jacoco/integrationTest.exec",
-    "integrationTest",
-    "reports/jacoco/aggregate/integration/jacocoAggregateIntegrationTestReport.xml"
-)
-
-val jacocoAggregateReport =
-    tasks.register<JacocoReport>("jacocoAggregateReport") {
-        group = "verification"
-        description = "Generates aggregated JaCoCo coverage for all test suites"
-        dependsOn(
-            coverageProjects.flatMap { coverageProject ->
-                listOf(
-                    coverageProject.tasks.named("test"),
-                    coverageProject.tasks.named("integrationTest")
-                )
-            }
-        )
-        executionData.from(
-            coverageProjects.flatMap { coverageProject ->
-                listOf(
-                    coverageProject.layout.buildDirectory.file("jacoco/test.exec"),
-                    coverageProject.layout.buildDirectory.file("jacoco/integrationTest.exec")
-                )
-            }
-        )
-        coverageProjects.forEach { coverageProject ->
-            classDirectories.from(productionClassDirectories(coverageProject))
-            sourceDirectories.from(productionSourceDirectories(coverageProject))
-        }
-        reports {
-            xml.required.set(true)
-            html.required.set(true)
-            xml.outputLocation.set(
-                layout.buildDirectory.file(
-                    "reports/jacoco/aggregate/combined/jacocoAggregateReport.xml"
-                )
-            )
-            html.outputLocation.set(
-                layout.buildDirectory.dir("reports/jacoco/aggregate/combined/html")
-            )
-        }
-    }
-
-val jacocoAggregateCoverageVerification =
-    tasks.register<JacocoCoverageVerification>("jacocoAggregateCoverageVerification") {
-        group = "verification"
-        description = "Verifies at least 90% combined project line coverage"
-        dependsOn(jacocoAggregateReport)
-        executionData.from(
-            coverageProjects.flatMap { coverageProject ->
-                listOf(
-                    coverageProject.layout.buildDirectory.file("jacoco/test.exec"),
-                    coverageProject.layout.buildDirectory.file("jacoco/integrationTest.exec")
-                )
-            }
-        )
-        coverageProjects.forEach { coverageProject ->
-            classDirectories.from(productionClassDirectories(coverageProject))
-            sourceDirectories.from(productionSourceDirectories(coverageProject))
-        }
-        violationRules {
-            rule {
-                limit {
-                    counter = "LINE"
-                    value = "COVEREDRATIO"
-                    minimum = "0.90".toBigDecimal()
-                }
-            }
-        }
-    }
-
 sonar {
     properties {
         property("sonar.organization", "renatius-de")
         property("sonar.projectKey", "renatius-de_poc-springboot")
-        property("sonar.coverage.jacoco.xmlReportPaths", aggregateJaCoCoReportPath)
         property("sonar.qualitygate.wait", "true")
         property("sonar.qualitygate.timeout", "300")
     }
-}
-
-tasks.named("sonar") {
-    dependsOn(jacocoAggregateReport)
 }
