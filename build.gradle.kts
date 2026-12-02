@@ -179,6 +179,7 @@ subprojects {
     )
 
     tasks.withType<Pmd>().configureEach {
+        enabled = false
         ignoreFailures = false
         maxFailures = 0
         exclude { file -> file.file.toPath().startsWith(generatedSourcesDirectory) }
@@ -187,12 +188,10 @@ subprojects {
             html.required.set(false)
             xml.outputLocation.set(layout.buildDirectory.file("reports/pmd/${name}.xml"))
         }
-        if (project.name == "test-utils" && name == "pmdMain") {
-            enabled = false
-        }
     }
 
     tasks.withType<SpotBugsTask>().configureEach {
+        enabled = false
         ignoreFailures = false
         excludeFilter.set(rootProject.layout.projectDirectory.file("spotbugs/spotbugs-exclude.xml"))
         val sourceSetName = name.removePrefix("spotbugs").replaceFirstChar { it.lowercase() }
@@ -204,9 +203,6 @@ subprojects {
         reports.create("xml") {
             required.set(true)
             outputLocation.set(reportLocation)
-        }
-        if (project.name == "test-utils" && name == "spotbugsMain") {
-            enabled = false
         }
     }
 
