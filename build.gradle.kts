@@ -225,7 +225,7 @@ subprojects {
         dependsOn(tasks.withType<Checkstyle>())
         dependsOn("pitest")
         dependsOn(integrationTestTask)
-}
+    }
     tasks.withType<JacocoReport>().configureEach {
         reports {
             xml.required.set(true)
@@ -254,14 +254,6 @@ subprojects {
     sonar {
         properties {
             property("sonar.tests", testSourceDirectories)
-            property(
-                "sonar.coverage.exclusions",
-                listOf(
-                    "**/test-utils/**",
-                    "**/grpc/v1/**",
-                    "**/*Test.java"
-                )
-            )
             if (project.name == "test-utils") {
                 property("sonar.sources", emptyList<File>())
                 property(
@@ -280,5 +272,20 @@ sonar {
         property("sonar.projectKey", "renatius-de_poc-springboot")
         property("sonar.qualitygate.wait", "true")
         property("sonar.qualitygate.timeout", "300")
+        property(
+            "sonar.coverage.exclusions",
+            listOf(
+                "**/test-utils/**",
+                "**/grpc/v1/**",
+                "**/*Test.java"
+            )
+        )
+        property(
+            "sonar.coverage.jacoco.xmlReportPaths",
+            listOf(
+                "**/build/reports/jacoco/**/jacocoTestReport.xml",
+                "**/build/reports/jacoco/**/jacocoIntegrationTestReport.xml"
+            )
+        )
     }
 }
