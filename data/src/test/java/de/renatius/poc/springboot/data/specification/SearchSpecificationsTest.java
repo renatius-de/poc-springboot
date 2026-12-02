@@ -17,10 +17,12 @@ import jakarta.persistence.criteria.Root;
 
 class SearchSpecificationsTest {
 
+  private static final String NAME = "name";
+
   @Test
   void returnsNoFilterForMissingOrBlankValues() {
-    assertThat(SearchSpecifications.likeIgnoreCase("name", null)).isNull();
-    assertThat(SearchSpecifications.likeIgnoreCase("name", "  ")).isNull();
+    assertThat(SearchSpecifications.likeIgnoreCase(NAME, null)).isNull();
+    assertThat(SearchSpecifications.likeIgnoreCase(NAME, "  ")).isNull();
   }
 
   @Test
@@ -30,12 +32,12 @@ class SearchSpecificationsTest {
     final Path<String> path = mock();
     final Expression<String> lowerPath = mock();
     final Predicate predicate = mock();
-    when(root.<String>get("name")).thenReturn(path);
+    when(root.<String>get(NAME)).thenReturn(path);
     when(criteriaBuilder.lower(path)).thenReturn(lowerPath);
     when(criteriaBuilder.like(eq(lowerPath), anyString(), eq('\\'))).thenReturn(predicate);
 
     final Specification<Object> specification =
-        SearchSpecifications.likeIgnoreCase("name", "A%B_C\\");
+        SearchSpecifications.likeIgnoreCase(NAME, "A%B_C\\");
 
     assertThat(specification).isNotNull();
     assertThat(specification.toPredicate(root, null, criteriaBuilder)).isSameAs(predicate);

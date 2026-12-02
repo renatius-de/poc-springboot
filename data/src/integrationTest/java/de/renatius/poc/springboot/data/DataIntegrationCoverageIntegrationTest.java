@@ -38,9 +38,14 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 
-@SpringBootTest(classes = TestDataApplication.class)
+@SpringBootTest(classes = IntegrationTestApplication.class)
 @Transactional
 class DataIntegrationCoverageIntegrationTest extends AbstractPostgresMongoTestcontainersTest {
+
+  private static final String ADA = "Ada";
+  private static final String LOVELACE = "Lovelace";
+  private static final String DR = "Dr.";
+  private static final String AUTOCONFIGURE_EXCLUDE = "spring.autoconfigure.exclude";
 
   @Autowired private StudentRepository studentRepository;
   @Autowired private CourseMapper courseMapper;
@@ -51,13 +56,13 @@ class DataIntegrationCoverageIntegrationTest extends AbstractPostgresMongoTestco
   void searchesPersistedStudentsUsingEscapedCaseInsensitivePatterns() {
     studentRepository.saveAll(
         List.of(
-            Student.builder().firstName("Ada%_\\").lastName("Lovelace").build(),
-            Student.builder().firstName("AdaXX").lastName("Lovelace").build()));
+            Student.builder().firstName(ADA + "%_\\").lastName(LOVELACE).build(),
+            Student.builder().firstName(ADA + "XX").lastName(LOVELACE).build()));
 
     assertThat(studentRepository.findAll(SearchSpecifications.likeIgnoreCase("firstName", "ADA%_\\"))
             .stream()
             .map(Student::getFirstName))
-        .containsExactly("Ada%_\\");
+        .containsExactly(ADA + "%_\\");
     assertThat(SearchSpecifications.likeIgnoreCase("firstName", null)).isNull();
     assertThat(SearchSpecifications.likeIgnoreCase("firstName", "  ")).isNull();
   }
@@ -65,15 +70,16 @@ class DataIntegrationCoverageIntegrationTest extends AbstractPostgresMongoTestco
   @Test
   void mapsPersistedAndMissingAcademicEntities() {
     final UUID id = UUID.randomUUID();
-    final Student student = Student.builder().id(id).firstName("Ada").lastName("Lovelace").build();
+    final Student student =
+        Student.builder().id(id).firstName(ADA).lastName(LOVELACE).build();
     final Professor professor =
-        Professor.builder().id(id).title("Dr.").firstName("Grace").lastName("Hopper").build();
+        Professor.builder().id(id).title(DR).firstName("Grace").lastName("Hopper").build();
     final Course course =
         Course.builder().id(id).name("Compilers").room("A-1").professor(professor).build();
 
-    assertThat(studentMapper.toDto(student)).isEqualTo(new StudentDto(id, "Ada", "Lovelace"));
+    assertThat(studentMapper.toDto(student)).isEqualTo(new StudentDto(id, ADA, LOVELACE));
     assertThat(professorMapper.toDto(professor))
-        .isEqualTo(new ProfessorDto(id, "Dr.", "Grace", "Hopper"));
+        .isEqualTo(new ProfessorDto(id, DR, "Grace", "Hopper"));
     assertThat(courseMapper.toDto(course)).isEqualTo(new CourseDto(id, "Compilers", "A-1", id));
     assertThat(studentMapper.toDto(null)).isEqualTo(new StudentDto(null, "", ""));
     assertThat(professorMapper.toDto(null)).isEqualTo(new ProfessorDto(null, null, "", ""));
@@ -82,8 +88,8 @@ class DataIntegrationCoverageIntegrationTest extends AbstractPostgresMongoTestco
         .isEqualTo(new StudentDto(null, "", ""));
     assertThat(
             professorMapper.toDto(
-                Professor.builder().title("Dr.").firstName(null).lastName(null).build()))
-        .isEqualTo(new ProfessorDto(null, "Dr.", "", ""));
+                Professor.builder().title(DR).firstName(null).lastName(null).build()))
+        .isEqualTo(new ProfessorDto(null, DR, "", ""));
     assertThat(courseMapper.toDto(Course.builder().name(null).build()))
         .isEqualTo(new CourseDto(null, "", null, null));
     assertThat(studentMapper.toEntity(null)).isNull();
@@ -124,7 +130,7 @@ class DataIntegrationCoverageIntegrationTest extends AbstractPostgresMongoTestco
   @Test
   void maintainsBidirectionalEntityAssociationsAcrossChanges() {
     final Professor firstProfessor =
-        Professor.builder().firstName("Ada").lastName("Lovelace").build();
+        Professor.builder().firstName(ADA).lastName(LOVELACE).build();
     final Professor secondProfessor =
         Professor.builder().firstName("Grace").lastName("Hopper").build();
     final Course course = Course.builder().name("Compilers").build();
@@ -154,25 +160,25 @@ class DataIntegrationCoverageIntegrationTest extends AbstractPostgresMongoTestco
     final PersistenceEnvironmentPostProcessor processor =
         new PersistenceEnvironmentPostProcessor();
     final MockEnvironment defaultEnvironment =
-        new MockEnvironment().withProperty("spring.autoconfigure.exclude", " custom.Exclude, ");
+        new MockEnvironment().withProperty(AUTOCONFIGURE_EXCLUDE, " custom.Exclude, ");
 
     processor.postProcessEnvironment(defaultEnvironment, new SpringApplication());
 
-    assertThat(defaultEnvironment.getProperty("spring.autoconfigure.exclude"))
+    assertThat(defaultEnvironment.getProperty(AUTOCONFIGURE_EXCLUDE))
         .contains("MongoAutoConfiguration", "custom.Exclude");
     assertThat(processor.getOrder()).isEqualTo(Ordered.HIGHEST_PRECEDENCE + 20);
 
     final MockEnvironment mongoEnvironment = new MockEnvironment();
     mongoEnvironment.setActiveProfiles("mongodb");
     processor.postProcessEnvironment(mongoEnvironment, new SpringApplication());
-    assertThat(mongoEnvironment.getProperty("spring.autoconfigure.exclude"))
+    assertThat(mongoEnvironment.getProperty(AUTOCONFIGURE_EXCLUDE))
         .contains("DataSourceAutoConfiguration", "FlywayAutoConfiguration");
 
     final MockEnvironment combinedEnvironment =
-        new MockEnvironment().withProperty("spring.autoconfigure.exclude", "custom.Exclude");
+        new MockEnvironment().withProperty(AUTOCONFIGURE_EXCLUDE, "custom.Exclude");
     combinedEnvironment.setActiveProfiles("postgresql", "mongodb");
     processor.postProcessEnvironment(combinedEnvironment, new SpringApplication());
-    assertThat(combinedEnvironment.getProperty("spring.autoconfigure.exclude"))
+    assertThat(combinedEnvironment.getProperty(AUTOCONFIGURE_EXCLUDE))
         .isEqualTo("custom.Exclude");
   }
 
@@ -192,14 +198,14 @@ class DataIntegrationCoverageIntegrationTest extends AbstractPostgresMongoTestco
     when(signature.getMethod())
         .thenReturn(TracedTarget.class.getDeclaredMethod("lookup", String.class));
     when(joinPoint.getArgs()).thenReturn(new Object[] {"student-42"});
-    when(joinPoint.proceed()).thenReturn("Ada");
+    when(joinPoint.proceed()).thenReturn(ADA);
 
     final WithSpanAspect aspect =
         new WithSpanAspect(
             new StaticListableBeanFactory().getBeanProvider(OpenTelemetry.class));
 
     assertThat(new TracedTarget().lookup("student-42")).isEqualTo("student-42");
-    assertThat(aspect.annotated(joinPoint)).isEqualTo("Ada");
+    assertThat(aspect.annotated(joinPoint)).isEqualTo(ADA);
   }
 
   private static final class TracedTarget {

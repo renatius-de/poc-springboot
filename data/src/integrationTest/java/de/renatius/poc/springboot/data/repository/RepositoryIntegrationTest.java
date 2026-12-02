@@ -2,7 +2,7 @@ package de.renatius.poc.springboot.data.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import de.renatius.poc.springboot.data.TestDataApplication;
+import de.renatius.poc.springboot.data.IntegrationTestApplication;
 import de.renatius.poc.springboot.data.dto.CourseDto;
 import de.renatius.poc.springboot.data.dto.ProfessorDto;
 import de.renatius.poc.springboot.data.dto.StudentDto;
@@ -22,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Objects;
 
-@SpringBootTest(classes = TestDataApplication.class)
+@SpringBootTest(classes = IntegrationTestApplication.class)
 @Transactional
 class RepositoryIntegrationTest extends AbstractPostgresMongoTestcontainersTest {
 

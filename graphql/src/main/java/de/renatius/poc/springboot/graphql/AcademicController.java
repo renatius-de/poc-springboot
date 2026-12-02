@@ -300,7 +300,7 @@ public class AcademicController {
   private static UUID parseUuid(final String id) {
     try {
       return UUID.fromString(id);
-    } catch (final RuntimeException exception) {
+    } catch (final IllegalArgumentException exception) {
       throw new IllegalArgumentException("id must be a valid UUID", exception);
     }
   }
@@ -343,11 +343,38 @@ public class AcademicController {
   public record CourseInput(String name, String room, UUID professorId) {}
 
   public record StudentPage(
-      List<StudentDto> content, long totalElements, int totalPages, int page, int size) {}
+      List<StudentDto> content, long totalElements, int totalPages, int page, int size) {
+    public StudentPage {
+      content = List.copyOf(content);
+    }
+
+    @Override
+    public List<StudentDto> content() {
+      return List.copyOf(content);
+    }
+  }
 
   public record ProfessorPage(
-      List<ProfessorDto> content, long totalElements, int totalPages, int page, int size) {}
+      List<ProfessorDto> content, long totalElements, int totalPages, int page, int size) {
+    public ProfessorPage {
+      content = List.copyOf(content);
+    }
+
+    @Override
+    public List<ProfessorDto> content() {
+      return List.copyOf(content);
+    }
+  }
 
   public record CoursePage(
-      List<CourseDto> content, long totalElements, int totalPages, int page, int size) {}
+      List<CourseDto> content, long totalElements, int totalPages, int page, int size) {
+    public CoursePage {
+      content = List.copyOf(content);
+    }
+
+    @Override
+    public List<CourseDto> content() {
+      return List.copyOf(content);
+    }
+  }
 }

@@ -94,7 +94,8 @@ public class Course {
     if (!(other instanceof final Course course)) {
       return false;
     }
-    return getId() != null && getId().equals(course.getId());
+    final UUID localId = getId();
+    return localId != null && localId.equals(course.getId());
   }
 
   @Override

@@ -27,6 +27,12 @@ import java.util.UUID;
 @Transactional
 class AcademicControllerIntegrationTest extends AbstractTestcontainersTest {
 
+  private static final String INPUT = "input";
+  private static final String FIRST_NAME = "firstName";
+  private static final String LAST_NAME = "lastName";
+  private static final String PAGE = "page";
+  private static final String SIZE = "size";
+
   @Autowired private WebApplicationContext webApplicationContext;
   @Autowired private StudentRepository studentRepository;
   @Autowired private ProfessorRepository professorRepository;
@@ -35,7 +41,7 @@ class AcademicControllerIntegrationTest extends AbstractTestcontainersTest {
   private GraphQlTester graphQlTester;
 
   @BeforeEach
-  public void setUp() {
+  void setUp() {
     final WebTestClient webTestClient =
         MockMvcWebTestClient.bindToApplicationContext(webApplicationContext).build();
     graphQlTester = HttpGraphQlTester.builder(webTestClient.mutate()).url("/graphql").build();
@@ -53,7 +59,7 @@ class AcademicControllerIntegrationTest extends AbstractTestcontainersTest {
                 createStudent(input: $input) { id firstName lastName }
                 }
                 """)
-            .variable("input", Map.of("firstName", firstName, "lastName", "Lovelace"))
+            .variable(INPUT, Map.of(FIRST_NAME, firstName, LAST_NAME, "Lovelace"))
             .execute()
             .path("createStudent.id")
             .entity(String.class)
@@ -82,9 +88,9 @@ class AcademicControllerIntegrationTest extends AbstractTestcontainersTest {
                 }
             }
             """)
-        .variable("firstName", firstName)
-        .variable("page", 0)
-        .variable("size", 5)
+        .variable(FIRST_NAME, firstName)
+        .variable(PAGE, 0)
+        .variable(SIZE, 5)
         .execute()
         .path("students.content[0].id")
         .entity(String.class)
@@ -98,7 +104,7 @@ class AcademicControllerIntegrationTest extends AbstractTestcontainersTest {
                 }
             """)
         .variable("id", id)
-        .variable("input", Map.of("firstName", "Augusta", "lastName", "Lovelace"))
+        .variable(INPUT, Map.of(FIRST_NAME, "Augusta", LAST_NAME, "Lovelace"))
         .execute()
         .path("updateStudent.firstName")
         .entity(String.class)
@@ -131,7 +137,9 @@ class AcademicControllerIntegrationTest extends AbstractTestcontainersTest {
                   createProfessor(input: $input) { id title firstName lastName }
                 }
                 """)
-            .variable("input", Map.of("title", "Dr.", "firstName", firstName, "lastName", "Hopper"))
+            .variable(
+                INPUT,
+                Map.of("title", "Dr.", FIRST_NAME, firstName, LAST_NAME, "Hopper"))
             .execute()
             .path("createProfessor.id")
             .entity(String.class)
@@ -160,9 +168,9 @@ class AcademicControllerIntegrationTest extends AbstractTestcontainersTest {
                 }
             }
             """)
-        .variable("firstName", firstName)
-        .variable("page", 0)
-        .variable("size", 5)
+        .variable(FIRST_NAME, firstName)
+        .variable(PAGE, 0)
+        .variable(SIZE, 5)
         .execute()
         .path("professors.content[0].id")
         .entity(String.class)
@@ -176,7 +184,9 @@ class AcademicControllerIntegrationTest extends AbstractTestcontainersTest {
             }
             """)
         .variable("id", id)
-        .variable("input", Map.of("title", "Prof.", "firstName", firstName, "lastName", "Hopper"))
+        .variable(
+            INPUT,
+            Map.of("title", "Prof.", FIRST_NAME, firstName, LAST_NAME, "Hopper"))
         .execute()
         .path("updateProfessor.title")
         .entity(String.class)
@@ -245,8 +255,8 @@ class AcademicControllerIntegrationTest extends AbstractTestcontainersTest {
             }
             """)
         .variable("name", courseName)
-        .variable("page", 0)
-        .variable("size", 5)
+        .variable(PAGE, 0)
+        .variable(SIZE, 5)
         .execute()
         .path("courses.content[0].id")
         .entity(String.class)
@@ -332,9 +342,9 @@ class AcademicControllerIntegrationTest extends AbstractTestcontainersTest {
                 }
             }
             """)
-        .variable("lastName", lastName)
-        .variable("page", 0)
-        .variable("size", 5)
+        .variable(LAST_NAME, lastName)
+        .variable(PAGE, 0)
+        .variable(SIZE, 5)
         .execute()
         .path("students.content[0].id")
         .entity(String.class)
@@ -351,9 +361,9 @@ class AcademicControllerIntegrationTest extends AbstractTestcontainersTest {
                 }
             }
             """)
-        .variable("lastName", lastName)
-        .variable("page", 0)
-        .variable("size", 5)
+        .variable(LAST_NAME, lastName)
+        .variable(PAGE, 0)
+        .variable(SIZE, 5)
         .execute()
         .path("professors.content[0].id")
         .entity(String.class)

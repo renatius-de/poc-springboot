@@ -5,7 +5,6 @@ import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.SpanKind;
 import io.opentelemetry.api.trace.StatusCode;
 import io.opentelemetry.api.trace.Tracer;
-import io.opentelemetry.context.Scope;
 import io.opentelemetry.instrumentation.annotations.SpanAttribute;
 import io.opentelemetry.instrumentation.annotations.WithSpan;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -57,6 +56,7 @@ public class WithSpanAspect {
     return trace(joinPoint, name, SpanKind.CLIENT, signature.getMethod());
   }
 
+  @SuppressWarnings({"PMD.AvoidCatchingGenericException", "PMD.AvoidCatchingThrowable"})
   private Object trace(ProceedingJoinPoint joinPoint, String name, SpanKind kind, Method method)
       throws Throwable {
     Span span = tracer.spanBuilder(name).setSpanKind(kind).startSpan();
@@ -70,7 +70,7 @@ public class WithSpanAspect {
         span.setAttribute("app." + key, String.valueOf(args[i]));
       }
     }
-    try (Scope ignored = span.makeCurrent()) {
+    try (var _ = span.makeCurrent()) {
       return joinPoint.proceed();
     } catch (Throwable t) {
       span.recordException(t);

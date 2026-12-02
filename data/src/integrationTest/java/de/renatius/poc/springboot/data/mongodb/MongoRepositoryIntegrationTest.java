@@ -2,7 +2,7 @@ package de.renatius.poc.springboot.data.mongodb;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import de.renatius.poc.springboot.data.TestDataApplication;
+import de.renatius.poc.springboot.data.IntegrationTestApplication;
 import de.renatius.poc.springboot.data.mongodb.document.CourseDocument;
 import de.renatius.poc.springboot.data.mongodb.document.ProfessorDocument;
 import de.renatius.poc.springboot.data.mongodb.document.StudentDocument;
@@ -20,7 +20,7 @@ import org.springframework.test.context.ActiveProfiles;
 import java.util.Set;
 import java.util.UUID;
 
-@SpringBootTest(classes = TestDataApplication.class)
+@SpringBootTest(classes = IntegrationTestApplication.class)
 @ActiveProfiles("mongodb")
 class MongoRepositoryIntegrationTest extends AbstractPostgresMongoTestcontainersTest {
 
