@@ -38,6 +38,8 @@ pitest-junit5 = { module = "org.pitest:pitest-junit5-plugin", version.ref = "pit
 spring-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-bom" }
 spring-cloud-bom = { module = "org.springframework.cloud:spring-cloud-dependencies", version.ref = "spring-cloud" }
 swagger-annotations = { module = "io.swagger.core.v3:swagger-annotations-jakarta", version.ref = "swagger" }
+pmd-java = { module = "net.sourceforge.pmd:pmd-java", version.ref = "pmd" }
+pmd-cli = { module = "net.sourceforge.pmd:pmd-cli", version.ref = "pmd" }
 spotbugs-aux-guava = { module = "com.google.guava:guava", version.ref = "spotbugs-aux-guava" }
 
 [libraries.lombok-mapstruct-binding]

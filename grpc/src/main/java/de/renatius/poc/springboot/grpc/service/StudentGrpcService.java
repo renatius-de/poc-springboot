@@ -5,7 +5,7 @@ import static de.renatius.poc.springboot.grpc.support.GrpcErrorSupport.notFound;
 import static de.renatius.poc.springboot.grpc.support.GrpcErrorSupport.parseUuid;
 import static de.renatius.poc.springboot.grpc.support.GrpcErrorSupport.requireText;
 import static de.renatius.poc.springboot.grpc.support.GrpcPagingSupport.toPageable;
-import static de.renatius.poc.springboot.grpc.support.GrpcSpecificationSupport.likeIgnoreCase;
+import static de.renatius.poc.springboot.grpc.support.GrpcSpecificationSupport.personNameLike;
 
 import de.renatius.poc.springboot.data.dto.StudentDto;
 import de.renatius.poc.springboot.data.entity.Student;
@@ -126,13 +126,7 @@ public class StudentGrpcService extends StudentServiceGrpc.StudentServiceImplBas
         () -> {
           final String firstName = request.hasFirstName() ? request.getFirstName() : null;
           final String lastName = request.hasLastName() ? request.getLastName() : null;
-          Specification<Student> specification = (root, query, cb) -> cb.conjunction();
-          if (firstName != null && !firstName.isBlank()) {
-            specification = specification.and(likeIgnoreCase("firstName", firstName));
-          }
-          if (lastName != null && !lastName.isBlank()) {
-            specification = specification.and(likeIgnoreCase("lastName", lastName));
-          }
+          final Specification<Student> specification = personNameLike(firstName, lastName);
           final var pageable =
               toPageable(request.hasPage() ? request.getPage() : null, "lastName", "firstName");
           final var page =
