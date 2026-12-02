@@ -72,7 +72,7 @@ jobs:
           args: >
             -Dsonar.organization=renatius-de
             -Dsonar.projectKey=renatius-de_poc-springboot
-            -Dsonar.coverage.jacoco.xmlReportPaths=build/reports/jacoco/aggregate/combined/jacocoAggregateReport.xml
+            -Dsonar.coverage.jacoco.xmlReportPaths=${{ github.workspace }}/build/reports/jacoco/aggregate/combined/jacocoAggregateReport.xml
             -Dsonar.qualitygate.wait=true
             -Dsonar.qualitygate.timeout=300
 
