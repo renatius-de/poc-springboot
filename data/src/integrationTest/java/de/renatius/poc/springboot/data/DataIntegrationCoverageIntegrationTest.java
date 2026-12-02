@@ -40,7 +40,7 @@ import java.util.UUID;
 
 @SpringBootTest(classes = TestDataApplication.class)
 @Transactional
-class DataIntegrationCoverageIT extends AbstractPostgresMongoTestcontainersTest {
+class DataIntegrationCoverageIntegrationTest extends AbstractPostgresMongoTestcontainersTest {
 
   @Autowired private StudentRepository studentRepository;
   @Autowired private CourseMapper courseMapper;

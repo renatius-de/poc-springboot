@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.beans.factory.annotation.Autowired;
 
-class OpenApiConfigIT extends AbstractTestcontainersTest {
+class OpenApiConfigIntegrationTest extends AbstractTestcontainersTest {
 
   @Autowired private OpenApiConfig configuration;
   @Autowired private OpenApiCustomizer grpcServicesCustomizer;

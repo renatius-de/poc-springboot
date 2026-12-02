@@ -10,7 +10,7 @@ import org.springframework.graphql.ExecutionGraphQlService;
 
 import java.io.IOException;
 
-class GraphqlApplicationIT extends AbstractTestcontainersTest {
+class GraphqlApplicationIntegrationTest extends AbstractTestcontainersTest {
 
   @Autowired private ApplicationContext applicationContext;
 

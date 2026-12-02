@@ -23,7 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.util.Objects;
 import java.util.UUID;
 
-class ProfessorGrpcServiceIT extends AbstractTestcontainersTest {
+class ProfessorGrpcServiceIntegrationTest extends AbstractTestcontainersTest {
 
   @Autowired private ProfessorRepository professorRepository;
 

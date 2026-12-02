@@ -22,7 +22,7 @@ import java.util.UUID;
 
 @SpringBootTest(classes = TestDataApplication.class)
 @ActiveProfiles("mongodb")
-class MongoRepositoryIT extends AbstractPostgresMongoTestcontainersTest {
+class MongoRepositoryIntegrationTest extends AbstractPostgresMongoTestcontainersTest {
 
   @Autowired private ProfessorMongoRepository professorRepository;
   @Autowired private CourseMongoRepository courseRepository;

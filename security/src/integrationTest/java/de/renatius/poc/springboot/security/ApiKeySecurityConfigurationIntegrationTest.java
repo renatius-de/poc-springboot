@@ -8,7 +8,7 @@ import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.web.filter.CorsFilter;
 
-class ApiKeySecurityConfigurationIT {
+class ApiKeySecurityConfigurationIntegrationTest {
 
   private final ApplicationContextRunner contextRunner =
       new ApplicationContextRunner()
