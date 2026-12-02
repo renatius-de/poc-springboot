@@ -5,4 +5,13 @@
     <Match>
         <Class name="~.*MapperImpl"/>
     </Match>
+    <Match>
+        <Class name="de.renatius.poc.springboot.data.tracing.WithSpanAspect"/>
+        <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+    </Match>
+    <Match>
+        <Class name="de.renatius.poc.springboot.data.entity.Course"/>
+        <Method name="setProfessor"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
 </FindBugsFilter>

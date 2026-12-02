@@ -77,7 +77,8 @@ public class Student {
     if (!(other instanceof final Student student)) {
       return false;
     }
-    return getId() != null && getId().equals(student.getId());
+    final UUID localId = getId();
+    return localId != null && localId.equals(student.getId());
   }
 
   @Override

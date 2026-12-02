@@ -8,17 +8,19 @@ import org.springframework.mock.env.MockEnvironment;
 
 class PersistenceEnvironmentPostProcessorTest {
 
+  private static final String AUTOCONFIGURE_EXCLUDE = "spring.autoconfigure.exclude";
+
   private final PersistenceEnvironmentPostProcessor processor =
       new PersistenceEnvironmentPostProcessor();
 
   @Test
   void defaultsToPostgresqlAndPreservesConfiguredExclusions() {
     final MockEnvironment environment =
-        new MockEnvironment().withProperty("spring.autoconfigure.exclude", " custom.Exclude, ");
+        new MockEnvironment().withProperty(AUTOCONFIGURE_EXCLUDE, " custom.Exclude, ");
 
     processor.postProcessEnvironment(environment, new SpringApplication());
 
-    assertThat(environment.getProperty("spring.autoconfigure.exclude"))
+    assertThat(environment.getProperty(AUTOCONFIGURE_EXCLUDE))
         .contains(
             "org.springframework.boot.mongodb.autoconfigure.MongoAutoConfiguration",
             "custom.Exclude");
@@ -32,7 +34,7 @@ class PersistenceEnvironmentPostProcessorTest {
 
     processor.postProcessEnvironment(environment, new SpringApplication());
 
-    assertThat(environment.getProperty("spring.autoconfigure.exclude"))
+    assertThat(environment.getProperty(AUTOCONFIGURE_EXCLUDE))
         .contains(
             "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration",
             "org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration");
@@ -41,7 +43,7 @@ class PersistenceEnvironmentPostProcessorTest {
   @Test
   void leavesExclusionsUntouchedWhenBothPersistenceProfilesAreActive() {
     final MockEnvironment environment =
-        new MockEnvironment().withProperty("spring.autoconfigure.exclude", "custom.Exclude");
+        new MockEnvironment().withProperty(AUTOCONFIGURE_EXCLUDE, "custom.Exclude");
     environment.setActiveProfiles("postgresql", "mongodb");
 
     processor.postProcessEnvironment(environment, new SpringApplication());

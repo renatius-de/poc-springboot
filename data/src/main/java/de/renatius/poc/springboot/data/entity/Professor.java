@@ -78,7 +78,8 @@ public class Professor {
     if (!(other instanceof final Professor professor)) {
       return false;
     }
-    return getId() != null && getId().equals(professor.getId());
+    final UUID localId = getId();
+    return localId != null && localId.equals(professor.getId());
   }
 
   @Override

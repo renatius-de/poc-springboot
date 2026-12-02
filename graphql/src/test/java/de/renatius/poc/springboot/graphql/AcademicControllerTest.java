@@ -40,6 +40,12 @@ import java.util.UUID;
 @MockitoSettings(strictness = Strictness.STRICT_STUBS)
 class AcademicControllerTest {
 
+  private static final String ADA = "Ada";
+  private static final String LOVELACE = "Lovelace";
+  private static final String DR = "Dr.";
+  private static final String ALGORITHMS = "Algorithms";
+  private static final String ROOM_A1 = "A-1";
+
   @Mock private StudentRepository studentRepository;
   @Mock private ProfessorRepository professorRepository;
   @Mock private CourseRepository courseRepository;
@@ -50,7 +56,7 @@ class AcademicControllerTest {
   private AcademicController controller;
 
   @BeforeEach
-  public void setUp() {
+  void setUp() {
     controller =
         new AcademicController(
             studentRepository,
@@ -63,8 +69,9 @@ class AcademicControllerTest {
 
   @Test
   void shouldRejectBlankStudentNameBeforeSaving() {
-    assertThatThrownBy(
-            () -> controller.createStudent(new AcademicController.StudentInput("", "Lovelace")))
+    AcademicController.StudentInput input = new AcademicController.StudentInput("", LOVELACE);
+
+    assertThatThrownBy(() -> controller.createStudent(input))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessage("firstName and lastName must not be blank");
 
@@ -85,7 +92,8 @@ class AcademicControllerTest {
     final UUID missingId = UUID.randomUUID();
     when(studentRepository.findById(missingId)).thenReturn(Optional.empty());
 
-    assertThatThrownBy(() -> controller.student(missingId.toString()))
+    final var string = missingId.toString();
+    assertThatThrownBy(() -> controller.student(string))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("Student")
         .hasMessageContaining(missingId.toString());
@@ -94,8 +102,9 @@ class AcademicControllerTest {
   @Test
   void readsAndSearchesStudents() {
     final UUID studentId = UUID.randomUUID();
-    final Student student = Student.builder().id(studentId).firstName("Ada").lastName("Lovelace").build();
-    final StudentDto dto = new StudentDto(studentId, "Ada", "Lovelace");
+    final Student student =
+        Student.builder().id(studentId).firstName(ADA).lastName(LOVELACE).build();
+    final StudentDto dto = new StudentDto(studentId, ADA, LOVELACE);
     when(studentRepository.findById(studentId)).thenReturn(Optional.of(student));
     when(studentMapper.toDto(student)).thenReturn(dto);
 
@@ -105,7 +114,8 @@ class AcademicControllerTest {
             org.mockito.ArgumentMatchers.<Specification<Student>>any(), any(Pageable.class)))
         .thenReturn(new PageImpl<>(List.of(student), PageRequest.of(0, 5), 1));
 
-    final AcademicController.StudentPage page = controller.students("Ada", "Lovelace", 0, 5);
+    final AcademicController.StudentPage page =
+        controller.students(ADA, LOVELACE, 0, 5);
 
     assertThat(page.content()).containsExactly(dto);
     assertThat(page.totalElements()).isEqualTo(1);
@@ -115,13 +125,14 @@ class AcademicControllerTest {
   @Test
   void createsUpdatesAndDeletesStudents() {
     final UUID studentId = UUID.randomUUID();
-    final Student student = Student.builder().id(studentId).firstName("Ada").lastName("Lovelace").build();
-    final StudentDto dto = new StudentDto(studentId, "Ada", "Lovelace");
-    when(studentMapper.toEntity(new StudentDto(null, "Ada", "Lovelace"))).thenReturn(student);
+    final Student student =
+        Student.builder().id(studentId).firstName(ADA).lastName(LOVELACE).build();
+    final StudentDto dto = new StudentDto(studentId, ADA, LOVELACE);
+    when(studentMapper.toEntity(new StudentDto(null, ADA, LOVELACE))).thenReturn(student);
     when(studentRepository.save(student)).thenReturn(student);
     when(studentMapper.toDto(student)).thenReturn(dto);
 
-    assertThat(controller.createStudent(new AcademicController.StudentInput("Ada", "Lovelace")))
+    assertThat(controller.createStudent(new AcademicController.StudentInput(ADA, LOVELACE)))
         .isEqualTo(dto);
 
     when(studentRepository.findById(studentId)).thenReturn(Optional.of(student));
@@ -129,7 +140,7 @@ class AcademicControllerTest {
 
     assertThat(
             controller.updateStudent(
-                studentId.toString(), new AcademicController.StudentInput("Augusta", "Lovelace")))
+                studentId.toString(), new AcademicController.StudentInput("Augusta", LOVELACE)))
         .isEqualTo(dto);
     assertThat(student.getFirstName()).isEqualTo("Augusta");
 
@@ -143,19 +154,19 @@ class AcademicControllerTest {
     final Professor professor =
         Professor.builder()
             .id(professorId)
-            .title("Dr.")
-            .firstName("Ada")
-            .lastName("Lovelace")
+            .title(DR)
+            .firstName(ADA)
+            .lastName(LOVELACE)
             .build();
-    final ProfessorDto dto = new ProfessorDto(professorId, "Dr.", "Ada", "Lovelace");
-    when(professorMapper.toEntity(new ProfessorDto(null, "Dr.", "Ada", "Lovelace")))
+    final ProfessorDto dto = new ProfessorDto(professorId, DR, ADA, LOVELACE);
+    when(professorMapper.toEntity(new ProfessorDto(null, DR, ADA, LOVELACE)))
         .thenReturn(professor);
     when(professorRepository.save(professor)).thenReturn(professor);
     when(professorMapper.toDto(professor)).thenReturn(dto);
 
     assertThat(
             controller.createProfessor(
-                new AcademicController.ProfessorInput("Dr.", "Ada", "Lovelace")))
+                new AcademicController.ProfessorInput(DR, ADA, LOVELACE)))
         .isEqualTo(dto);
 
     when(professorRepository.findById(professorId)).thenReturn(Optional.of(professor));
@@ -163,7 +174,7 @@ class AcademicControllerTest {
     assertThat(
             controller.updateProfessor(
                 professorId.toString(),
-                new AcademicController.ProfessorInput("Prof.", "Ada", "Lovelace")))
+                new AcademicController.ProfessorInput("Prof.", ADA, LOVELACE)))
         .isEqualTo(dto);
     assertThat(professor.getTitle()).isEqualTo("Prof.");
 
@@ -175,8 +186,8 @@ class AcademicControllerTest {
   void searchesProfessorsAndReadsOneById() {
     final UUID professorId = UUID.randomUUID();
     final Professor professor =
-        Professor.builder().id(professorId).firstName("Ada").lastName("Lovelace").build();
-    final ProfessorDto dto = new ProfessorDto(professorId, null, "Ada", "Lovelace");
+        Professor.builder().id(professorId).firstName(ADA).lastName(LOVELACE).build();
+    final ProfessorDto dto = new ProfessorDto(professorId, null, ADA, LOVELACE);
     when(professorRepository.findById(professorId)).thenReturn(Optional.of(professor));
     when(professorMapper.toDto(professor)).thenReturn(dto);
 
@@ -187,7 +198,7 @@ class AcademicControllerTest {
         .thenReturn(new PageImpl<>(List.of(professor), PageRequest.of(0, 5), 1));
 
     final AcademicController.ProfessorPage page =
-        controller.professors("Ada", null, 0, 5);
+        controller.professors(ADA, null, 0, 5);
 
     assertThat(page.content()).containsExactly(dto);
     assertThat(page.totalElements()).isEqualTo(1);
@@ -197,9 +208,11 @@ class AcademicControllerTest {
   void createsUpdatesAndDeletesCourses() {
     final UUID courseId = UUID.randomUUID();
     final UUID professorId = UUID.randomUUID();
-    final Course course = Course.builder().id(courseId).name("Algorithms").room("A-1").build();
-    final Professor professor = Professor.builder().id(professorId).firstName("Ada").lastName("Lovelace").build();
-    final CourseDto dto = new CourseDto(courseId, "Algorithms", "A-1", professorId);
+    final Course course =
+        Course.builder().id(courseId).name(ALGORITHMS).room(ROOM_A1).build();
+    final Professor professor =
+        Professor.builder().id(professorId).firstName(ADA).lastName(LOVELACE).build();
+    final CourseDto dto = new CourseDto(courseId, ALGORITHMS, ROOM_A1, professorId);
     when(professorRepository.existsById(professorId)).thenReturn(true);
     when(professorRepository.getReferenceById(professorId)).thenReturn(professor);
     when(courseRepository.save(any(Course.class))).thenReturn(course);
@@ -207,7 +220,7 @@ class AcademicControllerTest {
 
     assertThat(
             controller.createCourse(
-                new AcademicController.CourseInput("Algorithms", "A-1", professorId)))
+                new AcademicController.CourseInput(ALGORITHMS, ROOM_A1, professorId)))
         .isEqualTo(dto);
 
     when(courseRepository.findById(courseId)).thenReturn(Optional.of(course));
@@ -228,8 +241,9 @@ class AcademicControllerTest {
   void readsAndSearchesCourses() {
     final UUID courseId = UUID.randomUUID();
     final UUID professorId = UUID.randomUUID();
-    final Course course = Course.builder().id(courseId).name("Algorithms").build();
-    final CourseDto dto = new CourseDto(courseId, "Algorithms", null, professorId);
+    final Course course =
+        Course.builder().id(courseId).name(ALGORITHMS).build();
+    final CourseDto dto = new CourseDto(courseId, ALGORITHMS, null, professorId);
     when(courseRepository.findById(courseId)).thenReturn(Optional.of(course));
     when(courseMapper.toDto(course)).thenReturn(dto);
 
@@ -250,15 +264,13 @@ class AcademicControllerTest {
     final UUID professorId = UUID.randomUUID();
     when(professorRepository.existsById(professorId)).thenReturn(false);
 
-    assertThatThrownBy(
-            () ->
-                controller.createCourse(
-                    new AcademicController.CourseInput("Algorithms", "A-1", professorId)))
+    final var courseInput = new AcademicController.CourseInput(ALGORITHMS, ROOM_A1, professorId);
+    assertThatThrownBy(() ->controller.createCourse(courseInput))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("does not exist");
 
-    assertThatThrownBy(
-            () -> controller.createProfessor(new AcademicController.ProfessorInput(null, "", "")))
+    final var professorInput = new AcademicController.ProfessorInput(null, "", ""); 
+    assertThatThrownBy(() -> controller.createProfessor(professorInput))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessage("firstName and lastName must not be blank");
   }

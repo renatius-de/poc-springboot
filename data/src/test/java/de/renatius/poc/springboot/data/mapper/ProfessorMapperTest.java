@@ -13,15 +13,17 @@ import java.util.UUID;
 
 class ProfessorMapperTest {
 
+  private static final String DR = "Dr.";
+
   private final ProfessorMapper mapper = Mappers.getMapper(ProfessorMapper.class);
 
   @Test
   void toDtoMapsAllFields() {
     final UUID id = UUID.randomUUID();
     final Professor entity =
-        Professor.builder().id(id).title("Dr.").firstName("Alan").lastName("Turing").build();
+        Professor.builder().id(id).title(DR).firstName("Alan").lastName("Turing").build();
 
-    assertThat(mapper.toDto(entity)).isEqualTo(new ProfessorDto(id, "Dr.", "Alan", "Turing"));
+    assertThat(mapper.toDto(entity)).isEqualTo(new ProfessorDto(id, DR, "Alan", "Turing"));
     assertThat(mapper.toDto(null)).isEqualTo(new ProfessorDto(null, null, "", ""));
   }
 
@@ -44,7 +46,7 @@ class ProfessorMapperTest {
   void inverseRoundTripIsStable() {
     final UUID id = UUID.randomUUID();
     final Professor source =
-        Professor.builder().id(id).title("Dr.").firstName("Margaret").lastName("Hamilton").build();
+        Professor.builder().id(id).title(DR).firstName("Margaret").lastName("Hamilton").build();
 
     final ProfessorDto dto = mapper.toDto(source);
     final Professor roundTrip =
@@ -52,7 +54,7 @@ class ProfessorMapperTest {
             mapper.toEntity(dto), "Professor mapper returned null for a non-null DTO");
 
     assertThat(roundTrip.getId()).isEqualTo(id);
-    assertThat(roundTrip.getTitle()).isEqualTo("Dr.");
+    assertThat(roundTrip.getTitle()).isEqualTo(DR);
     assertThat(roundTrip.getFirstName()).isEqualTo("Margaret");
     assertThat(roundTrip.getLastName()).isEqualTo("Hamilton");
     assertThat(roundTrip.getCourses()).isEmpty();
@@ -66,8 +68,8 @@ class ProfessorMapperTest {
             "Professor mapper returned null for a non-null DTO");
     assertThat(entity.getId()).isNull();
     assertThat(entity.getTitle()).isNull();
-    assertThat(entity.getFirstName()).isEqualTo("");
-    assertThat(entity.getLastName()).isEqualTo("");
+    assertThat(entity.getFirstName()).isEmpty();
+    assertThat(entity.getLastName()).isEmpty();
     assertThat(entity.getCourses()).isEmpty();
   }
 }
