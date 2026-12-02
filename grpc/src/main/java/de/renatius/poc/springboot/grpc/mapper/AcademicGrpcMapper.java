@@ -25,8 +25,9 @@ public interface AcademicGrpcMapper {
     }
     final Student.Builder builder =
         Student.newBuilder().setFirstName(dto.firstName()).setLastName(dto.lastName());
-    if (dto.id() != null) {
-      builder.setId(dto.id().toString());
+    final var idValue = dto.id();
+    if (idValue != null) {
+      builder.setId(idValue.toString());
     }
     return builder.build();
   }
@@ -37,11 +38,13 @@ public interface AcademicGrpcMapper {
     }
     final Professor.Builder builder =
         Professor.newBuilder().setFirstName(dto.firstName()).setLastName(dto.lastName());
-    if (dto.id() != null) {
-      builder.setId(dto.id().toString());
+    final var idValue = dto.id();
+    if (idValue != null) {
+      builder.setId(idValue.toString());
     }
-    if (dto.title() != null) {
-      builder.setTitle(dto.title());
+    final var titleValue = dto.title();
+    if (titleValue != null) {
+      builder.setTitle(titleValue);
     }
     return builder.build();
   }
@@ -51,14 +54,17 @@ public interface AcademicGrpcMapper {
       return null;
     }
     final Course.Builder builder = Course.newBuilder().setName(dto.name());
-    if (dto.id() != null) {
-      builder.setId(dto.id().toString());
+    final var idValue = dto.id();
+    if (idValue != null) {
+      builder.setId(idValue.toString());
     }
-    if (dto.room() != null) {
-      builder.setRoom(dto.room());
+    final var roomValue = dto.room();
+    if (roomValue != null) {
+      builder.setRoom(roomValue);
     }
-    if (dto.professorId() != null) {
-      builder.setProfessorId(dto.professorId().toString());
+    final var professorIdValue = dto.professorId();
+    if (professorIdValue != null) {
+      builder.setProfessorId(professorIdValue.toString());
     }
     return builder.build();
   }
