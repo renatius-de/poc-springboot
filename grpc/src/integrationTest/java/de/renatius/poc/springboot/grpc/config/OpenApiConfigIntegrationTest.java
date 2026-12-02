@@ -4,15 +4,26 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import de.renatius.poc.springboot.grpc.testsupport.AbstractTestcontainersTest;
 
+import io.grpc.BindableService;
 import io.swagger.v3.oas.models.OpenAPI;
 import org.junit.jupiter.api.Test;
 import org.springdoc.core.customizers.OpenApiCustomizer;
-import org.springframework.beans.factory.annotation.Autowired;
+
+import java.util.List;
 
 class OpenApiConfigIntegrationTest extends AbstractTestcontainersTest {
 
-  @Autowired private OpenApiConfig configuration;
-  @Autowired private OpenApiCustomizer grpcServicesCustomizer;
+  private final OpenApiConfig configuration;
+  private final OpenApiCustomizer grpcServicesCustomizer;
+
+  OpenApiConfigIntegrationTest(
+      final List<BindableService> bindableServices,
+      final OpenApiConfig configuration,
+      final OpenApiCustomizer grpcServicesCustomizer) {
+    super(bindableServices);
+    this.configuration = configuration;
+    this.grpcServicesCustomizer = grpcServicesCustomizer;
+  }
 
   @Test
   void documentsProtobufMessagesAndRpcMethodsInTheRunningApplication() {

@@ -19,9 +19,9 @@ import de.renatius.poc.springboot.rest.testsupport.AbstractTestcontainersTest;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.web.context.WebApplicationContext;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -29,8 +29,17 @@ import java.util.UUID;
 class CourseControllerIntegrationTest extends AbstractTestcontainersTest {
 
   private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
-  @Autowired private CourseRepository courseRepository;
-  @Autowired private ProfessorRepository professorRepository;
+  private final CourseRepository courseRepository;
+  private final ProfessorRepository professorRepository;
+
+  CourseControllerIntegrationTest(
+      final WebApplicationContext webApplicationContext,
+      final CourseRepository courseRepository,
+      final ProfessorRepository professorRepository) {
+    super(webApplicationContext);
+    this.courseRepository = courseRepository;
+    this.professorRepository = professorRepository;
+  }
 
   @Test
   void shouldCreateAndGetCourse() throws Exception {

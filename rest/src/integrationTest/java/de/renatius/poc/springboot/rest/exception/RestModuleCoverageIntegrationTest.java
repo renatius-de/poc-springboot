@@ -16,12 +16,12 @@ import de.renatius.poc.springboot.rest.testsupport.AbstractTestcontainersTest;
 
 import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 
@@ -32,9 +32,20 @@ import java.util.UUID;
 
 class RestModuleCoverageIntegrationTest extends AbstractTestcontainersTest {
 
-  @Autowired private CourseRestMapper courseMapper;
-  @Autowired private ProfessorRestMapper professorMapper;
-  @Autowired private StudentRestMapper studentMapper;
+  private final CourseRestMapper courseMapper;
+  private final ProfessorRestMapper professorMapper;
+  private final StudentRestMapper studentMapper;
+
+  RestModuleCoverageIntegrationTest(
+      final WebApplicationContext webApplicationContext,
+      final CourseRestMapper courseMapper,
+      final ProfessorRestMapper professorMapper,
+      final StudentRestMapper studentMapper) {
+    super(webApplicationContext);
+    this.courseMapper = courseMapper;
+    this.professorMapper = professorMapper;
+    this.studentMapper = studentMapper;
+  }
 
   @Test
   void mapsMissingAndPresentAcademicEntities() {

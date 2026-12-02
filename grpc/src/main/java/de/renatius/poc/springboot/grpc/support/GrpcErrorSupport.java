@@ -24,7 +24,7 @@ public final class GrpcErrorSupport {
     final String source = requireText(value, field);
     try {
       return UUID.fromString(source);
-    } catch (final IllegalArgumentException exception) {
+    } catch (final IllegalArgumentException _) {
       throw invalidArgument(field + " must be a valid UUID");
     }
   }

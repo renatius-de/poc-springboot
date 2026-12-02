@@ -54,7 +54,7 @@ public final class PersistenceEnvironmentPostProcessor
     final String configured = environment.getProperty(PROPERTY_NAME);
     if (configured != null && !configured.isBlank()) {
       Arrays.stream(configured.split(","))
-          .map(value -> value.trim())
+          .map(String::trim)
           .filter(value -> !value.isBlank())
           .forEach(exclusions::add);
     }

@@ -36,6 +36,7 @@ import java.util.UUID;
 @GrpcService
 @Profile("postgresql | (!mongodb & !postgresql)")
 public class ProfessorGrpcService extends ProfessorServiceGrpc.ProfessorServiceImplBase {
+  private static final String RESOURCE_PROFESSOR = "Professor";
 
   private final ProfessorRepository professorRepository;
   private final ProfessorMapper professorMapper;
@@ -74,7 +75,7 @@ public class ProfessorGrpcService extends ProfessorServiceGrpc.ProfessorServiceI
         () -> {
           final UUID id = parseUuid(request.getId(), "id");
           final Professor professor =
-              professorRepository.findById(id).orElseThrow(() -> notFound("Professor", id));
+              professorRepository.findById(id).orElseThrow(() -> notFound(RESOURCE_PROFESSOR, id));
           return grpcMapper.toProto(professorMapper.toDto(professor));
         });
   }
@@ -93,7 +94,7 @@ public class ProfessorGrpcService extends ProfessorServiceGrpc.ProfessorServiceI
           final String firstName = requireText(request.getFirstName(), "first_name");
           final String lastName = requireText(request.getLastName(), "last_name");
           final Professor professor =
-              professorRepository.findById(id).orElseThrow(() -> notFound("Professor", id));
+              professorRepository.findById(id).orElseThrow(() -> notFound(RESOURCE_PROFESSOR, id));
           professor.setTitle(title);
           professor.setFirstName(firstName);
           professor.setLastName(lastName);
@@ -112,7 +113,7 @@ public class ProfessorGrpcService extends ProfessorServiceGrpc.ProfessorServiceI
         () -> {
           final UUID id = parseUuid(request.getId(), "id");
           final Professor professor =
-              professorRepository.findById(id).orElseThrow(() -> notFound("Professor", id));
+              professorRepository.findById(id).orElseThrow(() -> notFound(RESOURCE_PROFESSOR, id));
           professorRepository.delete(professor);
           return Empty.getDefaultInstance();
         });

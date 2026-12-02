@@ -13,6 +13,7 @@ import de.renatius.poc.springboot.grpc.testsupport.AbstractTestcontainersTest;
 import de.renatius.poc.springboot.grpc.v1.SearchPageRequest;
 import de.renatius.poc.springboot.grpc.v1.SortDirection;
 
+import io.grpc.BindableService;
 import io.grpc.Metadata;
 import io.grpc.ServerCall;
 import io.grpc.ServerCallHandler;
@@ -30,10 +31,15 @@ import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 class GrpcSupportIntegrationTest extends AbstractTestcontainersTest {
+
+  GrpcSupportIntegrationTest(final List<BindableService> bindableServices) {
+    super(bindableServices);
+  }
 
   @Test
   void mapsExceptionsToStatusesAndProblemDetails() {

@@ -12,7 +12,6 @@ import de.renatius.poc.springboot.graphql.testsupport.AbstractTestcontainersTest
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.graphql.test.tester.GraphQlTester;
 import org.springframework.graphql.test.tester.HttpGraphQlTester;
 import org.springframework.test.web.reactive.server.WebTestClient;
@@ -33,12 +32,23 @@ class AcademicControllerIntegrationTest extends AbstractTestcontainersTest {
   private static final String PAGE = "page";
   private static final String SIZE = "size";
 
-  @Autowired private WebApplicationContext webApplicationContext;
-  @Autowired private StudentRepository studentRepository;
-  @Autowired private ProfessorRepository professorRepository;
-  @Autowired private CourseRepository courseRepository;
+  private final WebApplicationContext webApplicationContext;
+  private final StudentRepository studentRepository;
+  private final ProfessorRepository professorRepository;
+  private final CourseRepository courseRepository;
 
   private GraphQlTester graphQlTester;
+
+  AcademicControllerIntegrationTest(
+      final WebApplicationContext webApplicationContext,
+      final StudentRepository studentRepository,
+      final ProfessorRepository professorRepository,
+      final CourseRepository courseRepository) {
+    this.webApplicationContext = webApplicationContext;
+    this.studentRepository = studentRepository;
+    this.professorRepository = professorRepository;
+    this.courseRepository = courseRepository;
+  }
 
   @BeforeEach
   void setUp() {

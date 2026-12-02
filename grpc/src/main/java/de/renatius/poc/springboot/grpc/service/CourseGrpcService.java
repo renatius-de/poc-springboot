@@ -37,6 +37,8 @@ import java.util.UUID;
 @GrpcService
 @Profile("postgresql | (!mongodb & !postgresql)")
 public class CourseGrpcService extends CourseServiceGrpc.CourseServiceImplBase {
+  private static final String RESOURCE_COURSE = "Course";
+  private static final String RESOURCE_PROFESSOR = "Professor";
 
   private final CourseRepository courseRepository;
   private final ProfessorRepository professorRepository;
@@ -58,7 +60,7 @@ public class CourseGrpcService extends CourseServiceGrpc.CourseServiceImplBase {
           final Professor professor =
               professorRepository
                   .findById(professorId)
-                  .orElseThrow(() -> notFound("Professor", professorId));
+                  .orElseThrow(() -> notFound(RESOURCE_PROFESSOR, professorId));
 
           final Course course = new Course();
           course.setName(name);
@@ -81,7 +83,7 @@ public class CourseGrpcService extends CourseServiceGrpc.CourseServiceImplBase {
         () -> {
           final UUID id = parseUuid(request.getId(), "id");
           final Course course =
-              courseRepository.findById(id).orElseThrow(() -> notFound("Course", id));
+              courseRepository.findById(id).orElseThrow(() -> notFound(RESOURCE_COURSE, id));
           return grpcMapper.toProto(courseMapper.toDto(course));
         });
   }
@@ -101,11 +103,11 @@ public class CourseGrpcService extends CourseServiceGrpc.CourseServiceImplBase {
           final UUID professorId = parseUuid(request.getProfessorId(), "professor_id");
 
           final Course course =
-              courseRepository.findById(id).orElseThrow(() -> notFound("Course", id));
+              courseRepository.findById(id).orElseThrow(() -> notFound(RESOURCE_COURSE, id));
           final Professor professor =
               professorRepository
                   .findById(professorId)
-                  .orElseThrow(() -> notFound("Professor", professorId));
+                  .orElseThrow(() -> notFound(RESOURCE_PROFESSOR, professorId));
 
           course.setName(name);
           course.setRoom(room);
@@ -126,7 +128,7 @@ public class CourseGrpcService extends CourseServiceGrpc.CourseServiceImplBase {
         () -> {
           final UUID id = parseUuid(request.getId(), "id");
           final Course course =
-              courseRepository.findById(id).orElseThrow(() -> notFound("Course", id));
+              courseRepository.findById(id).orElseThrow(() -> notFound(RESOURCE_COURSE, id));
           courseRepository.delete(course);
           return Empty.getDefaultInstance();
         });

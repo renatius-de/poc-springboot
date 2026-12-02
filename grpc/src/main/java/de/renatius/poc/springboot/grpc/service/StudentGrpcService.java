@@ -36,6 +36,7 @@ import java.util.UUID;
 @GrpcService
 @Profile("postgresql | (!mongodb & !postgresql)")
 public class StudentGrpcService extends StudentServiceGrpc.StudentServiceImplBase {
+  private static final String RESOURCE_STUDENT = "Student";
 
   private final StudentRepository studentRepository;
   private final StudentMapper studentMapper;
@@ -72,7 +73,7 @@ public class StudentGrpcService extends StudentServiceGrpc.StudentServiceImplBas
         () -> {
           final UUID id = parseUuid(request.getId(), "id");
           final Student student =
-              studentRepository.findById(id).orElseThrow(() -> notFound("Student", id));
+              studentRepository.findById(id).orElseThrow(() -> notFound(RESOURCE_STUDENT, id));
           return grpcMapper.toProto(studentMapper.toDto(student));
         });
   }
@@ -90,7 +91,7 @@ public class StudentGrpcService extends StudentServiceGrpc.StudentServiceImplBas
           final String firstName = requireText(request.getFirstName(), "first_name");
           final String lastName = requireText(request.getLastName(), "last_name");
           final Student student =
-              studentRepository.findById(id).orElseThrow(() -> notFound("Student", id));
+              studentRepository.findById(id).orElseThrow(() -> notFound(RESOURCE_STUDENT, id));
           student.setFirstName(firstName);
           student.setLastName(lastName);
           final Student updated = studentRepository.save(student);
@@ -108,7 +109,7 @@ public class StudentGrpcService extends StudentServiceGrpc.StudentServiceImplBas
         () -> {
           final UUID id = parseUuid(request.getId(), "id");
           final Student student =
-              studentRepository.findById(id).orElseThrow(() -> notFound("Student", id));
+              studentRepository.findById(id).orElseThrow(() -> notFound(RESOURCE_STUDENT, id));
           studentRepository.delete(student);
           return Empty.getDefaultInstance();
         });

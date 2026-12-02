@@ -5,16 +5,22 @@ import static org.assertj.core.api.Assertions.assertThat;
 import de.renatius.poc.springboot.restclient.assertions.ApplicationClassAssert;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.TestConstructor;
+import org.springframework.test.context.TestConstructor.AutowireMode;
 
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
+@TestConstructor(autowireMode = AutowireMode.ALL)
 class ApplicationTests {
 
-  @Autowired private ApplicationContext applicationContext;
+  private final ApplicationContext applicationContext;
+
+  ApplicationTests(final ApplicationContext applicationContext) {
+    this.applicationContext = applicationContext;
+  }
 
   @Test
   void contextLoads() {

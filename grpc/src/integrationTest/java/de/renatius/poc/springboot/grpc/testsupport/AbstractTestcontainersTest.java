@@ -10,7 +10,6 @@ import io.grpc.inprocess.InProcessChannelBuilder;
 import io.grpc.inprocess.InProcessServerBuilder;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -33,9 +32,13 @@ import java.util.concurrent.TimeUnit;
 @ActiveProfiles("postgresql")
 public abstract class AbstractTestcontainersTest extends AbstractPostgresMongoTestcontainersTest {
 
-  @Autowired protected List<BindableService> bindableServices;
+  private final List<BindableService> bindableServices;
 
   protected ManagedChannel channel;
+
+  protected AbstractTestcontainersTest(final List<BindableService> bindableServices) {
+    this.bindableServices = bindableServices;
+  }
 
   @DynamicPropertySource
   protected static void registerApplicationProperties(final DynamicPropertyRegistry registry) {
