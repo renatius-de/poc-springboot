@@ -7,6 +7,7 @@ import org.slf4j.MDC;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.Locale;
 
 /** Maps arbitrary exceptions to standard gRPC statuses with a correlation trace id trailer. */
 public final class GrpcExceptionMapper {
@@ -18,6 +19,7 @@ public final class GrpcExceptionMapper {
   public static final Metadata.Key<byte[]> PROBLEM_DETAIL_KEY =
       Metadata.Key.of("problem-detail-bin", Metadata.BINARY_BYTE_MARSHALLER);
 
+  private static final char FIRST_PRINTABLE_CHAR = 0x20;
   private static final String TYPE_BASE = "https://poc.renatius.de/problems/grpc/";
 
   private GrpcExceptionMapper() {}
@@ -67,7 +69,7 @@ public final class GrpcExceptionMapper {
   public static String toProblemDetailJson(final Status status, final String traceId) {
     final Status.Code code = status.getCode();
     final StringBuilder json = new StringBuilder("{");
-    field(json, "type", TYPE_BASE + code.name().toLowerCase().replace('_', '-')).append(',');
+    field(json, "type", TYPE_BASE + code.name().toLowerCase(Locale.ROOT).replace('_', '-')).append(',');
     field(json, "title", code.name()).append(',');
     json.append("\"status\":").append(httpStatus(code)).append(',');
     field(json, "detail", status.getDescription() == null ? code.name() : status.getDescription())
@@ -109,7 +111,7 @@ public final class GrpcExceptionMapper {
         case '\r' -> json.append("\\r");
         case '\t' -> json.append("\\t");
         default -> {
-          if (c < 0x20) {
+          if (c < FIRST_PRINTABLE_CHAR) {
             json.append(String.format("\\u%04x", (int) c));
           } else {
             json.append(c);

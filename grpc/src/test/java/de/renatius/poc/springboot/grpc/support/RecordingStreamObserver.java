@@ -7,34 +7,34 @@ import java.util.List;
 
 public final class RecordingStreamObserver<T> implements StreamObserver<T> {
 
-  private final List<T> values = new ArrayList<>();
-  private Throwable error;
-  private boolean completed;
+  private final List<T> recordedValues = new ArrayList<>();
+  private Throwable recordedError;
+  private boolean finished;
 
   @Override
   public void onNext(final T value) {
-    values.add(value);
+    recordedValues.add(value);
   }
 
   @Override
   public void onError(final Throwable throwable) {
-    error = throwable;
+    recordedError = throwable;
   }
 
   @Override
   public void onCompleted() {
-    completed = true;
+    finished = true;
   }
 
   public List<T> values() {
-    return List.copyOf(values);
+    return List.copyOf(recordedValues);
   }
 
   public Throwable error() {
-    return error;
+    return recordedError;
   }
 
   public boolean completed() {
-    return completed;
+    return finished;
   }
 }

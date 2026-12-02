@@ -39,6 +39,7 @@ import java.util.UUID;
 public class CourseGrpcService extends CourseServiceGrpc.CourseServiceImplBase {
   private static final String RESOURCE_COURSE = "Course";
   private static final String RESOURCE_PROFESSOR = "Professor";
+  private static final String FIELD_NAME = "name";
 
   private final CourseRepository courseRepository;
   private final ProfessorRepository professorRepository;
@@ -54,7 +55,7 @@ public class CourseGrpcService extends CourseServiceGrpc.CourseServiceImplBase {
     execute(
         responseObserver,
         () -> {
-          final String name = requireText(request.getName(), "name");
+          final String name = requireText(request.getName(), FIELD_NAME);
           final String room = requireText(request.getRoom(), "room");
           final UUID professorId = parseUuid(request.getProfessorId(), "professor_id");
           final Professor professor =
@@ -98,7 +99,7 @@ public class CourseGrpcService extends CourseServiceGrpc.CourseServiceImplBase {
         responseObserver,
         () -> {
           final UUID id = parseUuid(request.getId(), "id");
-          final String name = requireText(request.getName(), "name");
+          final String name = requireText(request.getName(), FIELD_NAME);
           final String room = requireText(request.getRoom(), "room");
           final UUID professorId = parseUuid(request.getProfessorId(), "professor_id");
 
@@ -145,8 +146,8 @@ public class CourseGrpcService extends CourseServiceGrpc.CourseServiceImplBase {
         () -> {
           final String name = request.hasName() ? request.getName() : null;
           final Specification<Course> specification =
-              Specification.where(likeIgnoreCase("name", name));
-          final var pageable = toPageable(request.hasPage() ? request.getPage() : null, "name");
+              Specification.where(likeIgnoreCase(FIELD_NAME, name));
+          final var pageable = toPageable(request.hasPage() ? request.getPage() : null, FIELD_NAME);
           final var page =
               courseRepository.findAll(specification, pageable).map(courseMapper::toDto);
           return grpcMapper.toCourseSearchResponse(page);

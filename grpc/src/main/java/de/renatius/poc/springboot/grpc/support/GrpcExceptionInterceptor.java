@@ -27,7 +27,7 @@ public class GrpcExceptionInterceptor implements ServerInterceptor {
     ServerCall.Listener<ReqT> delegate;
     try {
       delegate = next.startCall(call, headers);
-    } catch (final RuntimeException exception) {
+    } catch (final RuntimeException exception) { // NOPMD - gRPC boundary must map every failure
       close(call, exception);
       return new ServerCall.Listener<>() {};
     }
@@ -45,7 +45,7 @@ public class GrpcExceptionInterceptor implements ServerInterceptor {
       private void guard(final Runnable action) {
         try {
           action.run();
-        } catch (final RuntimeException exception) {
+        } catch (final RuntimeException exception) { // NOPMD - gRPC boundary must map every failure
           close(call, exception);
         }
       }
