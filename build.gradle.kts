@@ -1,6 +1,8 @@
 import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.plugins.quality.Checkstyle
 import org.gradle.api.plugins.quality.CheckstyleExtension
+import org.gradle.api.plugins.quality.Pmd
+import org.gradle.api.plugins.quality.PmdExtension
 import org.gradle.api.Project
 import org.gradle.api.file.FileTree
 import org.gradle.api.tasks.compile.JavaCompile
@@ -14,6 +16,8 @@ import info.solidsoft.gradle.pitest.PitestPluginExtension
 import org.gradle.api.artifacts.VersionCatalogsExtension
 import net.ltgt.gradle.errorprone.CheckSeverity
 import net.ltgt.gradle.errorprone.errorprone
+import com.github.spotbugs.snom.SpotBugsExtension
+import com.github.spotbugs.snom.SpotBugsTask
 
 plugins {
     alias(libs.plugins.spring.boot) apply false
@@ -22,6 +26,7 @@ plugins {
     alias(libs.plugins.pitest) apply false
     alias(libs.plugins.errorprone) apply false
     alias(libs.plugins.sonarqube)
+    alias(libs.plugins.spotbugs) apply false
     id("jacoco")
 }
 
@@ -67,11 +72,12 @@ subprojects {
         configFile = rootProject.file("checkstyle/google_checks.xml")
     }
 
+    val generatedSourcesDirectory = layout.buildDirectory.dir("generated").get().asFile.toPath()
+
     tasks.withType<Checkstyle>().configureEach {
         isIgnoreFailures = false
         maxErrors = 0
         maxWarnings = 0
-        val generatedSourcesDirectory = layout.buildDirectory.dir("generated").get().asFile.toPath()
         exclude { file -> file.file.toPath().startsWith(generatedSourcesDirectory) }
     }
 
@@ -151,6 +157,59 @@ subprojects {
 
     val sourceSets = extensions.getByType<SourceSetContainer>()
     val integrationTest = sourceSets.create("integrationTest")
+    apply(plugin = "pmd")
+    apply(plugin = "com.github.spotbugs")
+
+    extensions.configure<PmdExtension> {
+        toolVersion = catalogVersion("pmd")
+        ruleSets = listOf("category/java/errorprone.xml")
+    }
+
+    extensions.configure<SpotBugsExtension> {
+        toolVersion.set(catalogVersion("spotbugs"))
+    }
+
+    val spotbugsAuxiliary = configurations.create("spotbugsAuxiliary") {
+        isCanBeConsumed = false
+        isCanBeResolved = true
+    }
+    dependencies.add(
+        spotbugsAuxiliary.name,
+        catalog.findLibrary("spotbugs-aux-guava").get()
+    )
+
+    tasks.withType<Pmd>().configureEach {
+        ignoreFailures = false
+        maxFailures = 0
+        exclude { file -> file.file.toPath().startsWith(generatedSourcesDirectory) }
+        reports {
+            xml.required.set(true)
+            html.required.set(false)
+            xml.outputLocation.set(layout.buildDirectory.file("reports/pmd/${name}.xml"))
+        }
+        if (project.name == "test-utils" && name == "pmdMain") {
+            enabled = false
+        }
+    }
+
+    tasks.withType<SpotBugsTask>().configureEach {
+        ignoreFailures = false
+        excludeFilter.set(rootProject.layout.projectDirectory.file("spotbugs/spotbugs-exclude.xml"))
+        val sourceSetName = name.removePrefix("spotbugs").replaceFirstChar { it.lowercase() }
+        val sourceSet = sourceSets.getByName(sourceSetName)
+        auxClassPaths.setFrom(
+            sourceSet.compileClasspath + sourceSet.runtimeClasspath - sourceSet.output + spotbugsAuxiliary
+        )
+        val reportLocation = layout.buildDirectory.file("reports/spotbugs/${name}.xml")
+        reports.create("xml") {
+            required.set(true)
+            outputLocation.set(reportLocation)
+        }
+        if (project.name == "test-utils" && name == "spotbugsMain") {
+            enabled = false
+        }
+    }
+
     integrationTest.compileClasspath += sourceSets["main"].output
     integrationTest.runtimeClasspath += sourceSets["main"].output
     configurations["integrationTestImplementation"].extendsFrom(
@@ -223,6 +282,8 @@ subprojects {
 
     tasks.named("check") {
         dependsOn(tasks.withType<Checkstyle>())
+        dependsOn(tasks.withType<Pmd>())
+        dependsOn(tasks.withType<SpotBugsTask>())
         dependsOn("pitest")
         dependsOn(integrationTestTask)
     }
@@ -292,6 +353,18 @@ sonar {
             "sonar.java.checkstyle.reportPaths",
             listOf(
                 "**/build/reports/checkstyle/**/*.xml"
+            )
+        )
+        property(
+            "sonar.java.pmd.reportPaths",
+            listOf(
+                "**/build/reports/pmd/**/*.xml"
+            )
+        )
+        property(
+            "sonar.java.spotbugs.reportPaths",
+            listOf(
+                "**/build/reports/spotbugs/**/*.xml"
             )
         )
     }

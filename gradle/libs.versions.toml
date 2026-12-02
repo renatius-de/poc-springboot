@@ -15,12 +15,16 @@ spring-cloud = "2026.0.0"
 springdoc = "3.2.1"
 swagger = "2.2.56"
 checkstyle = "14.5.0"
+pmd = "7.30.0"
+spotbugs = "4.10.5"
+spotbugs-aux-guava = "33.7.2-jre"
 springboot-plugin = "4.2.0"
 dependency-management-plugin = "1.1.7"
 protobuf-plugin = "0.10.1"
 pitest-plugin = "1.19.0"
 errorprone-plugin = "1.1.1"
 sonarqube-plugin = "7.6.0.18749"
+spotbugs-plugin = "6.5.15"
 
 [libraries]
 archunit = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
@@ -34,6 +38,7 @@ pitest-junit5 = { module = "org.pitest:pitest-junit5-plugin", version.ref = "pit
 spring-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-bom" }
 spring-cloud-bom = { module = "org.springframework.cloud:spring-cloud-dependencies", version.ref = "spring-cloud" }
 swagger-annotations = { module = "io.swagger.core.v3:swagger-annotations-jakarta", version.ref = "swagger" }
+spotbugs-aux-guava = { module = "com.google.guava:guava", version.ref = "spotbugs-aux-guava" }
 
 [libraries.lombok-mapstruct-binding]
 module = "org.projectlombok:lombok-mapstruct-binding"
@@ -46,3 +51,4 @@ protobuf = { id = "com.google.protobuf", version.ref = "protobuf-plugin" }
 pitest = { id = "info.solidsoft.pitest", version.ref = "pitest-plugin" }
 errorprone = { id = "net.ltgt.errorprone", version.ref = "errorprone-plugin" }
 sonarqube = { id = "org.sonarqube", version.ref = "sonarqube-plugin" }
+spotbugs = { id = "com.github.spotbugs", version.ref = "spotbugs-plugin" }
