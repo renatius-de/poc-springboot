@@ -12,7 +12,6 @@ import org.gradle.testing.jacoco.tasks.JacocoReport
 import io.spring.gradle.dependencymanagement.dsl.DependencyManagementExtension
 import info.solidsoft.gradle.pitest.PitestPluginExtension
 import org.gradle.api.artifacts.VersionCatalogsExtension
-import net.ltgt.gradle.errorprone.ErrorProneOptions
 import net.ltgt.gradle.errorprone.CheckSeverity
 import net.ltgt.gradle.errorprone.errorprone
 
@@ -50,6 +49,11 @@ allprojects {
 dependencyLocking {
     lockAllConfigurations()
 }
+
+val aggregateJaCoCoReportPath =
+    layout.buildDirectory.file(
+        "reports/jacoco/aggregate/combined/jacocoAggregateReport.xml"
+    ).get().asFile.absolutePath
 
 subprojects {
     val catalog = rootProject.extensions.getByType<VersionCatalogsExtension>().named("libs")
@@ -151,7 +155,6 @@ subprojects {
     }
 
     val sourceSets = extensions.getByType<SourceSetContainer>()
-    val mainSourceSet = sourceSets.getByName("main")
     val integrationTest = sourceSets.create("integrationTest")
     integrationTest.compileClasspath += sourceSets["main"].output
     integrationTest.runtimeClasspath += sourceSets["main"].output
@@ -222,13 +225,6 @@ subprojects {
                 )
             }
         }
-
-    tasks.named("check") {
-        dependsOn(tasks.withType<Checkstyle>())
-        dependsOn("pitest")
-        dependsOn(integrationTestTask)
-        dependsOn(jacocoIntegrationTestReport)
-    }
 
     val jacocoCombinedReport =
         tasks.register<JacocoReport>("jacocoCombinedReport") {
@@ -318,10 +314,24 @@ subprojects {
         }
 
     tasks.named("check") {
+        dependsOn(tasks.withType<Checkstyle>())
+        dependsOn("pitest")
+        dependsOn(integrationTestTask)
+        dependsOn(jacocoIntegrationTestReport)
         dependsOn(jacocoCombinedReport)
         dependsOn(jacocoUnitCoverageVerification)
         dependsOn(jacocoIntegrationCoverageVerification)
         dependsOn(jacocoCombinedCoverageVerification)
+        dependsOn(
+            rootProject.providers.provider {
+                listOf(
+                    "jacocoAggregateUnitTestReport",
+                    "jacocoAggregateIntegrationTestReport",
+                    "jacocoAggregateReport",
+                    "jacocoAggregateCoverageVerification"
+                ).map { taskName -> rootProject.tasks.named(taskName).get() }
+            }
+        )
     }
     tasks.withType<JacocoReport>().configureEach {
         reports {
@@ -341,6 +351,26 @@ subprojects {
 
     extensions.configure<JavaPluginExtension> {
         toolchain.languageVersion.set(JavaLanguageVersion.of(25))
+    }
+
+    val testSourceDirectories = listOf("test", "integrationTest")
+        .flatMap { sourceSetName -> sourceSets.getByName(sourceSetName).allSource.srcDirs }
+        .filter { it.isDirectory }
+        .toSet()
+
+    sonar {
+        properties {
+            property("sonar.tests", testSourceDirectories)
+            property("sonar.coverage.jacoco.xmlReportPaths", aggregateJaCoCoReportPath)
+            if (project.name == "test-utils") {
+                property("sonar.sources", emptyList<File>())
+                property(
+                    "sonar.java.test.binaries",
+                    sourceSets.getByName("main").output.classesDirs.files +
+                        sourceSets.getByName("test").output.classesDirs.files
+                )
+            }
+        }
     }
 }
 
@@ -453,11 +483,6 @@ val jacocoAggregateCoverageVerification =
         }
     }
 
-val aggregateJaCoCoReportPath =
-    layout.buildDirectory.file(
-        "reports/jacoco/aggregate/combined/jacocoAggregateReport.xml"
-    ).get().asFile.absolutePath
-
 sonar {
     properties {
         property("sonar.organization", "renatius-de")
@@ -468,38 +493,6 @@ sonar {
     }
 }
 
-subprojects {
-    val sourceSets = extensions.getByType<SourceSetContainer>()
-    val testSourceDirectories = listOf("test", "integrationTest")
-        .flatMap { sourceSetName -> sourceSets.getByName(sourceSetName).allSource.srcDirs }
-        .filter { it.isDirectory }
-        .toSet()
-
-    sonar {
-        properties {
-            property("sonar.tests", testSourceDirectories)
-            property("sonar.coverage.jacoco.xmlReportPaths", aggregateJaCoCoReportPath)
-            if (project.name == "test-utils") {
-                property("sonar.sources", emptyList<File>())
-                property(
-                    "sonar.java.test.binaries",
-                    sourceSets.getByName("main").output.classesDirs.files +
-                        sourceSets.getByName("test").output.classesDirs.files
-                )
-            }
-        }
-    }
-}
-
 tasks.named("sonar") {
     dependsOn(jacocoAggregateReport)
-}
-
-subprojects {
-    tasks.named("check") {
-        dependsOn(rootProject.tasks.named("jacocoAggregateUnitTestReport"))
-        dependsOn(rootProject.tasks.named("jacocoAggregateIntegrationTestReport"))
-        dependsOn(jacocoAggregateReport)
-        dependsOn(jacocoAggregateCoverageVerification)
-    }
 }
