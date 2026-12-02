@@ -51,15 +51,11 @@ jobs:
           key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle') }}
           restore-keys: ${{ runner.os }}-gradle
 
-      - name: Build, test, and generate coverage reports
+      - name: Build and SonarCloud Scan
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          ./gradlew --no-daemon build
-
-      - name: SonarQube Scan
-        if: always()
-        run: ./gradlew --no-daemon sonar
+          ./gradlew --no-daemon clean build sonar
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
