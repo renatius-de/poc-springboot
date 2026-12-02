@@ -272,6 +272,7 @@ sonar {
         property("sonar.projectKey", "renatius-de_poc-springboot")
         property("sonar.qualitygate.wait", "true")
         property("sonar.qualitygate.timeout", "300")
+        property("sonar.exclusions", "**/.github/**")
         property(
             "sonar.coverage.exclusions",
             listOf(
@@ -285,6 +286,12 @@ sonar {
             listOf(
                 "**/build/reports/jacoco/**/jacocoTestReport.xml",
                 "**/build/reports/jacoco/**/jacocoIntegrationTestReport.xml"
+            )
+        )
+        property(
+            "sonar.java.checkstyle.reportPaths",
+            listOf(
+                "**/build/reports/checkstyle/**/*.xml"
             )
         )
     }
