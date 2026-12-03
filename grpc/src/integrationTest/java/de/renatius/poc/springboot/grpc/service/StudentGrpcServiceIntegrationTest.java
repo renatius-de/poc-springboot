@@ -37,7 +37,7 @@ class StudentGrpcServiceIntegrationTest extends AbstractTestcontainersTest {
   }
 
   @BeforeEach
-  public void setUpClient() {
+  void setUpClient() {
     client = StudentServiceGrpc.newBlockingStub(channel);
   }
 
@@ -125,13 +125,10 @@ class StudentGrpcServiceIntegrationTest extends AbstractTestcontainersTest {
 
   @Test
   void shouldReturnInvalidArgumentForBlankFirstName() {
-    assertThatThrownBy(
-            () ->
-                client.createStudent(
-                    CreateStudentRequest.newBuilder()
-                        .setFirstName("")
-                        .setLastName("Lovelace")
-                        .build()))
+    final var request =
+        CreateStudentRequest.newBuilder().setFirstName("").setLastName("Lovelace").build();
+
+    assertThatThrownBy(() -> client.createStudent(request))
         .isInstanceOf(StatusRuntimeException.class)
         .extracting(ex -> ((StatusRuntimeException) ex).getStatus().getCode())
         .isEqualTo(Status.Code.INVALID_ARGUMENT);
@@ -139,10 +136,10 @@ class StudentGrpcServiceIntegrationTest extends AbstractTestcontainersTest {
 
   @Test
   void shouldReturnNotFoundForDeleteUnknownStudent() {
-    assertThatThrownBy(
-            () ->
-                client.deleteStudent(
-                    DeleteStudentRequest.newBuilder().setId(UUID.randomUUID().toString()).build()))
+    final var request =
+        DeleteStudentRequest.newBuilder().setId(UUID.randomUUID().toString()).build();
+
+    assertThatThrownBy(() -> client.deleteStudent(request))
         .isInstanceOf(StatusRuntimeException.class)
         .extracting(ex -> ((StatusRuntimeException) ex).getStatus().getCode())
         .isEqualTo(Status.Code.NOT_FOUND);

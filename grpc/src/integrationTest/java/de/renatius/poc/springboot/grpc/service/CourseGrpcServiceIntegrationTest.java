@@ -43,7 +43,7 @@ class CourseGrpcServiceIntegrationTest extends AbstractTestcontainersTest {
   }
 
   @BeforeEach
-  public void setUpClient() {
+  void setUpClient() {
     client = CourseServiceGrpc.newBlockingStub(channel);
   }
 
@@ -137,14 +137,14 @@ class CourseGrpcServiceIntegrationTest extends AbstractTestcontainersTest {
 
   @Test
   void shouldReturnInvalidArgumentForUnknownProfessorFormat() {
-    assertThatThrownBy(
-            () ->
-                client.createCourse(
-                    CreateCourseRequest.newBuilder()
-                        .setName("Distributed Systems")
-                        .setRoom("A-101")
-                        .setProfessorId("invalid-uuid")
-                        .build()))
+    final var request =
+        CreateCourseRequest.newBuilder()
+            .setName("Distributed Systems")
+            .setRoom("A-101")
+            .setProfessorId("invalid-uuid")
+            .build();
+
+    assertThatThrownBy(() -> client.createCourse(request))
         .isInstanceOf(StatusRuntimeException.class)
         .extracting(ex -> ((StatusRuntimeException) ex).getStatus().getCode())
         .isEqualTo(Status.Code.INVALID_ARGUMENT);
@@ -152,10 +152,10 @@ class CourseGrpcServiceIntegrationTest extends AbstractTestcontainersTest {
 
   @Test
   void shouldReturnNotFoundForDeleteUnknownCourse() {
-    assertThatThrownBy(
-            () ->
-                client.deleteCourse(
-                    DeleteCourseRequest.newBuilder().setId(UUID.randomUUID().toString()).build()))
+    final var request =
+        DeleteCourseRequest.newBuilder().setId(UUID.randomUUID().toString()).build();
+
+    assertThatThrownBy(() -> client.deleteCourse(request))
         .isInstanceOf(StatusRuntimeException.class)
         .extracting(ex -> ((StatusRuntimeException) ex).getStatus().getCode())
         .isEqualTo(Status.Code.NOT_FOUND);
