@@ -41,7 +41,7 @@ class CourseControllerTest {
   private CourseController controller;
 
   @BeforeEach
-  public void setUp() {
+  void setUp() {
     controller = new CourseController(repository, professorRepository, mapper);
   }
 

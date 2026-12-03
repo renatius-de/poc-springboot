@@ -37,7 +37,7 @@ class ProfessorGrpcServiceIntegrationTest extends AbstractTestcontainersTest {
   }
 
   @BeforeEach
-  public void setUpClient() {
+  void setUpClient() {
     client = ProfessorServiceGrpc.newBlockingStub(channel);
   }
 
