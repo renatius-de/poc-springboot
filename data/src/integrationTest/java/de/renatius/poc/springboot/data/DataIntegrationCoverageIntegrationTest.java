@@ -131,9 +131,9 @@ class DataIntegrationCoverageIntegrationTest extends AbstractPostgresMongoTestco
         .isEqualTo(sameProfessor)
         .isNotEqualTo(new Professor())
         .isNotEqualTo(new Object());
-    assertThat(student.hashCode()).isEqualTo(Student.class.hashCode());
-    assertThat(course.hashCode()).isEqualTo(Course.class.hashCode());
-    assertThat(professor.hashCode()).isEqualTo(Professor.class.hashCode());
+    assertThat(student).hasSameHashCodeAs(Student.class);
+    assertThat(course).hasSameHashCodeAs(Course.class);
+    assertThat(professor).hasSameHashCodeAs(Professor.class);
 
     student.setId(id);
     course.setId(id);
