@@ -326,13 +326,14 @@ public class AcademicController {
   }
 
   private void validateCourse(final CourseInput input) {
-    if (input == null || !StringUtils.hasText(input.name) || input.professorId == null) {
+    final UUID professorId = input == null ? null : input.professorId;
+    if (input == null || !StringUtils.hasText(input.name) || professorId == null) {
       throw new IllegalArgumentException("name must not be blank and professorId is required");
     }
 
-    if (!professorRepository.existsById(input.professorId)) {
+    if (!professorRepository.existsById(professorId)) {
       throw new IllegalArgumentException(
-          "professorId '%s' does not exist".formatted(input.professorId));
+          "professorId '%s' does not exist".formatted(professorId));
     }
   }
 
