@@ -20,6 +20,11 @@ metadata:
     app.kubernetes.io/part-of: poc-springboot
 spec:
   replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   selector:
     matchLabels:
       app.kubernetes.io/name: graphql
@@ -31,12 +36,29 @@ spec:
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/path: "/actuator/prometheus"
-        prometheus.io/port: "8085"
+        prometheus.io/port: "8081"
     spec:
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: graphql
           image: poc-springboot-graphql:local
           imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "5"]
           env:
             - name: SPRING_PROFILES_ACTIVE
               value: local,postgresql
@@ -61,9 +83,9 @@ spec:
               value: http://localhost:3000
           ports:
             - name: http
-              containerPort: 8084
+              containerPort: 8080
             - name: management
-              containerPort: 8085
+              containerPort: 8081
           startupProbe:
             httpGet:
               path: /actuator/health/liveness
@@ -92,9 +114,10 @@ spec:
               mountPath: /tmp
           resources:
             requests:
-              cpu: 100m
-              memory: 256Mi
+              cpu: 500m
+              memory: 768Mi
             limits:
+              cpu: "2"
               memory: 768Mi
       volumes:
         - name: tmp
@@ -119,3 +142,17 @@ spec:
     - name: management
       port: 8085
       targetPort: management
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: graphql
+  namespace: load-testing
+  labels:
+    app.kubernetes.io/name: graphql
+    app.kubernetes.io/part-of: poc-springboot
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: graphql

@@ -1,0 +1,6 @@
+spring:
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/?maxPoolSize=50&minPoolSize=0&maxIdleTimeMS=60000&serverSelectionTimeoutMS=10000&connectTimeoutMS=5000}
+    database: ${MONGODB_DATABASE:pocspringboot}
+    representation:
+      uuid: standard

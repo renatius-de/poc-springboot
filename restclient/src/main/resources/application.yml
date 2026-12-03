@@ -1,0 +1,26 @@
+server:
+  shutdown: graceful
+
+spring:
+  application:
+    name: restclient
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:1.0}
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:http://tempo.observability:4318/v1/traces}
+
+logging:
+  pattern:
+    correlation: "[trace_id=%X{traceId} span_id=%X{spanId}] "

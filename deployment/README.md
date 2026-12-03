@@ -7,9 +7,10 @@ Prerequisites: Docker Desktop with Kubernetes enabled, `kubectl`, `helm`, and op
 deployment/
 ├── manifests/
 │   ├── namespace/   # load-testing namespace
-│   ├── apps/        # REST and gRPC Deployments/Services and dedicated PostgreSQL resources
+│   ├── apps/        # REST, gRPC, and GraphQL Deployments/Services and dedicated PostgreSQL resources
 │   ├── configmaps/  # k6 script (test.js)
 │   ├── jobs/        # k6 Job
+│   ├── observability/ # Alertmanager, Grafana datasources, PodMonitor
 │   └── testkube/    # Testkube TestWorkflow
 ├── k6/                   # REST vs. gRPC benchmark scripts and proto/
 ├── testkube-values.yaml  # Helm values for Testkube
@@ -17,6 +18,19 @@ deployment/
 ├── run-benchmark.sh      # REST vs. gRPC benchmark runner
 └── run-tests.sh
 ```
+
+## Application workloads
+
+Each application manifest in `manifests/apps/` (`rest.yaml`, `grpc.yaml`, `graphql.yaml`) contains an API-key Secret,
+a Deployment with 3 replicas, and a Service; the matching `*-postgres.yaml` holds the dedicated PostgreSQL resources.
+Pods carry the labels `app.kubernetes.io/name` and `app.kubernetes.io/part-of: poc-springboot`, use the locally built
+`poc-springboot-<module>:local` image, and read the database and API key settings from Secrets. The `rest`
+Deployment uses container ports 8080 (`http`) and 8081 (`management`) with probes on the actuator liveness and
+readiness health endpoints; the gRPC and GraphQL Deployments use the same `http`/`management` ports (the gRPC Deployment adds `9090` as
+`grpc`). The LoadBalancer Services publish distinct ports because they share the Docker Desktop host: `rest-service`
+8080, `graphql-service` 8084 (web) and 8085 (management), `grpc-service` 9090 (gRPC) and 8081 (management).
+`manifests/observability/podmonitor.yaml` scrapes `/actuator/prometheus` from every Pod labeled
+`part-of: poc-springboot`. The images are described in [../docker/README.md](../docker/README.md).
 
 ## Build and start the applications
 
