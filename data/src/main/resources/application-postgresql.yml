@@ -1,0 +1,5 @@
+spring:
+  datasource:
+    url: ${POSTGRES_URL:jdbc:postgresql://localhost:5432/pocspringboot}
+    username: ${POSTGRES_USER:app}
+    password: ${POSTGRES_PASSWORD:}
