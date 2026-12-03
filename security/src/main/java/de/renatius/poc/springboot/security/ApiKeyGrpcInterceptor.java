@@ -23,10 +23,10 @@ public class ApiKeyGrpcInterceptor implements ServerInterceptor {
   private final ApiKeyProperties properties;
 
   @Override
-  public <ReqT, RespT> ServerCall.Listener<ReqT> interceptCall(
-      final ServerCall<ReqT, RespT> call,
+  public <I, O> ServerCall.Listener<I> interceptCall(
+      final ServerCall<I, O> call,
       final Metadata headers,
-      final ServerCallHandler<ReqT, RespT> next) {
+      final ServerCallHandler<I, O> next) {
     final String configuredApiKey = properties.apiKey();
     final String requestApiKey = headers.get(API_KEY);
     if (configuredApiKey == null
