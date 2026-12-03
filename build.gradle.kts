@@ -343,6 +343,8 @@ subprojects {
         .flatMap { sourceSetName -> sourceSets.getByName(sourceSetName).allSource.srcDirs }
         .filter { it.isDirectory }
         .toSet()
+    val sourceSetsWithSources = listOf("main", "test", "integrationTest")
+        .filter { name -> sourceSets.getByName(name).allSource.srcDirs.any { it.isDirectory } }
     val sonarSourceDirectories =
         if (project.name == "test-utils") setOf(projectDir) else mainSourceDirectories
 
@@ -350,9 +352,23 @@ subprojects {
         properties {
             property("sonar.sources", sonarSourceDirectories)
             property("sonar.tests", testSourceDirectories)
-            property("sonar.java.checkstyle.reportPaths", "build/reports/checkstyle/*.xml")
-            property("sonar.java.pmd.reportPaths", "build/reports/pmd/*.xml")
-            property("sonar.java.spotbugs.reportPaths", "build/reports/spotbugs/*.xml")
+            // Explicit files only: the Java plugin does not expand wildcards in these report paths.
+            property(
+                "sonar.java.checkstyle.reportPaths",
+                sourceSetsWithSources.map { "build/reports/checkstyle/$it.xml" }
+            )
+            if (project.name != "test-utils") {
+                property(
+                    "sonar.java.pmd.reportPaths",
+                    sourceSetsWithSources.map { "build/reports/pmd/pmd${it.replaceFirstChar(Char::uppercaseChar)}.xml" }
+                )
+                property(
+                    "sonar.java.spotbugs.reportPaths",
+                    sourceSetsWithSources.map {
+                        "build/reports/spotbugs/spotbugs${it.replaceFirstChar(Char::uppercaseChar)}.xml"
+                    }
+                )
+            }
             // Module-relative paths: a root-level glob would also be resolved by the source-less root
             // module, which cannot match any of the sub-module report entries.
             property(
