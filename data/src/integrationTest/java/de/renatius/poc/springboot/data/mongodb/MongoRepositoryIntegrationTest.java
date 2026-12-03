@@ -37,7 +37,7 @@ class MongoRepositoryIntegrationTest extends AbstractPostgresMongoTestcontainers
   }
 
   @BeforeEach
-  public void clearRepositories() {
+  void clearRepositories() {
     studentRepository.deleteAll();
     courseRepository.deleteAll();
     professorRepository.deleteAll();

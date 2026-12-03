@@ -34,7 +34,7 @@ class WithSpanAspectTest {
   private WithSpanAspect aspect;
 
   @BeforeEach
-  public void setUp() {
+  void setUp() {
     when(openTelemetry.getTracer("de.renatius.poc.springboot")).thenReturn(tracer);
     when(tracer.spanBuilder("student.lookup")).thenReturn(spanBuilder);
     when(tracer.spanBuilder("TraceTarget.repositoryCall")).thenReturn(spanBuilder);
