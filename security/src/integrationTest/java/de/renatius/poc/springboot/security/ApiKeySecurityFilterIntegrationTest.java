@@ -22,7 +22,7 @@ import org.springframework.web.filter.CorsFilter;
 class ApiKeySecurityFilterIntegrationTest {
 
   @Test
-  void applicationFilterAllowsMatchingKeysAndRejectsMismatches() throws Exception {
+  void applicationFilterAllowsMatchingKeysAndRejectsMismatches() {
     new ApplicationContextRunner()
         .withUserConfiguration(ApiKeySecurityConfiguration.class)
         .withPropertyValues("app.security.api-key=expected-key")
@@ -44,7 +44,7 @@ class ApiKeySecurityFilterIntegrationTest {
   }
 
   @Test
-  void applicationFilterRejectsMismatchedKeys() throws Exception {
+  void applicationFilterRejectsMismatchedKeys() {
     new ApplicationContextRunner()
         .withUserConfiguration(ApiKeySecurityConfiguration.class)
         .withPropertyValues("app.security.api-key=expected-key")
@@ -65,7 +65,7 @@ class ApiKeySecurityFilterIntegrationTest {
   }
 
   @Test
-  void corsFilterAllowsConfiguredClientOrigin() throws Exception {
+  void corsFilterAllowsConfiguredClientOrigin() {
     new ApplicationContextRunner()
         .withUserConfiguration(ApiKeySecurityConfiguration.class)
         .withPropertyValues(
