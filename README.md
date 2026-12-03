@@ -51,7 +51,9 @@ The modules are:
 - `test-utils`: shared test support for the other modules
 
 Dockerfiles for `rest`, `grpc`, and `graphql` are described in [docker/README.md](docker/README.md);
-`docker-compose.yml` starts them together with PostgreSQL and MongoDB.
+`docker-compose.yml` starts them together with PostgreSQL and MongoDB. All applications use web port 8080 and
+Actuator management port 8081 inside the container (`grpc` also serves gRPC on 9090); Compose publishes them on
+host ports 8080/8081 (`rest`), 8090/8091/9090 (`grpc`), and 8100/8101 (`graphql`).
 
 ## Continuous integration and code analysis
 
