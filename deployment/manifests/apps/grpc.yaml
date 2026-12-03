@@ -28,7 +28,7 @@ spec:
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/path: "/actuator/prometheus"
-        prometheus.io/port: "8082"
+        prometheus.io/port: "8081"
     spec:
       containers:
         - name: grpc
@@ -51,8 +51,6 @@ spec:
                   key: POSTGRES_PASSWORD
             - name: GRPC_SERVER_PORT
               value: "9090"
-            - name: SERVER_PORT
-              value: "8081"
             - name: APP_SECURITY_API_KEY
               valueFrom:
                 secretKeyRef:
@@ -62,7 +60,7 @@ spec:
             - name: grpc
               containerPort: 9090
             - name: management
-              containerPort: 8082
+              containerPort: 8081
           startupProbe:
             httpGet:
               path: /actuator/health/liveness
