@@ -14,7 +14,7 @@ spec:
             name: k6-test-script
             key: test.js
   container:
-    image: grafana/k6:0.54.0
+    image: grafana/k6:1.8.3
   steps:
     - name: Run k6
       shell: k6 run /data/test.js
