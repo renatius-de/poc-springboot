@@ -103,7 +103,7 @@ class StudentGrpcServiceIntegrationTest extends AbstractTestcontainersTest {
 
     assertThat(response.getStudentsCount()).isEqualTo(1);
     assertThat(response.getStudents(0).getFirstName()).isEqualTo("Alan");
-    assertThat(response.getPage()).isEqualTo(0);
+    assertThat(response.getPage()).isZero();
     assertThat(response.getSize()).isEqualTo(10);
   }
 

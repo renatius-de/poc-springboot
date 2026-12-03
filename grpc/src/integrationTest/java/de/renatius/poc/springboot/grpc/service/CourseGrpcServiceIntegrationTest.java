@@ -132,7 +132,7 @@ class CourseGrpcServiceIntegrationTest extends AbstractTestcontainersTest {
 
     assertThat(response.getCoursesCount()).isEqualTo(1);
     assertThat(response.getCourses(0).getName()).isEqualTo("Algorithms");
-    assertThat(response.getPage()).isEqualTo(0);
+    assertThat(response.getPage()).isZero();
   }
 
   @Test

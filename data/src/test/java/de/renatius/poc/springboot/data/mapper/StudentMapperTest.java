@@ -61,8 +61,8 @@ class StudentMapperTest {
             mapper.toEntity(new StudentDto(null, "", "")),
             "Student mapper returned null for a non-null DTO");
     assertThat(entity.getId()).isNull();
-    assertThat(entity.getFirstName()).isEqualTo("");
-    assertThat(entity.getLastName()).isEqualTo("");
+    assertThat(entity.getFirstName()).isEmpty();
+    assertThat(entity.getLastName()).isEmpty();
     assertThat(entity.getCourses()).isEmpty();
   }
 }
