@@ -16,7 +16,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: k6
-          image: grafana/k6:0.54.0
+          image: grafana/k6:1.8.3
           args: ["run", "/scripts/test.js"]
           resources:
             requests:
