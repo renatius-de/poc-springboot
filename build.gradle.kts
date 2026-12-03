@@ -407,6 +407,9 @@ sonar {
         property("sonar.exclusions", "**/.github/**")
         // Flyway migrations are PostgreSQL; the PL/SQL analyzer needs an Oracle data dictionary.
         property("sonar.plsql.file.suffixes", "-")
+        // The root module has no classes of its own; point it at the sub-module class output so the
+        // bytecode lookup used for analysis caching is not empty.
+        property("sonar.java.binaries", subprojects.map { it.layout.buildDirectory.dir("classes").get().asFile })
         property(
             "sonar.coverage.exclusions",
             listOf(
