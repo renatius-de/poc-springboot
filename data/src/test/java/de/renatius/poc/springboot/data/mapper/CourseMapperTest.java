@@ -93,7 +93,7 @@ class CourseMapperTest {
             mapper.toEntity(new CourseDto(null, "", null, null)),
             "Course mapper returned null for a non-null DTO");
     assertThat(entity.getId()).isNull();
-    assertThat(entity.getName()).isEqualTo("");
+    assertThat(entity.getName()).isEmpty();
     assertThat(entity.getRoom()).isNull();
     assertThat(entity.getProfessor()).isNull();
     assertThat(entity.getStudents()).isEmpty();
