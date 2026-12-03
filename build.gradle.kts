@@ -350,6 +350,9 @@ subprojects {
         properties {
             property("sonar.sources", sonarSourceDirectories)
             property("sonar.tests", testSourceDirectories)
+            property("sonar.java.checkstyle.reportPaths", "build/reports/checkstyle/*.xml")
+            property("sonar.java.pmd.reportPaths", "build/reports/pmd/*.xml")
+            property("sonar.java.spotbugs.reportPaths", "build/reports/spotbugs/*.xml")
             // Module-relative paths: a root-level glob would also be resolved by the source-less root
             // module, which cannot match any of the sub-module report entries.
             property(
@@ -387,24 +390,6 @@ sonar {
                 "**/test-utils/**",
                 "**/grpc/v1/**",
                 "**/*Test.java"
-            )
-        )
-        property(
-            "sonar.java.checkstyle.reportPaths",
-            listOf(
-                "**/build/reports/checkstyle/**/*.xml"
-            )
-        )
-        property(
-            "sonar.java.pmd.reportPaths",
-            listOf(
-                "**/build/reports/pmd/**/*.xml"
-            )
-        )
-        property(
-            "sonar.java.spotbugs.reportPaths",
-            listOf(
-                "**/build/reports/spotbugs/**/*.xml"
             )
         )
     }
