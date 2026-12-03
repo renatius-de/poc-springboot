@@ -389,6 +389,8 @@ sonar {
         property("sonar.qualitygate.wait", "false")
         property("sonar.qualitygate.timeout", "300")
         property("sonar.exclusions", "**/.github/**")
+        // Flyway migrations are PostgreSQL; the PL/SQL analyzer needs an Oracle data dictionary.
+        property("sonar.plsql.file.suffixes", "-")
         property(
             "sonar.coverage.exclusions",
             listOf(
