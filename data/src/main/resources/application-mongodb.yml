@@ -1,0 +1,6 @@
+spring:
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017}
+    database: ${MONGODB_DATABASE:pocspringboot}
+    representation:
+      uuid: standard
