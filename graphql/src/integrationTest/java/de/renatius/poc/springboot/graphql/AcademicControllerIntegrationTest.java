@@ -12,6 +12,7 @@ import de.renatius.poc.springboot.graphql.testsupport.AbstractTestcontainersTest
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.graphql.ResponseError;
 import org.springframework.graphql.test.tester.GraphQlTester;
 import org.springframework.graphql.test.tester.HttpGraphQlTester;
 import org.springframework.test.web.reactive.server.WebTestClient;
@@ -19,6 +20,8 @@ import org.springframework.test.web.servlet.client.MockMvcWebTestClient;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -310,27 +313,33 @@ class AcademicControllerIntegrationTest extends AbstractTestcontainersTest {
 
   @Test
   void shouldReportValidationAndNotFoundErrors() {
-    assertSingleGraphQlError(
-        graphQlTester
-            .document(
-                """
-                mutation {
-                    createStudent(input: { firstName: "", lastName: "Lovelace" }) { id }
-                }
-                """)
-            .execute());
+    assertThat(
+        errorsOf(
+            graphQlTester
+                .document(
+                    """
+                    mutation {
+                        createStudent(input: { firstName: "", lastName: "Lovelace" }) { id }
+                    }
+                    """)
+                .execute()))
+        .hasSize(1);
 
-    assertSingleGraphQlError(
-        graphQlTester
-            .document("query ($id: ID!) { student(id: $id) { id } }")
-            .variable("id", UUID.randomUUID().toString())
-            .execute());
+    assertThat(
+        errorsOf(
+            graphQlTester
+                .document("query ($id: ID!) { student(id: $id) { id } }")
+                .variable("id", UUID.randomUUID().toString())
+                .execute()))
+        .hasSize(1);
 
-    assertSingleGraphQlError(
-        graphQlTester
-            .document("query ($id: ID!) { student(id: $id) { id } }")
-            .variable("id", "not-a-uuid")
-            .execute());
+    assertThat(
+        errorsOf(
+            graphQlTester
+                .document("query ($id: ID!) { student(id: $id) { id } }")
+                .variable("id", "not-a-uuid")
+                .execute()))
+        .hasSize(1);
   }
 
   @Test
@@ -343,7 +352,8 @@ class AcademicControllerIntegrationTest extends AbstractTestcontainersTest {
         professorRepository.save(
             Professor.builder().firstName("Grace").lastName(lastName).build());
 
-    graphQlTester
+    final String foundStudentId =
+        graphQlTester
         .document(
             """
             query ($lastName: String!, $page: Int!, $size: Int!) {
@@ -358,11 +368,14 @@ class AcademicControllerIntegrationTest extends AbstractTestcontainersTest {
         .execute()
         .path("students.content[0].id")
         .entity(String.class)
+        .get();
+    assertThat(foundStudentId)
         .isEqualTo(
             Objects.requireNonNull(student.getId(), "Expected saved student to have an ID.")
                 .toString());
 
-    graphQlTester
+    final String foundProfessorId =
+        graphQlTester
         .document(
             """
             query ($lastName: String!, $page: Int!, $size: Int!) {
@@ -377,12 +390,16 @@ class AcademicControllerIntegrationTest extends AbstractTestcontainersTest {
         .execute()
         .path("professors.content[0].id")
         .entity(String.class)
+        .get();
+    assertThat(foundProfessorId)
         .isEqualTo(
             Objects.requireNonNull(professor.getId(), "Expected saved professor to have an ID.")
                 .toString());
   }
 
-  private static void assertSingleGraphQlError(final GraphQlTester.Response response) {
-    response.errors().satisfy(errors -> assertThat(errors).hasSize(1));
+  private static List<ResponseError> errorsOf(final GraphQlTester.Response response) {
+    final List<ResponseError> errors = new ArrayList<>();
+    response.errors().satisfy(errors::addAll);
+    return errors;
   }
 }
