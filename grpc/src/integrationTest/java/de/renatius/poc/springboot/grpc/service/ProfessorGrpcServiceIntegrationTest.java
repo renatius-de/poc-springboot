@@ -115,14 +115,14 @@ class ProfessorGrpcServiceIntegrationTest extends AbstractTestcontainersTest {
 
   @Test
   void shouldReturnInvalidArgumentForBlankTitle() {
-    assertThatThrownBy(
-            () ->
-                client.createProfessor(
-                    CreateProfessorRequest.newBuilder()
-                        .setTitle("")
-                        .setFirstName("Ada")
-                        .setLastName("Lovelace")
-                        .build()))
+    final var request =
+        CreateProfessorRequest.newBuilder()
+            .setTitle("")
+            .setFirstName("Ada")
+            .setLastName("Lovelace")
+            .build();
+
+    assertThatThrownBy(() -> client.createProfessor(request))
         .isInstanceOf(StatusRuntimeException.class)
         .extracting(ex -> ((StatusRuntimeException) ex).getStatus().getCode())
         .isEqualTo(Status.Code.INVALID_ARGUMENT);
@@ -130,12 +130,10 @@ class ProfessorGrpcServiceIntegrationTest extends AbstractTestcontainersTest {
 
   @Test
   void shouldReturnNotFoundForDeleteUnknownProfessor() {
-    assertThatThrownBy(
-            () ->
-                client.deleteProfessor(
-                    DeleteProfessorRequest.newBuilder()
-                        .setId(UUID.randomUUID().toString())
-                        .build()))
+    final var request =
+        DeleteProfessorRequest.newBuilder().setId(UUID.randomUUID().toString()).build();
+
+    assertThatThrownBy(() -> client.deleteProfessor(request))
         .isInstanceOf(StatusRuntimeException.class)
         .extracting(ex -> ((StatusRuntimeException) ex).getStatus().getCode())
         .isEqualTo(Status.Code.NOT_FOUND);

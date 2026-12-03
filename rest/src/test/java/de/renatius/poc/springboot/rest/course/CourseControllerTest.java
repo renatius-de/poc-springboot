@@ -109,8 +109,8 @@ class CourseControllerTest {
     final UUID professorId = UUID.randomUUID();
     when(professorRepository.existsById(professorId)).thenReturn(false);
 
-    assertThatThrownBy(
-            () -> controller.create(new CourseDto(null, "Algorithms", "A-1", professorId)))
+    final var courseDto = new CourseDto(null, "Algorithms", "A-1", professorId);
+    assertThatThrownBy(() -> controller.create(courseDto))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("does not exist");
     assertThatThrownBy(() -> controller.create(null))
