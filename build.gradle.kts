@@ -401,8 +401,7 @@ sonar {
     properties {
         property("sonar.organization", "renatius-de")
         property("sonar.projectKey", "renatius-de_poc-springboot")
-        // TEMPORARY: quality gate build breaker disabled; restore to "true" to re-enable.
-        property("sonar.qualitygate.wait", "false")
+        property("sonar.qualitygate.wait", "true")
         property("sonar.qualitygate.timeout", "300")
         property("sonar.exclusions", "**/.github/**")
         // Flyway migrations are PostgreSQL; the PL/SQL analyzer needs an Oracle data dictionary.
