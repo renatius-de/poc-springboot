@@ -117,17 +117,20 @@ class DataIntegrationCoverageIntegrationTest extends AbstractPostgresMongoTestco
     final Professor professor = Professor.builder().build();
 
     final var sameStudent = student;
-    assertThat(student).isEqualTo(sameStudent);
-    assertThat(student).isNotEqualTo(new Student());
-    assertThat(student).isNotEqualTo(new Object());
+    assertThat(student)
+        .isEqualTo(sameStudent)
+        .isNotEqualTo(new Student())
+        .isNotEqualTo(new Object());
     final var sameCourse = course;
-    assertThat(course).isEqualTo(sameCourse);
-    assertThat(course).isNotEqualTo(new Course());
-    assertThat(course).isNotEqualTo(new Object());
+    assertThat(course)
+        .isEqualTo(sameCourse)
+        .isNotEqualTo(new Course())
+        .isNotEqualTo(new Object());
     final var sameProfessor = professor;
-    assertThat(professor).isEqualTo(sameProfessor);
-    assertThat(professor).isNotEqualTo(new Professor());
-    assertThat(professor).isNotEqualTo(new Object());
+    assertThat(professor)
+        .isEqualTo(sameProfessor)
+        .isNotEqualTo(new Professor())
+        .isNotEqualTo(new Object());
     assertThat(student.hashCode()).isEqualTo(Student.class.hashCode());
     assertThat(course.hashCode()).isEqualTo(Course.class.hashCode());
     assertThat(professor.hashCode()).isEqualTo(Professor.class.hashCode());
