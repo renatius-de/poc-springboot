@@ -1,5 +1,5 @@
 server:
-  port: 8083
+  port: 8080
 
 spring:
   grpc:
@@ -10,7 +10,7 @@ spring:
 
 management:
   server:
-    port: 8082
+    port: 8081
   endpoints:
     web:
       exposure:
