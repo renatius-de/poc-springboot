@@ -350,6 +350,15 @@ subprojects {
         properties {
             property("sonar.sources", sonarSourceDirectories)
             property("sonar.tests", testSourceDirectories)
+            // Module-relative paths: a root-level glob would also be resolved by the source-less root
+            // module, which cannot match any of the sub-module report entries.
+            property(
+                "sonar.coverage.jacoco.xmlReportPaths",
+                listOf(
+                    "build/reports/jacoco/test/jacocoTestReport.xml",
+                    "build/reports/jacoco/integrationTest/jacocoIntegrationTestReport.xml"
+                )
+            )
             if (project.name == "test-utils") {
                 // Sources fall back to the module basedir, so exclude everything that is indexed as tests
                 // or is not code; this keeps main and test file sets disjoint.
@@ -378,13 +387,6 @@ sonar {
                 "**/test-utils/**",
                 "**/grpc/v1/**",
                 "**/*Test.java"
-            )
-        )
-        property(
-            "sonar.coverage.jacoco.xmlReportPaths",
-            listOf(
-                "**/build/reports/jacoco/**/jacocoTestReport.xml",
-                "**/build/reports/jacoco/**/jacocoIntegrationTestReport.xml"
             )
         )
         property(
