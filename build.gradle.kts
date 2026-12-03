@@ -366,6 +366,11 @@ subprojects {
                 // Sources fall back to the module basedir, so exclude everything that is indexed as tests
                 // or is not code; this keeps main and test file sets disjoint.
                 property("sonar.exclusions", "src/test/**,build/**,**/*.kts")
+                // The module has no main classes; its code is compiled as part of the test source set.
+                property(
+                    "sonar.java.binaries",
+                    sourceSets.getByName("test").output.classesDirs.files
+                )
                 property(
                     "sonar.java.test.binaries",
                     sourceSets.getByName("main").output.classesDirs.files +
