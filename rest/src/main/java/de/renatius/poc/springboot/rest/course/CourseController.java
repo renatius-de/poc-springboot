@@ -230,12 +230,13 @@ public class CourseController {
     if (request.name() == null || request.name().isBlank()) {
       throw new IllegalArgumentException("name must not be blank");
     }
-    if (request.professorId() == null) {
+    final UUID professorId = request.professorId();
+    if (professorId == null) {
       throw new IllegalArgumentException("professorId must not be null");
     }
-    if (!professorRepository.existsById(request.professorId())) {
+    if (!professorRepository.existsById(professorId)) {
       throw new IllegalArgumentException(
-          "professorId '%s' does not exist".formatted(request.professorId()));
+          "professorId '%s' does not exist".formatted(professorId));
     }
   }
 }
