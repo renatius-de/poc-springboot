@@ -20,11 +20,11 @@ import org.springframework.stereotype.Component;
 public class GrpcExceptionInterceptor implements ServerInterceptor {
 
   @Override
-  public <ReqT, RespT> ServerCall.Listener<ReqT> interceptCall(
-      final ServerCall<ReqT, RespT> call,
+  public <I, O> ServerCall.Listener<I> interceptCall(
+      final ServerCall<I, O> call,
       final Metadata headers,
-      final ServerCallHandler<ReqT, RespT> next) {
-    ServerCall.Listener<ReqT> delegate;
+      final ServerCallHandler<I, O> next) {
+    ServerCall.Listener<I> delegate;
     try {
       delegate = next.startCall(call, headers);
     } catch (final RuntimeException exception) { // NOPMD - gRPC boundary must map every failure
@@ -33,7 +33,7 @@ public class GrpcExceptionInterceptor implements ServerInterceptor {
     }
     return new SimpleForwardingServerCallListener<>(delegate) {
       @Override
-      public void onMessage(final ReqT message) {
+      public void onMessage(final I message) {
         guard(() -> super.onMessage(message));
       }
 
