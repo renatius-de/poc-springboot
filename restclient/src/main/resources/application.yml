@@ -1,6 +1,11 @@
+server:
+  shutdown: graceful
+
 spring:
   application:
     name: restclient
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
 
 management:
   endpoints:
@@ -9,7 +14,7 @@ management:
         include: health,info,metrics,prometheus
   tracing:
     sampling:
-      probability: 1.0
+      probability: ${TRACING_SAMPLING_PROBABILITY:1.0}
   opentelemetry:
     tracing:
       export:
