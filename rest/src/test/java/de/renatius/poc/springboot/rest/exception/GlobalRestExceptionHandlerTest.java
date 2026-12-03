@@ -28,8 +28,9 @@ class GlobalRestExceptionHandlerTest {
 
     var problem = new GlobalRestExceptionHandler().handleBadRequest(exception, request);
 
-    assertThat(problem.getDetail()).isEqualTo("Request violates a data constraint");
-    assertThat(problem.getDetail()).doesNotContain("fk_internal_schema");
+    assertThat(problem.getDetail())
+        .isEqualTo("Request violates a data constraint")
+        .doesNotContain("fk_internal_schema");
   }
 
   @Test

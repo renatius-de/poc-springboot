@@ -51,8 +51,10 @@ class CourseMapperTest {
     assertThat(entity.getId()).isEqualTo(id);
     assertThat(entity.getName()).isEqualTo("History");
     assertThat(entity.getRoom()).isEqualTo("C-3");
-    assertThat(entity.getProfessor()).isNotNull();
-    assertThat(entity.getProfessor()).extracting(Professor::getId).isEqualTo(professorId);
+    assertThat(entity.getProfessor())
+        .isNotNull()
+        .extracting(Professor::getId)
+        .isEqualTo(professorId);
     assertThat(entity.getStudents()).isEmpty();
     assertThat(mapper.toEntity(null)).isNull();
   }
@@ -77,8 +79,10 @@ class CourseMapperTest {
     assertThat(roundTrip.getId()).isEqualTo(id);
     assertThat(roundTrip.getName()).isEqualTo("Biology");
     assertThat(roundTrip.getRoom()).isEqualTo("D-4");
-    assertThat(roundTrip.getProfessor()).isNotNull();
-    assertThat(roundTrip.getProfessor()).extracting(Professor::getId).isEqualTo(professorId);
+    assertThat(roundTrip.getProfessor())
+        .isNotNull()
+        .extracting(Professor::getId)
+        .isEqualTo(professorId);
     assertThat(roundTrip.getStudents()).isEmpty();
   }
 
