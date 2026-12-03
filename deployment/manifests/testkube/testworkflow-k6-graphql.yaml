@@ -21,6 +21,13 @@ spec:
             key: test-graphql.js
   container:
     image: grafana/k6:0.54.0
+    resources:
+      requests:
+        cpu: "1"
+        memory: 1Gi
+      limits:
+        cpu: "2"
+        memory: 2Gi
     workingDir: /data/k6
     env:
       - name: GRAPHQL_URL
