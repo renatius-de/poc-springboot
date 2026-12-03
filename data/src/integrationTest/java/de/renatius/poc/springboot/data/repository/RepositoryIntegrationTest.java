@@ -77,7 +77,7 @@ class RepositoryIntegrationTest extends AbstractPostgresMongoTestcontainersTest 
     List<Student> allStudents = studentRepository.findAll();
     assertThat(allStudents).hasSize(1);
     assertThat(allStudents.getFirst().getCourses())
-        .extracting(studentCourse -> studentCourse.getId())
+        .extracting(Course::getId)
         .containsExactly(course.getId());
 
     ProfessorDto professorDto = professorMapper.toDto(professor);
