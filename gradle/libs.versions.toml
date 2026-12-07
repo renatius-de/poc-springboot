@@ -22,7 +22,7 @@ springboot-plugin = "4.2.0"
 dependency-management-plugin = "1.1.7"
 protobuf-plugin = "0.10.1"
 pitest-plugin = "1.19.0"
-errorprone-plugin = "1.1.1"
+errorprone-plugin = "5.2.0"
 sonarqube-plugin = "7.6.0.18749"
 spotbugs-plugin = "6.5.15"
 
